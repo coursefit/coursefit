@@ -42,18 +42,25 @@ flowchart BT
     U5 --> U2
     U5 --> U3
     U5 --> U4
+    U6 --> U0
     U6 --> U5
     U6 --> U1
     U6 --> U2
+    U7 --> U0
     U7 --> U1
     U7 --> U2
+    U8 --> U0
     U8 --> U5
     U8 --> U4
     U8 --> U3
     U8 --> U1
 ```
 
-Text alternative: an arrow means "imports". U1 → U0. U2 → U0, U1. U3 → U0. U4 → U0, U1, U2, U3. U5 → U0–U4. U6 → U5, U1, U2. U7 → U1, U2. U8 → U5, U4, U3, U1. All units also import U0.
+Text alternative: an arrow means "imports". U1 → U0. U2 → U0, U1. U3 → U0. U4 → U0, U1, U2, U3. U5 → U0–U4. U6 → U0, U1, U2, U5. U7 → U0, U1, U2. U8 → U0, U1, U3, U4, U5.
+
+A simplified, layered view (transitive reduction, with each unit's full direct imports listed in its box and the critical path highlighted) is in [unit-dependency-graph.svg](unit-dependency-graph.svg).
+
+![CourseFit unit dependency graph](unit-dependency-graph.svg)
 
 ## Integration Contracts (what each unit must keep stable)
 

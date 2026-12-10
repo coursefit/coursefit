@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 920" width="1160" height="920" font-family="Helvetica, Arial, sans-serif">
+  <title>CourseFit unit dependency graph</title>
+  <desc>Arrows mean "imports". Shown edges are the transitive reduction; each box lists every direct import declared in its pyproject.toml.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="920" fill="#ffffff"/>
+  <text x="40" y="42" font-size="24" font-weight="700" fill="#0f172a">CourseFit — unit dependency graph</text>
+  <text x="40" y="66" font-size="13" fill="#475569">An arrow A → B means "A imports B". Red arrows are the critical path. Each box lists every direct import declared in its pyproject.toml.</text>
+
+  <!-- layer labels -->
+  <g font-size="11" fill="#94a3b8" font-weight="700" letter-spacing="1">
+    <text x="40" y="140">APPS</text>
+    <text x="40" y="275">SERVICES</text>
+    <text x="40" y="410">AI CORE</text>
+    <text x="40" y="545">DOMAIN</text>
+    <text x="40" y="680">PLATFORM</text>
+    <text x="40" y="815">CONTRACTS</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="40" y1="195" x2="1120" y2="195"/>
+    <line x1="40" y1="330" x2="1120" y2="330"/>
+    <line x1="40" y1="465" x2="1120" y2="465"/>
+    <line x1="40" y1="600" x2="1120" y2="600"/>
+    <line x1="40" y1="735" x2="1120" y2="735"/>
+  </g>
+
+  <!-- edges (transitive reduction) -->
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <path d="M 260 172 L 330 512"/>                <!-- U7 -> U2 -->
+    <path d="M 880 172 L 700 240"/>                <!-- U8 -> U5 -->
+    <path d="M 540 442 L 380 512"/>                <!-- U4 -> U2 -->
+    <path d="M 330 578 L 330 647"/>                <!-- U2 -> U1 -->
+    <path d="M 330 713 L 520 782"/>                <!-- U1 -> U0 -->
+  </g>
+  <g stroke="#dc2626" stroke-width="3" fill="none" marker-end="url(#arrRed)">
+    <path d="M 640 172 L 640 237"/>                <!-- U6 -> U5 -->
+    <path d="M 640 303 L 640 377"/>                <!-- U5 -> U4 -->
+    <path d="M 740 442 L 880 512"/>                <!-- U4 -> U3 -->
+    <path d="M 900 578 C 900 700 800 790 762 800"/><!-- U3 -> U0 -->
+  </g>
+
+  <!-- node helper styles -->
+  <g font-size="12">
+    <!-- U7 Admin CLI (app) -->
+    <rect x="150" y="105" width="240" height="66" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="270" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U7 Admin CLI</text>
+    <text x="270" y="150" text-anchor="middle" fill="#334155">apps/admin-cli</text>
+    <text x="270" y="165" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1, U2</text>
+
+    <!-- U6 MCP Server (app) -->
+    <rect x="520" y="105" width="240" height="66" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="640" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U6 MCP Server + infra</text>
+    <text x="640" y="150" text-anchor="middle" fill="#334155">apps/mcp-server · Lambda</text>
+    <text x="640" y="165" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1, U2, U5</text>
+
+    <!-- U8 Benchmark (app) -->
+    <rect x="820" y="105" width="240" height="66" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="940" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U8 Benchmark</text>
+    <text x="940" y="150" text-anchor="middle" fill="#334155">apps/benchmark</text>
+    <text x="940" y="165" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1, U3, U4, U5</text>
+
+    <!-- U5 Planning -->
+    <rect x="520" y="238" width="240" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="640" y="263" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U5 Planning</text>
+    <text x="640" y="283" text-anchor="middle" fill="#334155">services S1–S4 · orchestration</text>
+    <text x="640" y="298" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1, U2, U3, U4</text>
+
+    <!-- U4 Recommend -->
+    <rect x="520" y="378" width="240" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="640" y="403" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U4 Recommend</text>
+    <text x="640" y="423" text-anchor="middle" fill="#334155">BM25 · model gateway · interview · rank</text>
+    <text x="640" y="438" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1, U2, U3</text>
+
+    <!-- U2 Cornell -->
+    <rect x="210" y="513" width="240" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="330" y="538" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U2 Cornell</text>
+    <text x="330" y="558" text-anchor="middle" fill="#334155">catalog rules · roster cache</text>
+    <text x="330" y="573" text-anchor="middle" fill="#64748b" font-size="11">imports U0, U1</text>
+
+    <!-- U3 Schedule (pure) -->
+    <rect x="780" y="513" width="240" height="66" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="900" y="538" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U3 Schedule (pure)</text>
+    <text x="900" y="558" text-anchor="middle" fill="#334155">fit · sections · credits · no I/O</text>
+    <text x="900" y="573" text-anchor="middle" fill="#64748b" font-size="11">imports U0 only</text>
+
+    <!-- U1 Platform -->
+    <rect x="210" y="648" width="240" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="330" y="673" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U1 Platform</text>
+    <text x="330" y="693" text-anchor="middle" fill="#334155">keys · ownership · plan store · logs</text>
+    <text x="330" y="708" text-anchor="middle" fill="#64748b" font-size="11">imports U0</text>
+
+    <!-- U0 Contracts -->
+    <rect x="520" y="783" width="240" height="66" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+    <text x="640" y="808" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">U0 Contracts</text>
+    <text x="640" y="828" text-anchor="middle" fill="#334155">Pydantic models · fixtures</text>
+    <text x="640" y="843" text-anchor="middle" fill="#64748b" font-size="11">imported by every unit · merges first</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#334155">
+    <rect x="850" y="800" width="270" height="104" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="866" y="814" width="14" height="14" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="888" y="826">app (runnable / deployable)</text>
+    <rect x="866" y="836" width="14" height="14" rx="3" fill="#dbeafe" stroke="#2563eb"/><text x="888" y="848">library package</text>
+    <rect x="866" y="858" width="14" height="14" rx="3" fill="#dcfce7" stroke="#16a34a"/><text x="888" y="870">pure package (no DB / network)</text>
+    <line x1="866" y1="890" x2="882" y2="890" stroke="#dc2626" stroke-width="3"/><text x="888" y="894">critical path: U0→U3→U4→U5→U6</text>
+  </g>
+</svg>
