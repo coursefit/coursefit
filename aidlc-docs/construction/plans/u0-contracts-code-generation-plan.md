@@ -110,7 +110,7 @@ aidlc-docs/construction/u0-contracts/code/code-summary.md
   - `pytest` with `HYPOTHESIS_PROFILE=ci`
   - `pip-audit`
 - [x] **Step 16: Lock and verify locally.** Run `uv lock`, then run ruff, the format check, mypy, pytest (both profiles), and pip-audit in this environment. Fix anything that fails. Commit `uv.lock`.
-- [ ] **Step 17: Documentation.** Write `packages/coursefit-contracts/README.md` (what's in the package, how other units import the models, fixtures, and strategies, and the change rule). Write `aidlc-docs/construction/u0-contracts/code/code-summary.md` (files, rule coverage, and test results).
+- [x] **Step 17: Documentation.** Write `packages/coursefit-contracts/README.md` (what's in the package, how other units import the models, fixtures, and strategies, and the change rule). Write `aidlc-docs/construction/u0-contracts/code/code-summary.md` (files, rule coverage, and test results).
 - [ ] **Step 18: Update PR #4.** Push, update the PR description with the stage status and test results, and present the Code Generation completion message. The PR stays a draft until the user approves the code.
 
 ## Story and rule traceability
