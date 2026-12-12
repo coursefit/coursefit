@@ -231,3 +231,20 @@
 **Context**: Pre-CONSTRUCTION planning; no unit stage started
 
 ---
+
+## Construction Planning - Owner Assignments Revised
+**Timestamp**: 2026-12-12T21:15:00Z
+**User Input**: "Update PR [#3](https://github.com/coursefit/coursefit/pull/3) (branch `claude/amazing-noether-4u5vv5`) with the new owner split, then post a summary comment on PR [#3](https://github.com/coursefit/coursefit/pull/3) asking the team to confirm:
+
+* Aditya Mahesh Chandak: all AWS (U6 infrastructure and deploy, the R2 spike)
+* Saksham Diwan: U1 Platform, U2 C4 Catalog Rules, U7 Admin CLI
+* Aryan Patel: U0, U3, U2 C5 Roster Data (field mapping, in-memory `RosterRepository`, `RosterClient`, cross-listing resolution, snapshot repository and refresher)
+* Sai Vamsi Allada: U4 (unchanged)
+* Uday Tyagi: U5, U6 tools and handler (unchanged)
+* U8 Benchmark:  Uday
+
+Update the Owner Assignments table and the U0 reviewer table in `unit-of-work.md`, the per-unit owners in `aidlc-state.md`, and add an audit entry. Note the U2 split (C4 in `catalog/`, C5 in `roster/`) and the Saksham-to-Aditya handoff for RDS and database requirements. Don't @-mention anyone."
+**AI Response**: PR #3 had already merged (2026-12-12T16:11Z) and its branch was deleted, so it could not be updated. Restarted branch `claude/amazing-noether-4u5vv5` from master and applied the revision there: rewrote the Owner Assignments and U0 reviewer tables in unit-of-work.md (U2 split into C4 `catalog/` for Saksham and C5 `roster/` for Aryan; all AWS to Aditya; U7 to Saksham; U8 to Uday; Saksham-to-Aditya database handoff), updated the per-unit owners in aidlc-state.md, and updated the names in the build order in unit-of-work-dependency.md. Opened a new pull request for the revision and posted a summary comment on PR #3 linking to it, asking the team to confirm. No @-mentions.
+**Context**: CONSTRUCTION planning - owner assignments revised; U0 Contracts PR #4 in review
+
+---
