@@ -158,7 +158,7 @@ TurnResult = Annotated[
 ]
 """What ``say`` and ``get_recommendations`` return, discriminated on ``kind``."""
 
-TURN_RESULT_ADAPTER: TypeAdapter[TurnResult] = TypeAdapter(TurnResult)  # type: ignore[arg-type]
+TURN_RESULT_ADAPTER: TypeAdapter[TurnResult] = TypeAdapter(TurnResult)
 """Validate or serialize a lone TurnResult."""
 
 

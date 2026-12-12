@@ -104,7 +104,7 @@ Constraint = Annotated[
 ]
 """A binding constraint, discriminated on ``kind`` (FR-3.5, FR-3.6)."""
 
-CONSTRAINT_ADAPTER: TypeAdapter[Constraint] = TypeAdapter(Constraint)  # type: ignore[arg-type]
+CONSTRAINT_ADAPTER: TypeAdapter[Constraint] = TypeAdapter(Constraint)
 """Validate or serialize a lone Constraint, e.g. ``CONSTRAINT_ADAPTER.validate_python(d)``."""
 
 

@@ -36,7 +36,7 @@ Size: about 2,450 lines of source and 920 lines of tests. There are 167 tests.
 | `uv sync --locked --all-packages` | OK |
 | `ruff check .` | Passed |
 | `ruff format --check .` | Passed |
-| `mypy packages/coursefit-contracts` (strict, Pydantic plugin; source and tests) | No issues in 22 files |
+| `mypy packages/coursefit-contracts` (strict, Pydantic plugin; source and tests, clean cache) | No issues in 22 files |
 | `pytest` (dev profile) | 167 passed |
 | `HYPOTHESIS_PROFILE=ci pytest` | 167 passed |
 | `pip-audit --skip-editable` | No known vulnerabilities |
@@ -45,7 +45,8 @@ Size: about 2,450 lines of source and 920 lines of tests. There are 167 tests.
 ## Findings during generation
 - **A PBT-02 round-trip test found a contract bug.** Serializing `UpdateGoalInput` wrote fields the caller left out as `null`, which means "clear" when read back. The model now omits fields that weren't sent when serializing, and a regression test covers it.
 - **pip-audit found PYSEC-2026-1845 in pytest 8.4.2** (a dev-only dependency). The pytest floor is now 9.0.3, and 9.2.0 is locked.
-- **mypy can't type `TypeAdapter` on annotated unions.** U0 ships `CONSTRAINT_ADAPTER` and `TURN_RESULT_ADAPTER`, so other units don't need workarounds.
+- **The first CI run failed on mypy**: two `type: ignore` comments were unused. A stale local mypy cache had hidden this. Both comments were removed, and every check was rerun from a clean cache.
+- **mypy can't type `TypeAdapter` on annotated unions in tests.** U0 ships `CONSTRAINT_ADAPTER` and `TURN_RESULT_ADAPTER`, so other units don't need workarounds.
 
 ## Changes from the Functional Design
 - There are 13 fixture courses instead of the planned 11: a `QUARTER_CREDIT` course was added, and the cross-listed pair counts as two listings, both reflecting the roster check.
