@@ -132,7 +132,7 @@ B) Tighter limits: a 1,000-character message, 50 weekly blocks, and 150 dated bl
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A (credit limits in half-credit steps per Q6: target_credits 1-30, per_course_credit_limit 0.5-12; preference items 200 chars, 20 per list)
 
 ## Question 10
 How should times and time zones appear in busy blocks (FR-3.1)?
