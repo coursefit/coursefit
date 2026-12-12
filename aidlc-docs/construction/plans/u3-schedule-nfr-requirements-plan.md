@@ -11,11 +11,11 @@
 
 ## Plan Steps
 - [x] 1. Analyze the functional design for NFR impact
-- [ ] 2. Collect answers to the questions below
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `nfr-requirements.md`: performance targets, determinism, testability (PBT-03, 07, 08), maintainability
-- [ ] 5. Write `tech-stack-decisions.md`
-- [ ] 6. Check against PBT-08 and PBT-09, then present the completion message
+- [x] 2. Collect answers to the questions below
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `nfr-requirements.md`: performance targets, determinism, testability (PBT-03, 07, 08), maintainability
+- [x] 5. Write `tech-stack-decisions.md`
+- [x] 6. Check against PBT-08 and PBT-09, then present the completion message
 
 ## Already decided (inherited from U0, no question needed)
 - Python `>=3.12,<3.13`; the uv workspace; one lock file
@@ -35,7 +35,7 @@ B) Looser limits: 3 seconds and 15 seconds
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2
 How should U3 avoid repeating work, such as expanding the same section's meetings many times in one request?
@@ -46,7 +46,7 @@ B) Module-level LRU caches keyed by the frozen section models, which are faster 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 3
 What should U3 depend on?
@@ -57,7 +57,7 @@ B) Use an interval library such as `portion` or `intervaltree`
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4
 How should U3's property tests be budgeted?
@@ -68,7 +68,7 @@ B) Raise U3's examples to 1,000 in `ci`, because it's the core logic, at the cos
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5
 Should strict mypy cover U3 as well?
@@ -79,4 +79,4 @@ B) No. Run only ruff on U3.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

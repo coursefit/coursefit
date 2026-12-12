@@ -380,3 +380,11 @@ Q	Best answer	Why
 **Context**: CONSTRUCTION - U3 Schedule - Functional Design approved; NFR Requirements Steps 1-4
 
 ---
+
+## U3 Schedule - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-12T22:35:00Z
+**User Input**: "all A, continue"
+**AI Response**: Recorded A for all 5 U3 NFR questions (speed targets 500 candidates in 1 s, explanation in 5 s, selection in 50 ms; per-call caching only; standard library plus coursefit-contracts only; shared Hypothesis profiles with a small-course oracle generator; strict mypy extended to U3). Wrote aidlc-docs/construction/u3-schedule/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md. Presented the NFR Requirements completion message; Code Generation waits for approval.
+**Context**: CONSTRUCTION - U3 Schedule - NFR Requirements Steps 2-6 (awaiting approval)
+
+---
