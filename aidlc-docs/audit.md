@@ -576,3 +576,11 @@ Wrote aidlc-docs/construction/u1-platform/code/code-summary.md. Marked all plan 
 **Context**: CONSTRUCTION - U1 Platform - Code Generation approved; commit and push
 
 ---
+
+## U1 Platform - Rule 1 Decision: NFR-2.7 Wording
+**Timestamp**: 2026-12-12T23:32:12Z
+**User Input**: "B: add the NFR-2.7 wording change (\"message\" to \"event name\") to inception-carry-back-plan.md. U1 deliberately logs fixed event names and never free text, which is stricter than the requirement, and nothing depends on the old wording. Requirements edits go through the carry-back plan, so it's reviewed with the others. Please record this in audit.md."
+**AI Response**: Recorded answer B with the user's reason (U1 logs fixed event names and never free text, which is stricter than the requirement; nothing depends on the old wording; requirements edits go through the carry-back plan so they are reviewed together). Added row 16 to aidlc-docs/construction/plans/inception-carry-back-plan.md: NFR-2.7, change "timestamp, request ID, level, and message" to "timestamp, request ID, level, and event name (a fixed identifier; no free-text message)"; no story change. requirements.md was not edited.
+**Context**: CONSTRUCTION - U1 Platform - Team Standing Rule 1 follow-up after Code Generation approval
+
+---
