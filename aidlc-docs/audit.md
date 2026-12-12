@@ -264,3 +264,11 @@ ill tell you answers here, based on that, you answer on the pr as kilroyhere adn
 **Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 6-7 (awaiting approval)
 
 ---
+
+## U0 Contracts - Functional Design Approval
+**Timestamp**: 2026-12-12T18:15:00Z
+**User Input**: "what else is left as part of this unit" / "yes, approve and continue to NFR Requirements"
+**AI Response**: Listed the remaining U0 steps (FD approval, light NFR Requirements, roster check by Aditya, Code Generation plan and code, team review and merge). Recorded Functional Design approval and marked it complete in aidlc-state.md. Started NFR Requirements: created aidlc-docs/construction/plans/u0-contracts-nfr-requirements-plan.md with 5 questions (Python and Pydantic versions, location of shared Hypothesis strategies, Hypothesis profiles and seed logging for PBT-08, lint and type checking, CI workflow with vulnerability scanning for SECURITY-10).
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design approved; NFR Requirements Steps 1-4
+
+---

@@ -4,7 +4,7 @@
 - **Project Name**: CourseFit
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-25T00:29:19Z
-- **Current Stage**: CONSTRUCTION - U0 Contracts - Functional Design
+- **Current Stage**: CONSTRUCTION - U0 Contracts - NFR Requirements
 - **Input Documents**: `docs/vision.md`, `docs/technical-environment.md`
 - **Rule Details Directory**: `.aidlc-rule-details/`
 
@@ -46,7 +46,7 @@
 Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
-- [ ] FD (artifacts written; awaiting approval)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-12)  - [ ] NFR-R (in progress)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 #### U1 Platform (owner: Saksham Diwan)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U2 Cornell (owner: Aditya Mahesh Chandak)
@@ -72,6 +72,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Contracts - Functional Design (artifacts complete; awaiting approval)
-- **Next Stage**: U0 Contracts - NFR Requirements (light), then Code Generation
+- **Current Stage**: U0 Contracts - NFR Requirements (awaiting answers to the plan questions)
+- **Next Stage**: U0 Contracts - Code Generation (after the roster check)
 - **Status**: Inception approved. Owners assigned 2026-12-12. U0 Construction started 2026-12-12
