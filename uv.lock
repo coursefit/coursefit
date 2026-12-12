@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "coursefit-contracts",
     "coursefit-platform",
+    "coursefit-schedule",
     "coursefit-workspace",
 ]
 
@@ -197,6 +198,26 @@ requires-dist = [
 ]
 
 [[package]]
+name = "coursefit-schedule"
+version = "0.1.0"
+source = { editable = "packages/coursefit-schedule" }
+dependencies = [
+    { name = "coursefit-contracts" },
+]
+
+[package.optional-dependencies]
+testing = [
+    { name = "coursefit-contracts", extra = ["testing"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "coursefit-contracts", editable = "packages/coursefit-contracts" },
+    { name = "coursefit-contracts", extras = ["testing"], marker = "extra == 'testing'", editable = "packages/coursefit-contracts" },
+]
+provides-extras = ["testing"]
+
+[[package]]
 name = "coursefit-workspace"
 version = "0.0.0"
 source = { virtual = "." }
@@ -206,6 +227,7 @@ dev = [
     { name = "boto3-stubs", extra = ["secretsmanager"] },
     { name = "coursefit-contracts", extra = ["testing"] },
     { name = "coursefit-platform" },
+    { name = "coursefit-schedule", extra = ["testing"] },
     { name = "hypothesis" },
     { name = "mypy" },
     { name = "pip-audit" },
@@ -222,6 +244,7 @@ dev = [
     { name = "boto3-stubs", extras = ["secretsmanager"], specifier = ">=1.35,<2" },
     { name = "coursefit-contracts", extras = ["testing"], editable = "packages/coursefit-contracts" },
     { name = "coursefit-platform", editable = "packages/coursefit-platform" },
+    { name = "coursefit-schedule", extras = ["testing"], editable = "packages/coursefit-schedule" },
     { name = "hypothesis", specifier = ">=6.100,<7" },
     { name = "mypy", specifier = ">=1.13,<2" },
     { name = "pip-audit", specifier = ">=2.7,<3" },
