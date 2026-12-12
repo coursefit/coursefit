@@ -372,3 +372,11 @@ Q	Best answer	Why
 **Context**: CONSTRUCTION - U3 Schedule - Functional Design Steps 2-7 (awaiting approval)
 
 ---
+
+## U3 Schedule - Functional Design Approval
+**Timestamp**: 2026-12-12T22:25:00Z
+**User Input**: "approve and continue to NFR Requirements"
+**AI Response**: Recorded Functional Design approval for U3 and marked it complete in aidlc-state.md. Started NFR Requirements (light): created aidlc-docs/construction/plans/u3-schedule-nfr-requirements-plan.md with 5 questions (speed targets, caching, dependencies, Hypothesis budget, strict mypy).
+**Context**: CONSTRUCTION - U3 Schedule - Functional Design approved; NFR Requirements Steps 1-4
+
+---
