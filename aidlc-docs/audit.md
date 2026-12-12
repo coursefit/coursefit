@@ -231,3 +231,19 @@
 **Context**: Pre-CONSTRUCTION planning; no unit stage started
 
 ---
+
+## Construction Planning - Owner Assignments Pull Request
+**Timestamp**: 2026-12-12T16:30:00Z
+**User Input**: "[Session handoff from Aryan Patel] Task 1 — open this PR now: branch `claude/amazing-noether-4u5vv5`, title `docs: assign unit owners and revise build order`, against `master`, with the given body; don't @-mention anyone. Task 2 — after the PR is open, stop and ask whether to start U0 Contracts CONSTRUCTION."
+**AI Response**: Confirmed no open pull request existed for the branch (PR #2 from it was already merged) and that it merges cleanly into master. Opened PR #3 (https://github.com/coursefit/coursefit/pull/3) with the given title and body. Asked whether to start U0 Contracts Construction.
+**Context**: Pre-CONSTRUCTION; no unit stage started
+
+---
+
+## U0 Contracts - Functional Design Start
+**Timestamp**: 2026-12-12T16:40:00Z
+**User Input**: "yes, start U0 Contracts, follow the AI-DLC properly"
+**AI Response**: Started U0 Construction on branch `u0-contracts` (based on the PR #3 branch so the owner and reviewer tables are present). Loaded the common rules, construction/functional-design.md, construction/nfr-requirements.md, the Security Baseline (SECURITY-05) and Property-Based Testing (PBT-02, PBT-09) rules, plus the U0 unit definition, component methods, story map, and requirements. Created aidlc-docs/construction/plans/u0-contracts-functional-design-plan.md with 14 questions (IDs, course hierarchy, async and TBA sections, credits, constraint and preference shapes, size limits, time zones, immutability, extra="forbid", fixtures, TurnResult and ToolError). Opened a draft pull request so reviewers can weigh in. Waiting for answers before writing the design artifacts.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 1-4 (plan and questions)
+
+---
