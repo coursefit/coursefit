@@ -73,7 +73,7 @@ aidlc-docs/construction/u3-schedule/code/code-summary.md
 - [x] **Step 14: Performance tests.** `test_schedule_performance.py` checks NFR-U3-P1 to P4 with generated courses shaped like the roster and a maximum-size plan.
 - [x] **Step 15: Verify.** Run `uv lock` and `uv sync --locked`, then ruff, the format check, mypy (U0 and U3, clean cache), pytest in both profiles, and pip-audit. Fix anything that fails.
 - [x] **Step 16: Documentation.** Write the package `README.md` and `aidlc-docs/construction/u3-schedule/code/code-summary.md`. Apply Rule 2: if coding changed any design decision, update the U3 design documents and add a row to `inception-carry-back-plan.md`.
-- [ ] **Step 17: Push and present.** Commit, push, check CI, and present the Code Generation completion message.
+- [x] **Step 17: Push and present.** *(Pushed. GitHub CI runs only on pull requests and pushes to master, and `u3-schedule` has no pull request yet, so every CI step was run locally instead; see code-summary.md.)* Commit, push, check CI, and present the Code Generation completion message.
 
 ## Story and rule traceability
 | Item | Steps |
