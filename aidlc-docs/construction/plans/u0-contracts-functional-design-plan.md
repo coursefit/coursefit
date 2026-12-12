@@ -86,7 +86,7 @@ B) Asynchronous means an empty `meetings` list, and TBA means the same
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6
 How should credits be typed?
