@@ -345,3 +345,62 @@ Update the Owner Assignments table and the U0 reviewer table in `unit-of-work.md
 **Context**: CONSTRUCTION - U0 Contracts - PR #4 in team review
 
 ---
+
+## Process - Team Standing Rules, U0 Answer Reasons, Carry-Back Plan
+**Timestamp**: 2026-12-12T22:50:00Z
+**User Input**: "before this  create a PR, that does this:
+2. Answers need reasons. The rubric wants answers that "show the reasoning behind important choices" and suggests the form "B — keep it local, no account needed". The milestone lost 8 points for empty or "verbatim" answers.
+
+* Your U3 answer table is the model: a letter plus a reason for each.
+* Most U0 answers were bare letters ("A"). The surrounding questions (Q3, Q8, Q13) show engagement, but if the team has reasons for the U0 choices, ask the main session to add a logged entry with them. Don't edit the files by hand.
+* Use letter plus reason for every gate from now on.
+
+3. Carry changes back to Inception (Step 4). Several Construction decisions now differ from the Inception documents:
+
+* `CourseId` is one per listing.
+* Credits are quarter steps.
+* Async sections can still list meetings.
+* The break dates are new.
+* `blocked_time` lost its course lookup, and `credit_fit` now takes a section group.
+* Selections store snapshots.
+
+Signature drift in `component-methods.md` counts as "the code matches the design documents." Plan the carry-back once Code Generation is done, using the prompt the assignment gives.
+4. Set the two standing rules now. Paste these into the main session:
+
+* "Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does."
+* "When you make a design decision during code generation, always make sure the documentation reflects this change before proceeding.""
+**AI Response**: Added a "Team Standing Rules" section to CLAUDE.md and AGENTS.md with the two rules quoted verbatim plus the letter-plus-reason rule for every gate. Logged the reasons for the U0 answers below (plan files left unedited). Created aidlc-docs/construction/plans/inception-carry-back-plan.md listing 11 Construction decisions to carry back after U3 Code Generation, with a slot for the assignment's carry-back prompt. Applying standing rule 1 surfaced one conflict: U3's 50-combination cap in list_section_options versus FR-6.2 and US-4.3 ("every feasible combination"), raised with the user as an open decision. Opened a pull request for these changes.
+**Context**: Process - applies to all units from now on
+
+---
+
+## U0 Contracts - Reasons for the Recorded Answers
+**Timestamp**: 2026-12-12T22:50:00Z
+**User Input**: (none; reasons requested in the entry above)
+**AI Response**: The U0 Functional Design and NFR answers were recorded as letters. Their reasons, taken from the rationale stated with each chosen option when the team answered on 2026-12-12 and from the clarifying discussion logged in this file, are listed here. Teammates can correct any reason in the pull request comments.
+
+Functional Design (aidlc-docs/construction/plans/u0-contracts-functional-design-plan.md):
+- Q1 A: use the roster's own stable course ID, so U2 needs no mapping table. Revised after the Dec 12 roster check: the ID is one per listing, because cross-listed listings have different roster IDs.
+- Q2 A: UUID4 for plan and client IDs: unguessable, and Postgres has a native type.
+- Q3 A: CombinationId from sorted class numbers: stable across daily roster refreshes, rebuildable without a lookup, and readable in logs. Discussed in chat: students never type it, so stability mattered more than opacity, and class numbers are public data.
+- Q4 A: mirror the roster's course, enroll group, section, and meeting hierarchy: the field mapping stays simple, and "the lab must come from the same group as the lecture" is enforced by the structure.
+- Q5 A: explicit is_async and time_tba flags: an empty meeting list would make async and TBA look the same, and a TBA section could be recommended as conflict-free.
+- Q6 B: Decimal credits, to represent fractional credits exactly. Confirmed by the roster check, which found 0.25, 0.5, and 1.5 credit courses.
+- Q7 A: a small union of constraint kinds: each kind is checkable by U3, and "nothing before 10am" stays a guaranteed rule rather than a ranking preference.
+- Q8 A: structured preferences with must-haves separate from inferences, as FR-4.4 requires, plus light text cleanup. Discussed in chat: enums are normalized by the schema, and free text isn't mapped to a vocabulary because BM25 matching handles wording.
+- Q9 A: standard size limits: they cover a heavy student calendar (about 40 weekly blocks) with headroom while stopping oversized requests (SECURITY-05).
+- Q10 A: local New York times with conversion of offset input: calendar data often lacks offsets, and weekly times can't carry one fixed offset across the March daylight-saving change.
+- Q11 A: frozen models: they match the pure-function design of the scheduler and interview code, and make fail-closed behavior easy because the original plan is never modified.
+- Q12 A: reject unknown fields on every model: typos fail immediately between units, and no event-detail field can be added to busy blocks (FR-3.3).
+- Q13 A: Python fixtures with no file I/O, plus a real roster check: fixtures can't silently drift from the models, and the check confirms the models fit real data. Discussed in chat: the roster structure was known only in general, so the check was added.
+- Q14 A: keep TurnResult and ToolError as designed: they already cover every outcome, and a retry hint would need extra work from the rate limiter for little benefit.
+
+NFR Requirements (aidlc-docs/construction/plans/u0-contracts-nfr-requirements-plan.md):
+- Q1 A: Python 3.12 only, matching the Lambda python3.12 runtime, so code that works locally also works in production.
+- Q2 A: shared Hypothesis strategies in a testing extra: U3 and U5 reuse one set of generators, and production never installs Hypothesis.
+- Q3 A: dev and ci profiles with replay blobs: reproducible failures (PBT-08) without the reduced coverage of a fixed seed.
+- Q4 A: ruff plus strict mypy: catches cross-unit contract misuse before runtime.
+- Q5 A: CI now: five people merging in parallel need automatic checks before Build and Test on Dec 15.
+**Context**: CONSTRUCTION - U0 Contracts - answer reasons (log entry only; plan files unchanged)
+
+---
