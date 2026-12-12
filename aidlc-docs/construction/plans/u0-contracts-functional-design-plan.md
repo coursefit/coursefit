@@ -110,7 +110,7 @@ C) A free-form dictionary that U4 and U3 agree on later
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 8
 What shape should `Preferences` have? Ranking uses it, and FR-4.4 says explicit must-haves stay separate from model inferences.
