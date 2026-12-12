@@ -36,8 +36,8 @@ packages/coursefit-schedule/
     selection.py                        # apply_selection, remove_selection, selection_conflicts, SelectionConflict
     explain.py                          # explain_infeasibility
     errors.py                           # InfeasibleSelection, InvalidSelection, SelectionNotFound
+    testing/strategies.py               # interval, calendar, and small-course generators (PBT-07; `testing` extra)
   tests/
-    strategies.py                       # interval, calendar, and small-course generators (PBT-07)
     test_intervals.py
     test_expansion.py
     test_blocked.py
@@ -47,30 +47,30 @@ packages/coursefit-schedule/
     test_explain.py
     test_examples.py                    # the 15 required example cases (NFR-4.4, stories, scenarios)
     test_properties.py                  # PBT-02, 03, 04, 05
-    test_performance.py                 # NFR-U3-P1 to P4
+    test_schedule_performance.py        # NFR-U3-P1 to P4 (unique name: mypy rejects two test_performance modules)
 aidlc-docs/construction/u3-schedule/code/code-summary.md
 ```
 
 ## Steps
-- [ ] **Step 1: Workspace wiring.**
+- [x] **Step 1: Workspace wiring.**
   - Add `coursefit-schedule` (workspace source) to the root dev group.
   - Add its `src` to the mypy path.
   - Set pytest `--import-mode=importlib`, so test files with the same name in two packages don't collide.
   - Extend the CI mypy step to `packages/coursefit-schedule`.
   - Create the package's `pyproject.toml` (depends on `coursefit-contracts` only) and `py.typed`.
-- [ ] **Step 2: Calendar and intervals.** Write `calendar.py`, with `SP27_CALENDAR`, the verified break dates, and the Registrar URL in a comment (BR-CAL-1 to BR-CAL-3). Write `intervals.py`, with `Interval` and `overlaps` (BR-OV-1, BR-OV-2).
-- [ ] **Step 3: Expansion.** Write `expansion.py`, implementing BR-EX-1 to BR-EX-7: weekly and dated blocks; meetings skipping break dates; async and TBA handling; constraint windows.
-- [ ] **Step 4: Blocked time.** Write `blocked.py`: sources with grouping keys and student-facing labels, window rules, excluded courses, a sorted index with binary-search lookup, and `blocked_time(plan, calendar, ignore_course=...)` (BR-EX-6, BR-CN-1 to BR-CN-3).
-- [ ] **Step 5: Combinations.** Write `combinations.py`, implementing BR-CB-1 to BR-CB-5: enumeration, `check_combination`, pruning, internal overlap, deterministic order, cap, and full count.
-- [ ] **Step 6: Credits and options.** Write `credits.py` (BR-CR-1 to BR-CR-3) and `options.py` (BR-CR-4).
-- [ ] **Step 7: Selections.** Write `errors.py` and `selection.py`, implementing BR-SL-1 to BR-SL-9: validation, credits, fit, idempotence, replace in place, limit, remove, and `selection_conflicts` (BR-CN-4).
-- [ ] **Step 8: Explanations.** Write `explain.py`, implementing BR-IF-1 to BR-IF-6.
-- [ ] **Step 9: Public API.** Write `__init__.py` with an explicit `__all__`.
-- [ ] **Step 10: Test generators (PBT-07).** Write `tests/strategies.py` with intervals, calendars, and small courses, reusing the U0 strategies.
+- [x] **Step 2: Calendar and intervals.** Write `calendar.py`, with `SP27_CALENDAR`, the verified break dates, and the Registrar URL in a comment (BR-CAL-1 to BR-CAL-3). Write `intervals.py`, with `Interval` and `overlaps` (BR-OV-1, BR-OV-2).
+- [x] **Step 3: Expansion.** Write `expansion.py`, implementing BR-EX-1 to BR-EX-7: weekly and dated blocks; meetings skipping break dates; async and TBA handling; constraint windows.
+- [x] **Step 4: Blocked time.** Write `blocked.py`: sources with grouping keys and student-facing labels, window rules, excluded courses, a sorted index with binary-search lookup, and `blocked_time(plan, calendar, ignore_course=...)` (BR-EX-6, BR-CN-1 to BR-CN-3).
+- [x] **Step 5: Combinations.** Write `combinations.py`, implementing BR-CB-1 to BR-CB-5: enumeration, `check_combination`, pruning, internal overlap, deterministic order, cap, and full count.
+- [x] **Step 6: Credits and options.** Write `credits.py` (BR-CR-1 to BR-CR-3) and `options.py` (BR-CR-4).
+- [x] **Step 7: Selections.** Write `errors.py` and `selection.py`, implementing BR-SL-1 to BR-SL-9: validation, credits, fit, idempotence, replace in place, limit, remove, and `selection_conflicts` (BR-CN-4).
+- [x] **Step 8: Explanations.** Write `explain.py`, implementing BR-IF-1 to BR-IF-6.
+- [x] **Step 9: Public API.** Write `__init__.py` with an explicit `__all__`.
+- [ ] **Step 10: Test generators (PBT-07).** Write `src/coursefit_schedule/testing/strategies.py` (in the package behind a `testing` extra, as in U0, because pytest's importlib mode can't import a helper file from `tests/`; U5 can reuse them) with intervals, calendars, and small courses, reusing the U0 strategies.
 - [ ] **Step 11: Unit tests.** One test file per module, covering the rules and edge cases: back-to-back, a one-minute overlap, daylight saving, break dates, async, TBA, an internal overlap, credits at the limits, `InvalidSelection` and `SelectionNotFound` cases.
 - [ ] **Step 12: Required example cases.** `test_examples.py` covers the 15 cases in business-logic-model.md, section 3 (NFR-4.4, S1, S2, S3, S5, S6, S9).
 - [ ] **Step 13: Property tests.** `test_properties.py` covers every property in business-logic-model.md, section 4: overlap invariants, expansion soundness, feasibility soundness, the brute-force oracle, monotonicity, empty-plan completeness, credit invariants, the apply-then-remove round trip, idempotence, and explanation accuracy.
-- [ ] **Step 14: Performance tests.** `test_performance.py` checks NFR-U3-P1 to P4 with generated courses shaped like the roster and a maximum-size plan.
+- [ ] **Step 14: Performance tests.** `test_schedule_performance.py` checks NFR-U3-P1 to P4 with generated courses shaped like the roster and a maximum-size plan.
 - [ ] **Step 15: Verify.** Run `uv lock` and `uv sync --locked`, then ruff, the format check, mypy (U0 and U3, clean cache), pytest in both profiles, and pip-audit. Fix anything that fails.
 - [ ] **Step 16: Documentation.** Write the package `README.md` and `aidlc-docs/construction/u3-schedule/code/code-summary.md`. Apply Rule 2: if coding changed any design decision, update the U3 design documents and add a row to `inception-carry-back-plan.md`.
 - [ ] **Step 17: Push and present.** Commit, push, check CI, and present the Code Generation completion message.

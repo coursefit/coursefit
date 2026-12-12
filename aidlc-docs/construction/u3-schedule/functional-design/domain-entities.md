@@ -18,7 +18,7 @@ Decisions referenced (Q1–Q9) are in `aidlc-docs/construction/plans/u3-schedule
 |---|---|---|
 | `Interval` | `start: datetime`, `end: datetime` | Aware, America/New_York. Half-open `[start, end)`, so back-to-back intervals don't overlap. `start` < `end`. |
 | `SourceKind` | enum | `weekly_block`, `dated_blocks`, `constraint`, `selection`, `credits` |
-| `Source` | `kind: SourceKind`, `key: str`, `label: str` | Where a blocked interval or rule came from. `key` groups sources for explanations: weekly blocks with the same start, end, and date range on different days share one key (Q7). `label` is student-facing, for example `"Tue/Thu 13:00–17:00"`. |
+| `Source` | `kind: SourceKind`, `key: str`, `label: str`, `constraint_id: UUID \| None` | Where a blocked interval or rule came from. `key` groups sources for explanations: weekly blocks with the same start, end, and date range on different days share one key (Q7). `label` is student-facing, for example `"Tue/Thu 13:00–17:00"`. |
 | `BlockedInterval` | `interval: Interval`, `source: Source` | |
 | `TimeWindowRule` | `kind: "no_class_before" \| "no_class_after"`, `time: time`, `days: frozenset[Weekday]`, `source: Source` | From `no_class_before` and `no_class_after` constraints. Empty `days` means every day. |
 
@@ -33,10 +33,10 @@ Decisions referenced (Q1–Q9) are in `aidlc-docs/construction/plans/u3-schedule
 | Type | Fields | Notes |
 |---|---|---|
 | `Conflict` | `class_number: int`, `when: Interval`, `source: Source` | The first clashing occurrence for a section and a source. Only one per pair is kept, to keep results small. |
-| `FitResult` | `ok: bool`, `conflicts: tuple[Conflict, ...]`, `tba_sections: tuple[int, ...]`, `internal_overlap: bool` | `ok` is true only when there are no conflicts, no TBA sections, and no overlap between the combination's own sections. |
+| `FitResult` | `ok: bool`, `conflicts: tuple[Conflict, ...]`, `tba_sections: tuple[int, ...]`, `internal_overlap: bool`, `excluded_by: Source \| None` | `ok` is true only when there are no conflicts, no TBA sections, no overlap between the combination's own sections, and no `exclude_course` constraint names the course. *(`excluded_by` added during Code Generation.)* |
 | `FeasibleSet` | `combinations: tuple[SectionCombination, ...]`, `total: int` | Sorted deterministically. `combinations` is capped by the caller's `limit`, but `total` is always the full count (Q8). |
 | `CreditFit` | `fits: bool`, `assumed_credits: Decimal \| None`, `allowed: tuple[Decimal, ...]`, `reason: str \| None` | `assumed_credits` is the largest allowed value that still fits (FR-5.6). `reason` explains a failure, for example `"needs at least 3 credits; 2 remain"`. |
-| `SelectionConflict` | `course_id: CourseId`, `conflicts: tuple[Conflict, ...]` | A selected course that clashes with the plan's current busy time or constraints (Q4). Reported, never removed. |
+| `SelectionConflict` | `course_id: CourseId`, `fit: FitResult` (with a `conflicts` property) | A selected course that clashes with the plan's current busy time or constraints (Q4). Reported, never removed. |
 
 ## Exceptions
 

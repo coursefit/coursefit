@@ -33,8 +33,8 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
-      - name: Mypy (strict, U0)
-        run: uv run mypy packages/coursefit-contracts
+      - name: Mypy (strict, U0 and U3)
+        run: uv run mypy packages/coursefit-contracts packages/coursefit-schedule
 
       - name: Tests (Hypothesis ci profile prints a replay blob on failure)
         run: uv run pytest --hypothesis-show-statistics

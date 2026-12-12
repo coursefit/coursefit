@@ -9,7 +9,7 @@ All functions are pure and deterministic. They do no I/O, use no clock, and depe
   - "Mar 27 – Apr 4 … Spring Break/No classes": 2027-03-27 to 2027-04-04 (Sat–Sun)
 
   The other Spring 2027 no-class days fall outside the meeting dates: the Martin Luther King Jr. holiday (Jan 18) is before instruction begins on Jan 25, and Memorial Day (May 31) is after the term ends on May 22. The URL goes in a code comment.
-- **BR-CAL-3**: A local time inside the spring-forward gap (02:00–03:00 on 2027-03-14) is resolved with `fold=0`, as `zoneinfo` does. Overlap is always compared on instants, so the result stays consistent.
+- **BR-CAL-3**: Every U3 interval uses the single America/New_York zone object, so comparisons are on **New York wall-clock time**. That equals comparing instants everywhere in the term except inside the 02:00–03:00 spring-forward gap on 2027-03-14, where wall-clock comparison keeps intervals well-formed (comparing instants there would make a 02:15–03:15 block zero-length). *(Changed during Code Generation, Team Standing Rule 2.)*
 
 ## Expansion (Q1)
 - **BR-EX-1 (weekly busy blocks)**: A weekly block occurs on every date with its weekday from `from_date` (or the term's first day) through `until_date` (or the term's last day), clipped to the term window. Busy blocks **ignore** `no_class_dates`, because work and other commitments continue through breaks.
@@ -17,7 +17,7 @@ All functions are pure and deterministic. They do no I/O, use no clock, and depe
 - **BR-EX-3 (class meetings)**: A meeting occurs on every date with one of its `days`, from its `start_date` through its `end_date`, **skipping** `no_class_dates`. Meeting dates, not section dates, set the range (the roster check showed meetings end on the last class day, and sections end at the session end).
 - **BR-EX-4 (async)**: Sections with `is_async` set produce **no intervals**, even if they list meetings (FR-5.4, U0 BR-CO-7). They never conflict.
 - **BR-EX-5 (TBA)**: A `time_tba` meeting produces no intervals. Any combination that contains it is **not feasible** (Q3, FR-5.2). It is still listed by `enumerate_combinations` and can be shown as TBA.
-- **BR-EX-6 (selections)**: The meetings of each selected combination, taken from the snapshot stored on the selection, are expanded by BR-EX-3 to BR-EX-5 and block time for every other candidate (FR-5.3). When a course is being reselected, its own current selection is ignored (`ignore_course`).
+- **BR-EX-6 (selections)**: The meetings of each selected combination, taken from the snapshot stored on the selection, are expanded by BR-EX-3 to BR-EX-5 and block time for every other candidate (FR-5.3). When a course is being reselected, its own current selection is ignored (`ignore_course`). `feasible_options` does this automatically for a course that is already selected, so a student can list other sections to switch to (FD Q6), and it adds that selection's credits back to the remaining credits. *(Added during Code Generation, Team Standing Rule 2.)*
 - **BR-EX-7 (`blocked_time` constraints)**: A `blocked_time` constraint expands like a weekly busy block on each of its days across the whole term (BR-EX-1).
 
 ## Overlap
@@ -56,7 +56,7 @@ All functions are pure and deterministic. They do no I/O, use no clock, and depe
 
 ## Infeasibility explanation (FR-6.3, US-4.6; Q7)
 - **BR-IF-1**: The candidates are the courses U4 retrieved after the requirement filter. The sources considered are each weekly-block group (blocks with the same start, end, and date range on different days are grouped), all dated blocks as one group, each constraint, all existing selections as one group, and the credit limits.
-- **BR-IF-2**: For each source, count the candidates that would have at least one feasible option if **only that source** were removed. Report the sources with a count above zero, highest count first, ties in source order, at most 5.
+- **BR-IF-2**: For each source, count the candidates that are blocked now and would have at least one feasible option if **only that source** were removed. Candidates that already fit are not counted. *(Clarified during Code Generation.)* Report the sources with a count above zero, highest count first, ties in source order, at most 5.
 - **BR-IF-3**: If no single relaxation opens any course, report the sources that block the most candidates, with `affected_course_count`, and a description saying that no single change is enough.
 - **BR-IF-4**: If there are no candidates at all, report one `requirement` source: "no SP27 course matches the requirement and search".
 - **BR-IF-5**: Never relax anything automatically. The result always has at least one `BlockingConstraint` (U0 `ConflictTurn` needs at least 1).
