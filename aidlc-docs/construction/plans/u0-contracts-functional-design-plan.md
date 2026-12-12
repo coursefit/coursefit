@@ -51,7 +51,7 @@ B) Prefixed random strings, such as `pln_8f3k...` and `cli_...`, which are easie
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 3
 How should a `CombinationId` be formed?
