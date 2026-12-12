@@ -469,3 +469,11 @@ Recorded NFR Requirements approval ("continue with U3 nfr requirements", reason:
 **Context**: CONSTRUCTION - U3 Schedule - Code Generation Part 1 approved
 
 ---
+
+## U3 Schedule - Code Generation (Part 2)
+**Timestamp**: 2026-12-13T00:30:00Z
+**User Input**: (none; executing the approved plan)
+**AI Response**: Executed U3 plan Steps 1-16. Created packages/coursefit-schedule (calendar, intervals, expansion, blocked time, combinations, credits, options, selection, explanations, errors, testing helpers), 80 tests, and workspace and CI wiring. Verified on Python 3.12.13 from clean caches: ruff, format, strict mypy on U0 and U3 (46 files), 247 workspace tests in both Hypothesis profiles, pip-audit clean. Speed: 500 candidates in 0.60 s, explanation in 0.78 s. Design decisions made while coding were written into the U3 design documents before continuing (Team Standing Rule 2): wall-clock comparison (BR-CAL-3), feasible_options ignores a course's own selection (BR-EX-6), explanation counts only blocked courses and a note when none are blocked (BR-IF-2, BR-IF-7), FitResult.excluded_by. Also fixed a flaky too_slow health check at its cause (PBT-08) and optimized window-rule checks to meet the 1 s target. Added row 12 to inception-carry-back-plan.md. Rule 1 check: no requirement or story changes; FR-6.2/US-4.3 cap question still open. Wrote README and code-summary.md. Presented the Code Generation completion message.
+**Context**: CONSTRUCTION - U3 Schedule - Code Generation Part 2 complete, awaiting approval
+
+---

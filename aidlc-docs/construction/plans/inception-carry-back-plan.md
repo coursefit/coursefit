@@ -20,6 +20,7 @@
 | 8 | **`list_section_options` returns at most 50 combinations plus the full count** (U3 FD Q8) | `component-methods.md` (C1 tool 7, C10) | **FR-6.2 and US-4.3 say "every feasible combination" / "lists all of them": conflict.** Needs a decision before carry-back (see below). |
 | 9 | **TBA combinations are not feasible**; they are shown as TBA in section options (U3 FD Q3) | `components.md` (C6) | FR-5.2: consistent; FR-6.2 note |
 | 10 | **U3 adds functions**: `feasible_options`, `allowed_credits`, `selection_conflicts`, and the exceptions `InfeasibleSelection`, `InvalidSelection`, `SelectionNotFound` (U3 domain entities) | `component-methods.md` (C6) | US-5.4 ("removing a selection that doesn't exist returns a clear message"): consistent |
+| 12 | **Made during U3 Code Generation**: `FitResult.excluded_by`; `SelectionConflict` carries a `FitResult`; `feasible_options` ignores a course's own selection (meetings and credits), so section options work for switching (FD Q6); New York wall-clock comparison (BR-CAL-3); an explanation when nothing is blocked (BR-IF-7); `coursefit_schedule.testing` helpers | `component-methods.md` (C6) | None. Checked against requirements and stories under Rule 1: FR-6.2 and US-4.3 are helped by the switching behavior, and nothing else changes. |
 | 11 | **`UpdateGoalInput` semantics**: a field left out is unchanged, null clears, and serialization omits fields that weren't sent (U0 code generation) | `component-methods.md` (C1 tool 3) | None |
 
 ## Open decision before carry-back

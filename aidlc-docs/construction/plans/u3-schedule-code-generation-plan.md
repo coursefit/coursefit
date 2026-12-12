@@ -66,13 +66,13 @@ aidlc-docs/construction/u3-schedule/code/code-summary.md
 - [x] **Step 7: Selections.** Write `errors.py` and `selection.py`, implementing BR-SL-1 to BR-SL-9: validation, credits, fit, idempotence, replace in place, limit, remove, and `selection_conflicts` (BR-CN-4).
 - [x] **Step 8: Explanations.** Write `explain.py`, implementing BR-IF-1 to BR-IF-6.
 - [x] **Step 9: Public API.** Write `__init__.py` with an explicit `__all__`.
-- [ ] **Step 10: Test generators (PBT-07).** Write `src/coursefit_schedule/testing/strategies.py` (in the package behind a `testing` extra, as in U0, because pytest's importlib mode can't import a helper file from `tests/`; U5 can reuse them) with intervals, calendars, and small courses, reusing the U0 strategies.
-- [ ] **Step 11: Unit tests.** One test file per module, covering the rules and edge cases: back-to-back, a one-minute overlap, daylight saving, break dates, async, TBA, an internal overlap, credits at the limits, `InvalidSelection` and `SelectionNotFound` cases.
-- [ ] **Step 12: Required example cases.** `test_examples.py` covers the 15 cases in business-logic-model.md, section 3 (NFR-4.4, S1, S2, S3, S5, S6, S9).
-- [ ] **Step 13: Property tests.** `test_properties.py` covers every property in business-logic-model.md, section 4: overlap invariants, expansion soundness, feasibility soundness, the brute-force oracle, monotonicity, empty-plan completeness, credit invariants, the apply-then-remove round trip, idempotence, and explanation accuracy.
-- [ ] **Step 14: Performance tests.** `test_schedule_performance.py` checks NFR-U3-P1 to P4 with generated courses shaped like the roster and a maximum-size plan.
-- [ ] **Step 15: Verify.** Run `uv lock` and `uv sync --locked`, then ruff, the format check, mypy (U0 and U3, clean cache), pytest in both profiles, and pip-audit. Fix anything that fails.
-- [ ] **Step 16: Documentation.** Write the package `README.md` and `aidlc-docs/construction/u3-schedule/code/code-summary.md`. Apply Rule 2: if coding changed any design decision, update the U3 design documents and add a row to `inception-carry-back-plan.md`.
+- [x] **Step 10: Test generators (PBT-07).** Write `src/coursefit_schedule/testing/strategies.py` (in the package behind a `testing` extra, as in U0, because pytest's importlib mode can't import a helper file from `tests/`; U5 can reuse them) with intervals, calendars, and small courses, reusing the U0 strategies.
+- [x] **Step 11: Unit tests.** One test file per module, covering the rules and edge cases: back-to-back, a one-minute overlap, daylight saving, break dates, async, TBA, an internal overlap, credits at the limits, `InvalidSelection` and `SelectionNotFound` cases.
+- [x] **Step 12: Required example cases.** `test_examples.py` covers the 15 cases in business-logic-model.md, section 3 (NFR-4.4, S1, S2, S3, S5, S6, S9).
+- [x] **Step 13: Property tests.** `test_properties.py` covers every property in business-logic-model.md, section 4: overlap invariants, expansion soundness, feasibility soundness, the brute-force oracle, monotonicity, empty-plan completeness, credit invariants, the apply-then-remove round trip, idempotence, and explanation accuracy.
+- [x] **Step 14: Performance tests.** `test_schedule_performance.py` checks NFR-U3-P1 to P4 with generated courses shaped like the roster and a maximum-size plan.
+- [x] **Step 15: Verify.** Run `uv lock` and `uv sync --locked`, then ruff, the format check, mypy (U0 and U3, clean cache), pytest in both profiles, and pip-audit. Fix anything that fails.
+- [x] **Step 16: Documentation.** Write the package `README.md` and `aidlc-docs/construction/u3-schedule/code/code-summary.md`. Apply Rule 2: if coding changed any design decision, update the U3 design documents and add a row to `inception-carry-back-plan.md`.
 - [ ] **Step 17: Push and present.** Commit, push, check CI, and present the Code Generation completion message.
 
 ## Story and rule traceability

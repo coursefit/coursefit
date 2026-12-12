@@ -66,15 +66,31 @@ class SectionAnalysis:
         return self.occurrences[number]
 
     def section_conflicts(self, section: Section) -> tuple[Conflict, ...]:
-        """First conflict per source for this section (busy, rules, selections)."""
+        """First conflict per source for this section (busy, rules, selections).
+
+        Window rules depend only on weekday and clock time, so they're checked once per
+        occurrence pattern (weekday, start, end) rather than once per date.
+        """
         number = section.class_number
         if number not in self.conflicts:
             found: dict[str, Conflict] = {}
+            rules = self.blocked.window_rules
+            checked: set[tuple[int, time, time]] = set()
             for occurrence in self.occ(section):
-                for source in self.blocked.sources_for(occurrence):
-                    key = f"{source.key}|{source.label}"
+                for blocked in self.blocked.overlapping(occurrence):
+                    key = f"{blocked.source.key}|{blocked.source.label}"
                     if key not in found:
-                        found[key] = Conflict(number, occurrence, source)
+                        found[key] = Conflict(number, occurrence, blocked.source)
+                if rules:
+                    start, end = occurrence.start.time(), occurrence.end.time()
+                    pattern = (occurrence.start.weekday(), start, end)
+                    if pattern in checked:
+                        continue
+                    checked.add(pattern)
+                    for rule in rules:
+                        key = f"{rule.source.key}|{rule.source.label}"
+                        if key not in found and rule.violated_by(occurrence):
+                            found[key] = Conflict(number, occurrence, rule.source)
             self.conflicts[number] = tuple(found.values())
         return self.conflicts[number]
 

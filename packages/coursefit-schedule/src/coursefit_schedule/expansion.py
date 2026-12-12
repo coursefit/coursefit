@@ -1,13 +1,14 @@
 """Expanding weekly patterns and meetings into dated intervals (BR-EX-1 to BR-EX-5)."""
 
 from collections.abc import Iterable, Iterator
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from coursefit_contracts import Section, Weekday
 from coursefit_schedule.calendar import DateRange, TermCalendar
 from coursefit_schedule.intervals import Interval, local_interval
 
 WEEKDAY_INDEX: dict[Weekday, int] = {day: i for i, day in enumerate(Weekday)}
+_WEEK = timedelta(days=7)
 """Weekday to ``date.weekday()`` number (Monday is 0)."""
 
 
@@ -19,13 +20,17 @@ def matching_dates(
     skip: frozenset[date] = frozenset(),
 ) -> Iterator[date]:
     """Dates between ``first`` and ``last`` (clipped to ``window``) that fall on ``days``."""
-    wanted = {WEEKDAY_INDEX[d] for d in days}
     start, end = max(first, window.first), min(last, window.last)
-    if not wanted or start > end:
+    if start > end:
         return
-    for day in DateRange(start, end).days():
-        if day.weekday() in wanted and day not in skip:
-            yield day
+    found: list[date] = []
+    for weekday in {WEEKDAY_INDEX[d] for d in days}:
+        day = start + timedelta(days=(weekday - start.weekday()) % 7)
+        while day <= end:
+            if day not in skip:
+                found.append(day)
+            day += _WEEK
+    yield from sorted(found)
 
 
 def expand_weekly(

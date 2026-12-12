@@ -60,4 +60,5 @@ All functions are pure and deterministic. They do no I/O, use no clock, and depe
 - **BR-IF-3**: If no single relaxation opens any course, report the sources that block the most candidates, with `affected_course_count`, and a description saying that no single change is enough.
 - **BR-IF-4**: If there are no candidates at all, report one `requirement` source: "no SP27 course matches the requirement and search".
 - **BR-IF-5**: Never relax anything automatically. The result always has at least one `BlockingConstraint` (U0 `ConflictTurn` needs at least 1).
+- **BR-IF-7**: If none of the candidates is actually blocked (the caller asked anyway), return one `requirement` item saying some matching courses already fit, with a count of 0. *(Added during Code Generation after a property test found the gap, Team Standing Rule 2.)*
 - **BR-IF-6**: Descriptions use times and days only, for example "Every matching course meets during your Tue/Thu 13:00–17:00 block". Busy blocks carry no event details (U0).

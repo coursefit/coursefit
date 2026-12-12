@@ -1,8 +1,8 @@
 """Feasible options: time and credits together (BR-CR-4)."""
 
-from coursefit_contracts import Course, Plan
 from decimal import Decimal
 
+from coursefit_contracts import Course, Plan
 from coursefit_schedule.blocked import BlockedTime, blocked_time
 from coursefit_schedule.combinations import FeasibleSet, SectionAnalysis, feasible_combinations
 from coursefit_schedule.credits import credit_fit, remaining_credits

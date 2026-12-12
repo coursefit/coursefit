@@ -34,6 +34,10 @@ _DAY_NAMES = {
 }
 
 
+ClockTime = time
+"""Alias so annotations inside ``TimeWindowRule`` (which has a ``time`` field) stay unambiguous."""
+
+
 class SourceKind(StrEnum):
     """Where a blocked interval or rule came from."""
 
@@ -75,11 +79,17 @@ class TimeWindowRule:
     source: Source
 
     def violated_by(self, occurrence: Interval) -> bool:
-        if self.days and _WEEKDAYS[occurrence.start.weekday()] not in self.days:
+        return self.violated_on(
+            _WEEKDAYS[occurrence.start.weekday()], occurrence.start.time(), occurrence.end.time()
+        )
+
+    def violated_on(self, day: Weekday, start: ClockTime, end: ClockTime) -> bool:
+        """The rule depends only on the weekday and clock times, not the date."""
+        if self.days and day not in self.days:
             return False
         if self.kind == "no_class_before":
-            return occurrence.start.time() < self.time
-        return occurrence.end.time() > self.time
+            return start < self.time
+        return end > self.time
 
 
 _WEEKDAYS = list(Weekday)

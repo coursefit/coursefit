@@ -128,7 +128,9 @@ def _describe(source: Source, count: int, opened: bool) -> str:
     if opened:
         return f"{count} matching {noun} would fit if you relaxed {what}."
     verb = "conflicts" if count == 1 else "conflict"
-    return f"{count} matching {noun} {verb} with {what}, and no single change is enough to open one."
+    return (
+        f"{count} matching {noun} {verb} with {what}, and no single change is enough to open one."
+    )
 
 
 def explain_infeasibility(
@@ -159,7 +161,15 @@ def explain_infeasibility(
         )
 
     # Only courses that are blocked now can be "opened" by a relaxation (BR-IF-2).
-    blocked_now = [c for c in analyzed if not _opens(c, None)] or analyzed
+    blocked_now = [c for c in analyzed if not _opens(c, None)]
+    if not blocked_now:
+        return (
+            BlockingConstraint(
+                source="requirement",
+                description="Some matching courses already fit; nothing is blocking them.",
+                affected_course_count=0,
+            ),
+        )
     opened = []
     for order, source in enumerate(sources):
         count = sum(1 for c in blocked_now if _opens(c, source.key))
@@ -171,20 +181,20 @@ def explain_infeasibility(
 
     blocking = []
     for order, source in enumerate(sources):
-        count = sum(1 for c in analyzed if source.key in c.conflict_keys)
+        count = sum(1 for c in blocked_now if source.key in c.conflict_keys)
         if count:
             blocking.append((count, order, source))
     if blocking:
         ranked = sorted(blocking, key=lambda t: (-t[0], t[1]))[:MAX_REPORTED]
         return tuple(_to_blocking(source, count, False) for count, _, source in ranked)
 
-    if any(not c.groups or all(not g[0] for g in c.groups) for c in analyzed):
-        return (_to_blocking(CREDITS_SOURCE, len(analyzed), False),)
+    if any(all(not g[0] for g in c.groups) for c in blocked_now):
+        return (_to_blocking(CREDITS_SOURCE, len(blocked_now), False),)
     return (
         BlockingConstraint(
             source="requirement",
             description="The matching courses have no scheduled meeting times yet (TBA).",
-            affected_course_count=len(analyzed),
+            affected_course_count=len(blocked_now),
         ),
     )
 
