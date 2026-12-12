@@ -1,0 +1,18 @@
+[project]
+name = "coursefit-platform"
+version = "0.1.0"
+description = "CourseFit U1: access and identity (C2), plan store (C3), observability (C11), and the shared database plumbing"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "coursefit-contracts",
+    "psycopg[binary]>=3.2,<4",
+    "boto3>=1.35,<2",
+]
+
+[tool.uv.sources]
+coursefit-contracts = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"

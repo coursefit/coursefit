@@ -33,8 +33,11 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
-      - name: Mypy (strict, U0)
-        run: uv run mypy packages/coursefit-contracts
+      - name: Mypy (strict, U0 and U1)
+        run: uv run mypy packages/coursefit-contracts packages/coursefit-platform
+
+      # U1 database tests start a postgres:17 container with testcontainers; the
+      # ubuntu runner already has Docker.
 
       - name: Tests (Hypothesis ci profile prints a replay blob on failure)
         run: uv run pytest --hypothesis-show-statistics

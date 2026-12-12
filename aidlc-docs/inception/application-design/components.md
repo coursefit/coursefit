@@ -135,8 +135,9 @@ All components live in one Python package, `coursefit/`, with one folder per com
 - **Responsibilities**:
   - Daily roster refresh (through C5).
   - Daily deletion of plans idle for 30 days (through C3).
+  - Apply database migrations at deploy, before new code takes traffic (U1 NFR Requirements).
   - Log counts only.
-- **Interface**: `roster_refresh_handler`, `plan_cleanup_handler`.
+- **Interface**: `roster_refresh_handler`, `plan_cleanup_handler`, `migrate_handler`.
 
 ## C13 — Admin CLI (`coursefit/admin/`)
 - **Purpose**: Operator commands (persona P4).
