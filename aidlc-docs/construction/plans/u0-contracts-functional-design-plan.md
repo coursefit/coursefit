@@ -154,7 +154,7 @@ B) No. Use mutable models, and services copy them when needed
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 12
 Where should `extra="forbid"` apply?
