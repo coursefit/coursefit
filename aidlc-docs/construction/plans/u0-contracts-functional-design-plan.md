@@ -14,8 +14,8 @@
 
 ## Plan Steps
 - [x] 1. Analyze unit context (unit definition, story map, component methods, requirements)
-- [ ] 2. Collect answers to the questions below, and team input from the draft pull request comments
-- [ ] 3. Resolve any ambiguous answers with follow-up questions
+- [x] 2. Collect answers to the questions below, and team input from the draft pull request comments
+- [x] 3. Resolve any ambiguous answers with follow-up questions
 - [ ] 4. Write `domain-entities.md`: every model, its fields, types, and relationships, grouped as IDs, course, busy time, planning state, and tool I/O
 - [ ] 5. Write `business-rules.md`: validation rules (field formats, size and length limits, cross-field checks such as start < end), immutability, and the `extra="forbid"` policy
 - [ ] 6. Write `business-logic-model.md`: how the models flow through the 12 tools, the `TurnResult` union, the error-code mapping, the fixture course set, and the testable properties (PBT-01 analysis; PBT-02 round-trips)
@@ -187,4 +187,4 @@ B) Keep them, and also add an optional `retry_after_seconds` to `ToolError` for 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

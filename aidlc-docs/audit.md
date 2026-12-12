@@ -247,3 +247,12 @@
 **Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 1-4 (plan and questions)
 
 ---
+
+## U0 Contracts - Functional Design Questions (answered in chat with the team present)
+**Timestamp**: 2026-12-12T17:30:00Z
+**User Input**: "what do i and other need to do, where are the questions?" / "give each qeustions one by one here, im with the people here,
+ill tell you answers here, based on that, you answer on the pr as kilroyhere adn the team" / Q1: "A" / Q2: "A" / Q3: "do users need to read it" then "A" / Q4: "A" / Q5: "A" / Q6: "B" / Q7: "A" / Q8: "are these normalzied or have to be normalized?" then "A" / Q9: "A" / Q10: "local times with New York default" / Q11: "A" / Q12: "A" / Q13: "but do we know the structure alrady, will tha be an issue" then "yes, Python fixtures plus the roster check" / Q14: "A"
+**AI Response**: Presented the 14 Functional Design questions one at a time in chat at the user's request and answered the clarifying questions (CombinationId readability; normalization of preference fields; whether the roster structure is known). Recorded each answer in u0-contracts-functional-design-plan.md and pushed after each. Decisions: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 B (decimal credits, half-credit steps, JSON numbers), Q7 A, Q8 A (plus trim/dedupe of free text), Q9 A (credit limits in half-credit steps), Q10 A, Q11 A, Q12 A, Q13 A (plus a pre-coding roster check: Aditya shares one real SP27 class JSON), Q14 A. No ambiguities remain. Posting the decision summary on PR #4.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Step 5 (answers collected)
+
+---
