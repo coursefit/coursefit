@@ -93,3 +93,6 @@ aidlc-docs/construction/u3-schedule/code/code-summary.md
 
 ## Estimated scope
 17 steps, about 12 source files and 11 test files. The source should come to roughly 900–1,200 lines, plus tests.
+
+## Approval
+**Code Generation approved 2026-12-13**: A: all 17 plan steps are done, 247 tests and GitHub CI pass, and every speed target is met.
