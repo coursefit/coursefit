@@ -11,31 +11,31 @@ These are validation rules enforced inside the models. A violation raises a Pyda
 
 ## Identifiers
 - **BR-ID-1**: `ClientId`, `PlanId`, and `ConstraintId` must be valid UUIDs. New ones are generated as UUID4 (Q2).
-- **BR-ID-2**: `CourseId` matches `^[0-9]{1,10}-[0-9]{1,3}$`, for example `358546-1` (Q1).
+- **BR-ID-2**: `CourseId` matches `^[0-9]{1,10}-[0-9]{1,3}$`, for example `364037-1` (Q1). It is unique per roster listing (confirmed for all 361 sampled classes) and is **not** shared across cross-listings.
 - **BR-ID-3**: `ClassNumber` is an integer from 1 to 999999.
 - **BR-ID-4**: `CombinationId` is the combination's class numbers in ascending order, without duplicates, joined by `+`. A `SectionCombination` is rejected if its `id` differs from `combination_id(its class numbers)` (Q3).
 - **BR-ID-5**: `RequirementId` matches `^[a-z0-9][a-z0-9._-]{0,63}$`.
 - **BR-ID-6**: Every ID string is at most 64 characters (Q9).
 
 ## Credits (Q6, Q9)
-- **BR-CR-1**: `Credits` is a `Decimal` that is a whole or half-credit step (`value * 2` is an integer), from 0 to 30. It serializes as a JSON number, so `4` stays `4` and `1.5` stays `1.5`, never a string.
-- **BR-CR-2**: `Goal.target_credits` is from 1 to 30. `Goal.per_course_credit_limit` is from 0.5 to 12, or null.
+- **BR-CR-1**: `Credits` is a `Decimal` that is a multiple of 0.25 (`value * 4` is an integer), from 0 to 30. The roster check found 0.25, 0.5, and 1.5 credit courses. It serializes as a JSON number, so `4` stays `4` and `1.5` stays `1.5`, never a string.
+- **BR-CR-2**: `Goal.target_credits` is from 1 to 30. `Goal.per_course_credit_limit` is from 0.25 to 12, or null.
 - **BR-CR-3**: `SectionGroup.credits_min` ≤ `credits_max`.
 - **BR-CR-4**: `Recommendation.credits_min` ≤ `assumed_credits` ≤ `credits_max`.
 - **BR-CR-5**: The sum of selected credits can't be checked against the target in U0, because only U3 knows the rules. U0 checks only that each `Selection.credits` is a valid `Credits` value.
 
 ## Course structure (Q4, Q5)
-- **BR-CO-1**: A `Course` has at least one group, and each group has at least one section. At most 20 groups per course and 100 sections per group.
+- **BR-CO-1**: A `Course` has at least one group, and each group has at least one section. At most 100 groups per course (the roster check found up to 50) and 100 sections per group.
 - **BR-CO-2**: Within a group, `required_components` is non-empty and unique, and every required component has at least one section.
 - **BR-CO-3**: A section's `component` is one of the group's required or optional components.
 - **BR-CO-4**: Class numbers are unique across the whole course.
-- **BR-CO-5**: For a section, `start_date` ≤ `end_date`. For a meeting, if it has its own dates, `start_date` ≤ `end_date`, and they lie within the section's dates.
+- **BR-CO-5**: For a section, `start_date` ≤ `end_date`. For a meeting, `start_date` ≤ `end_date`, and both lie within the section's dates (true for every sampled meeting).
 - **BR-CO-6**: `Component` matches `^[A-Z]{3}$`. `subject` matches `^[A-Z]{2,6}$`. `catalog_number` matches `^[0-9]{4}[A-Z]?$`.
-- **BR-CO-7 (async)**: If `is_async` is true, the section may have no meetings. If `is_async` is false, the section has at least one meeting. A section with a TBA time has a meeting with `time_tba` set to true.
+- **BR-CO-7 (async)**: If `is_async` is true, the section may have any number of meetings, including none, and U3 ignores them. If `is_async` is false, the section has at least one meeting. A section with a TBA time has a meeting with `time_tba` set to true.
 - **BR-CO-8 (TBA)**: When `time_tba` is true, `start_time` and `end_time` are null. When it is false, both are set, `start_time` < `end_time`, and `days` is non-empty.
 - **BR-CO-9**: `Meeting.days` and other weekday tuples are sorted Monday to Sunday and unique. Input in any order is sorted and duplicates are removed during validation, so the stored form is canonical.
 - **BR-CO-10**: A `SectionCombination` has exactly one section for each required component of its group, all from that group. Its `sections` are sorted by class number.
-- **BR-CO-11**: Text limits: title 300 characters, description 5,000, prerequisite and restriction text 2,000 each, at most 10 cross-listings.
+- **BR-CO-11**: Text limits: title 300 characters, description 5,000, prerequisite and restriction text 2,000 each, at most 10 cross-listings, `session_code` 8 characters. The longest sampled title is 78 characters and the longest description 1,496.
 
 ## Busy time (Q9, Q10; FR-3.1, FR-3.3)
 - **BR-BT-1**: For a `WeeklyBlock`, `start` < `end` (same day; exclusive end). If both `from_date` and `until_date` are set, `from_date` ≤ `until_date`.

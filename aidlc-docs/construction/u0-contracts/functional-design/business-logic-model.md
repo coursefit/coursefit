@@ -64,10 +64,10 @@ This is Python code that builds the models directly, with no file I/O. All cours
 |---|---|---|
 | `LECTURE_WITH_LAB` | A lecture (TR 10:10–11:25) plus 3 lab sections, one of which conflicts with a common busy block | U3 lab-conflict test (NFR-4.4), S-scenario with a required-lab conflict |
 | `VARIABLE_CREDIT` | Credits 1–4, one lecture | U3 credit fit, FR-5.6 |
-| `HALF_CREDIT` | A 1.5-credit course | Q6 decimal credits |
-| `ASYNC_ONLY` | One section with `is_async` true and no meetings | FR-5.4 |
-| `PARTIAL_TERM` | A first-half-of-term section (Jan 25 – Mar 12) | FR-5.3 date handling |
-| `CROSS_LISTED` | An INFO course cross-listed with CS and STSCI | U2 cross-listing join |
+| `HALF_CREDIT` | A 1.5-credit course, plus a 0.25-credit course | Q6 decimal credits (both exist in SP27) |
+| `ASYNC_ONLY` | One async section that still lists a meeting (as the real roster does) | FR-5.4 |
+| `PARTIAL_TERM` | A `7W1` section (Jan 25 – Mar 24), as in the real roster | FR-5.3 date handling |
+| `CROSS_LISTED` | An INFO listing and a CS listing that link to each other, with different `CourseId`s | U2 cross-listing join |
 | `TBA_SECTION` | A meeting with `time_tba` true | FR-5.2 |
 | `BACK_TO_BACK_A`, `BACK_TO_BACK_B` | MWF 10:10–11:00 and MWF 11:00–11:50 | NFR-4.4 back-to-back meetings |
 | `ONE_MINUTE_OVERLAP` | MWF 11:49–12:39, overlapping `BACK_TO_BACK_B` by one minute | NFR-4.4 one-minute overlap |
@@ -80,7 +80,7 @@ This is Python code that builds the models directly, with no file I/O. All cours
 
 Every fixture is validated when it is imported (frozen, `extra="forbid"`), so a model change that breaks a fixture fails right away (Q13).
 
-**Pre-coding check (Q13)**: before Code Generation, compare the course models with one real SP27 class JSON from the roster API that Aditya will share. Then confirm `SP27_WINDOW` and adjust the models or rules if anything doesn't fit.
+**Pre-coding check (Q13)**: done on 2026-12-12 against 361 real SP27 classes (INFO, CS, PE, BIOG, STSCI). Changes made: cross-listed listings have different `CourseId`s; credits use quarter steps; async sections can list meetings; meeting dates are required; `session_code` was added; the group limit was raised to 100; `SP27_WINDOW` is 2027-01-25 to 2027-05-22.
 
 ## 4. Testable properties (PBT-01 analysis)
 
@@ -96,6 +96,6 @@ Every fixture is validated when it is imported (frozen, `extra="forbid"`), so a 
 | Oracle | N/A. U0 has no algorithm to compare. | PBT-05 (advisory) | |
 | Stateful | N/A. U0 has no state transitions. | PBT-06 (advisory) | |
 
-**Generators (PBT-07)**: domain-aware Hypothesis strategies for every model are kept in a test-support module. They create valid models only, for example a start before an end, credits in half steps, and a section per required component. U3 and U5 can then reuse them. Where that module lives, and how Hypothesis is declared as a dependency, is decided in NFR Requirements (PBT-09).
+**Generators (PBT-07)**: domain-aware Hypothesis strategies for every model are kept in a test-support module. They create valid models only, for example a start before an end, credits in quarter steps, and a section per required component. U3 and U5 can then reuse them. Where that module lives, and how Hypothesis is declared as a dependency, is decided in NFR Requirements (PBT-09).
 
-**Example tests** check the rejection cases: an unknown field, a too-long message, too many blocks, start ≥ end, a mismatched combination ID, a TBA meeting with times, a credit value that isn't a half step, and a busy block that carries a `title`.
+**Example tests** check the rejection cases: an unknown field, a too-long message, too many blocks, start ≥ end, a mismatched combination ID, a TBA meeting with times, a credit value that isn't a quarter step, and a busy block that carries a `title`.

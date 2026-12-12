@@ -12,12 +12,12 @@ Decisions referenced (Q1–Q14) are in `aidlc-docs/construction/plans/u0-contrac
 |---|---|---|---|---|
 | `ClientId` | `UUID` (UUID4) | string | `"0b7e…"` | BR-ID-1 (Q2) |
 | `PlanId` | `UUID` (UUID4) | string | `"3f2b9c1e-8a4d-4c6b-9e1f-0a7d2c5b8e41"` | BR-ID-1 (Q2) |
-| `CourseId` | `str` | string | `"358546-1"` (roster `crseId` + `crseOfferNbr`) | BR-ID-2 (Q1) |
+| `CourseId` | `str` | string | `"364037-1"` (roster `crseId` + `crseOfferNbr`; one per listing) | BR-ID-2 (Q1) |
 | `ClassNumber` | `int` | number | `10234` | BR-ID-3 |
 | `CombinationId` | `str` | string | `"10234+10235"` | BR-ID-4 (Q3) |
 | `RequirementId` | `str` | string | `"is-ba.core.data-science"` | BR-ID-5 |
 | `ConstraintId` | `UUID` | string | | BR-ID-1 |
-| `Credits` | `Decimal` | number | `4`, `1.5` | BR-CR-1 (Q6) |
+| `Credits` | `Decimal` | number | `4`, `1.5`, `0.25` | BR-CR-1 (Q6) |
 | `Weekday` | `StrEnum` | string | `"MO"` … `"SU"` | fixed set |
 | `Component` | `str` | string | `"LEC"`, `"DIS"`, `"LAB"` | BR-CO-6 |
 | `Term` | `Literal["SP27"]` | string | | FR-2.1 |
@@ -25,7 +25,7 @@ Decisions referenced (Q1–Q14) are in `aidlc-docs/construction/plans/u0-contrac
 
 `CourseKey` (`subject`, `catalog_number`) identifies a catalog listing, such as INFO 2950. U2 uses it to join catalog rules and cross-listings to a `CourseId`.
 
-`TermWindow` (`term`, `first_day`, `last_day`) holds the SP27 term dates as a constant, `SP27_WINDOW`. **The dates must be confirmed** against real SP27 section dates during the roster check (Q13). Until then, they are placeholders.
+`TermWindow` (`term`, `first_day`, `last_day`) holds the SP27 term dates as a constant: `SP27_WINDOW` = 2027-01-25 to 2027-05-22, the Regular Academic Session dates confirmed by the roster check (most meetings end on 2027-05-11, the last class day).
 
 ---
 
@@ -43,16 +43,16 @@ Course
 ### Course
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `CourseId` | Shared by every cross-listing (Q1) |
+| `id` | `CourseId` | One per roster listing. Cross-listed listings have **different** IDs (roster check). U2 picks one listing to show. |
 | `term` | `Term` | |
 | `subject` | `str` | Display subject, for example `INFO` |
 | `catalog_number` | `str` | Display number, for example `2950` |
-| `cross_listings` | `tuple[CourseKey, ...]` | Other listings of the same course, excluding the display one |
+| `cross_listings` | `tuple[CourseKey, ...]` | Linked listings from the roster's `simpleCombinations`. These are mostly cross-listings, but some are co-meeting pairs such as BIOG 4150/6150. |
 | `title` | `str` | |
 | `description` | `str` | Untrusted Cornell text (NFR-2.6) |
 | `groups` | `tuple[SectionGroup, ...]` | At least one |
-| `prerequisite_text` | `str \| None` | Shown, not enforced (FR-5.8) |
-| `restriction_text` | `str \| None` | Shown, not enforced (FR-5.8) |
+| `prerequisite_text` | `str \| None` | Shown, not enforced (FR-5.8). U2 fills it from the roster's `catalogPrereq` and `catalogCoreq`. |
+| `restriction_text` | `str \| None` | Shown, not enforced (FR-5.8). U2 fills it from `catalogEnrollmentPriority` and `catalogForbiddenOverlaps`. |
 
 ### SectionGroup (a roster enroll group)
 | Field | Type | Notes |
@@ -62,6 +62,7 @@ Course
 | `credits_max` | `Credits` | Variable-credit course: a range, such as 1–4 |
 | `required_components` | `tuple[Component, ...]` | For example `("LEC", "LAB")`. Non-empty and unique. |
 | `optional_components` | `tuple[Component, ...]` | Usually empty |
+| `session_code` | `str` | Roster `sessionCode`: `1` (regular), `7W1`/`7W2` (seven-week halves), `PR1` and so on |
 | `sections` | `tuple[Section, ...]` | At least one |
 
 ### Section
@@ -70,21 +71,21 @@ Course
 | `class_number` | `ClassNumber` | Unique within the course |
 | `component` | `Component` | |
 | `section_code` | `str` | For example `001` or `403` |
-| `is_async` | `bool` | Asynchronous or online with no meeting times. It never conflicts (Q5, FR-5.4). |
+| `is_async` | `bool` | True when the roster `instructionMode` is `AD` (asynchronous distance learning). It never conflicts (Q5, FR-5.4). **Async sections can still list meetings** (roster check), and U3 ignores those meetings. |
 | `instruction_mode` | `str \| None` | Display only, for example `In Person` |
 | `start_date` | `date` | First day of the section. A partial-term section has a narrower range (FR-5.3). |
 | `end_date` | `date` | Last day, inclusive |
-| `meetings` | `tuple[Meeting, ...]` | Empty only when `is_async` is true |
+| `meetings` | `tuple[Meeting, ...]` | At least one unless `is_async` is true |
 
 ### Meeting
 | Field | Type | Notes |
 |---|---|---|
 | `days` | `tuple[Weekday, ...]` | Sorted and unique. Empty only when `time_tba` is true. |
-| `time_tba` | `bool` | The roster lists the meeting but no time (Q5). |
+| `time_tba` | `bool` | The roster lists the meeting but no time. Roster form: empty `pattern`, `timeStart`, and `timeEnd` (Q5). |
 | `start_time` | `time \| None` | Local America/New_York time. Null if and only if `time_tba` is true. |
 | `end_time` | `time \| None` | Exclusive end (FR-5.3) |
-| `start_date` | `date \| None` | Optional narrower range for this meeting. The section dates apply if it is null. |
-| `end_date` | `date \| None` | |
+| `start_date` | `date` | First day of this meeting pattern. Always present in the roster. |
+| `end_date` | `date` | Last day, inclusive. Usually the last class day (2027-05-11), earlier than the section end. |
 
 ### SectionCombination
 One section for each required component, all from one group (Q4).

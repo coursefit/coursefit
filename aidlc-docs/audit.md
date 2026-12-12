@@ -288,3 +288,11 @@ ill tell you answers here, based on that, you answer on the pr as kilroyhere adn
 **Context**: CONSTRUCTION - U0 Contracts - NFR Requirements Steps 2-6 (awaiting approval)
 
 ---
+
+## U0 Contracts - NFR Requirements Approval and Code Generation Plan
+**Timestamp**: 2026-12-12T18:50:00Z
+**User Input**: "approve and continue to Code Generation"
+**AI Response**: Recorded NFR Requirements approval and marked it complete. Loaded construction/code-generation.md. Created aidlc-docs/construction/plans/u0-contracts-code-generation-plan.md (18 steps). The background roster agent finished: SP27 is published; 361 classes sampled with 6 requests. Ran plan Step 1 (roster check) and updated the Functional Design documents: CourseId is per listing (cross-listings have different IDs, contradicting FD Q1's assumption; needs user confirmation), credits in quarter steps (0.25-credit courses exist), async sections may list meetings, meeting dates required, session_code added, group limit raised to 100, SP27_WINDOW 2027-01-25 to 2027-05-22. Presented the plan and the roster findings and asked for approval of the Code Generation plan.
+**Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 1 (Planning), awaiting approval
+
+---
