@@ -176,7 +176,7 @@ B) As JSON files in the package, plus a loader function
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A (plus a pre-coding check: Aditya shares one real SP27 class JSON from the roster API today; the U0 course models are checked against it before Code Generation)
 
 ## Question 14
 Should the `TurnResult` and `ToolError` shapes in `component-methods.md` be kept exactly?
