@@ -43,26 +43,26 @@
 - [x] Units Generation (approved 2026-11-25)
 
 ### 🟢 CONSTRUCTION PHASE
-Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 (see unit-of-work.md, Owner Assignments).
+Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 and revised the same day (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
 - [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
-#### U1 Platform (owner: Saksham Diwan)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
-#### U2 Cornell (owner: Aditya Mahesh Chandak)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
+#### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
+#### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U3 Schedule (owner: Aryan Patel)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 #### U4 Recommend (owner: Sai Vamsi Allada)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U5 Planning (owner: Uday Tyagi)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
-#### U6 MCP Server (owners: Uday Tyagi for tools and handler; Saksham Diwan for infrastructure, ID stage, and deploy)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [x] CG (approved 2026-12-12; PR #4 in team review)
-#### U7 Admin CLI (owner: Aditya Mahesh Chandak)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
-#### U8 Benchmark (owner: Aryan Patel)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
+#### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
+- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
+#### U7 Admin CLI (owner: Saksham Diwan)
+- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+#### U8 Benchmark (owner: Uday Tyagi)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 
 #### Build and Test (whole team, after all units)
 - [ ] Build and Test

@@ -174,26 +174,37 @@ coursefit/                                # repo root (workspace root)
 
 ## Owner Assignments
 
-Assigned 2026-12-12. This replaces the earlier suggested grouping (A: U1 + U7, B: U2, C: U3 + U8, D: U4, E: U5 + U6). Three changes follow from the dependency graph ([unit-dependency-graph.svg](unit-dependency-graph.svg)):
-- **U6 is split.** Its infrastructure and deployment move to the U1 owner, so one person no longer holds both final critical-path steps (U5 → U6 deploy). The U5 owner keeps the U6 tool layer.
-- **U7 moves to the U2 owner**, because most of its commands (`catalog scrape`, `catalog check`, `roster inspect-fields`, `roster snapshot`) wrap U2. The `keys` commands are thin wrappers over U1.
-- **U0 has a single owner** who drafts it and merges it after a short pull request comment window. Every other owner reviews the models they depend on.
+First assigned 2026-12-12 in PR #3. **Revised the same day** (this version), pending team confirmation in pull request comments. It replaces the earlier suggested grouping (A: U1 + U7, B: U2, C: U3 + U8, D: U4, E: U5 + U6).
 
-| Owner | Slot | Units | Starts with | Also responsible for |
-|---|---|---|---|---|
-| Aryan Patel | C | **U0 Contracts**, U3 Schedule, U8 Benchmark | U0 draft pull request | Fake SP27 fixture course set, S1–S10 scenario and profile files, benchmark runs |
-| Saksham Diwan | A | U1 Platform, U6 infrastructure and deploy | U1 interfaces and stubs; R2 spike (Claude Desktop API-key header) | AWS (VPC, RDS, Lambda Function URL, Secrets Manager, EventBridge, CloudWatch), deployment, repository access and the Claude GitHub App |
-| Aditya Mahesh Chandak | B | U2 Cornell, U7 Admin CLI | Recording the SP27 roster field mapping | Verifying 2–3 catalog rules per program through a pull request |
-| Sai Vamsi Allada | D | U4 Recommend | `FakeModelGateway` and BM25 retrieval | Prompts, OpenRouter client with retry and fallback, prompt tuning from benchmark results |
-| Uday Tyagi | E | U5 Planning, U6 MCP tools and handler | U5 service stubs | The 12 MCP tools and their descriptions, in-process MCP tests, S1–S10 end to end, host verification in Claude Desktop and Claude Code or Codex |
+| Owner | Units | Starts with | Also responsible for |
+|---|---|---|---|
+| Aryan Patel | **U0 Contracts**, U3 Schedule, **U2 C5 Roster Data** | U0 pull request (#4) | Fake SP27 fixture course set; the SP27 roster field mapping (started by the Dec 12 roster check); in-memory `RosterRepository`; `RosterClient` (1 request per second); cross-listing resolution; the snapshot repository and `RosterRefresher` |
+| Saksham Diwan | U1 Platform, **U2 C4 Catalog Rules**, U7 Admin CLI | U1 interfaces and stubs | Database schema, migrations, and the disposable-Postgres test fixture; the catalog scraper and `rules/2026-27.yaml`; verifying 2–3 catalog rules per program through a pull request; repository access and the Claude GitHub App |
+| Aditya Mahesh Chandak | **All AWS**: U6 infrastructure and deploy | R2 spike (Claude Desktop API-key header) | VPC, RDS, Lambda Function URL, Secrets Manager, EventBridge, CloudWatch alarms and retention; the Lambda bundle build; the U6 Infrastructure Design stage; the deploy go/no-go at the end of Dec 14 |
+| Sai Vamsi Allada | U4 Recommend | `FakeModelGateway` and BM25 retrieval | Prompts, OpenRouter client with retry and fallback, prompt tuning from benchmark results |
+| Uday Tyagi | U5 Planning, U6 MCP tools and handler, **U8 Benchmark** | U5 service stubs | The 12 MCP tools and their descriptions, in-process MCP tests, S1–S10 end to end, host verification in Claude Desktop and Claude Code or Codex; S1–S10 scenario and profile files, `ProfileResponder`, benchmark runs |
 
-**U6 split.** Saksham owns `infra/`, the Lambda bundle build, and the U6 Infrastructure Design stage. Uday owns `apps/mcp-server/src/coursefit_server/` (tools, handler, job entry points) and its tests. They agree early on the bundle entry points and the environment variables the app reads.
+**What changed in the revision**
+- **All AWS moves to Aditya**: U6 infrastructure and deploy, the U6 Infrastructure Design stage, and the R2 spike.
+- **U2 is split by component.** It stays one workspace package, `packages/coursefit-cornell`, with two owners:
+  - **C4 Catalog Rules** (`src/coursefit_cornell/catalog/`, plus `rules/2026-27.yaml`): **Saksham**.
+  - **C5 Roster Data** (`src/coursefit_cornell/roster/`): **Aryan**.
+  - Each owner runs the U2 Construction stages for their own component, with artifacts under `aidlc-docs/construction/u2-cornell/` and file names prefixed `c4-` or `c5-`. They co-own the package's `pyproject.toml`, and each reviews the other's pull requests.
+- **U7 moves to Saksham.** Its `keys` commands wrap U1 and its `catalog` commands wrap C4, both his. The `roster inspect-fields` and `roster snapshot` commands wrap C5, so Aryan reviews those.
+- **U8 moves to Uday.** The harness calls the U5 services directly.
+- **Unchanged**: U0 (Aryan, single owner), U3 (Aryan), U4 (Sai Vamsi), U5 and the U6 tool layer (Uday).
+
+**Database handoff from Saksham to Aditya.** U1 (Saksham) owns the schema, the migrations, the connection pool, and the disposable-Postgres fixture. U6 infrastructure (Aditya) provisions RDS. Before the U6 Infrastructure Design stage, Saksham gives Aditya the database requirements: the Postgres version and extensions, the expected connection count and pooling approach (RDS Proxy or equivalent, R3), how and when migrations run at deploy, and the secrets the app reads. They agree on these early on Dec 13.
+
+**U6 split.** Aditya owns `infra/`, the Lambda bundle build, and the U6 Infrastructure Design stage. Uday owns `apps/mcp-server/src/coursefit_server/` (tools, handler, job entry points) and its tests. They agree early on the bundle entry points and the environment variables the app reads.
 
 **U0 reviewers**, by the models each owner depends on:
 
 | Reviewer | Models to check |
 |---|---|
-| Saksham Diwan | IDs, `ToolError` and error codes, `Plan` storage fields |
-| Aditya Mahesh Chandak | `Course`, `SectionGroup`, `Section`, `Meeting` (against the real roster fields) |
+| Saksham Diwan | IDs, `ToolError` and error codes, `Plan` storage fields (U1); `CourseKey`, `Course.cross_listings`, `RequirementSummary`, `Assumption` (C4) |
+| Aditya Mahesh Chandak | The tool input size limits (`SetBusyBlocksInput`, `SayInput`), which set the request body limit at the Function URL (NFR-2.5) |
 | Sai Vamsi Allada | `Preferences`, `Constraint`, `Assumption`, `InterviewState`, `Recommendation` |
-| Uday Tyagi | `TurnResult`, `PlanSummary`, `PlanDetail`, the MCP tool input models |
+| Uday Tyagi | `TurnResult`, `PlanSummary`, `PlanDetail`, the MCP tool input models; the fixtures and sample plans used by the S1–S10 benchmark scenarios (U8) |
+
+The course models (`Course`, `SectionGroup`, `Section`, `Meeting`) were checked against 361 real SP27 roster classes on Dec 12. Their owner, Aryan, now also owns C5, which maps the roster into them.

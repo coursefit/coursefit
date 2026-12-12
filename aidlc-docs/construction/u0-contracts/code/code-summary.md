@@ -68,6 +68,10 @@ Size: about 2,450 lines of source and 920 lines of tests. There are 167 tests.
 | NFR-U0-P1 (under 50 ms) | — | `test_performance` |
 
 ## Notes for other units
-- **U2 (Aditya)**: map prerequisites from `catalogPrereq` and `catalogCoreq`, and restrictions from `catalogEnrollmentPriority` and `catalogForbiddenOverlaps`. TBA is an empty `pattern` with empty times. Set `is_async` when the instruction mode is `AD`. Unit floats such as `1.5` map exactly to `Decimal`.
+Owners follow the revised split in `unit-of-work.md` (PR #5).
+- **U2 C5 Roster Data (Aryan)**: map prerequisites from `catalogPrereq` and `catalogCoreq`, and restrictions from `catalogEnrollmentPriority` and `catalogForbiddenOverlaps`. TBA is an empty `pattern` with empty times. Set `is_async` when the instruction mode is `AD`. Unit floats such as `1.5` map exactly to `Decimal`. Cross-listings come from `simpleCombinations` and fill `Course.cross_listings`.
+- **U2 C4 Catalog Rules (Saksham)**: rules join to roster listings through `CourseKey` (subject and catalog number). Cross-listed listings are separate `Course`s with different `CourseId`s, so match a rule against a listing or any of its `cross_listings`. Assumption keys must match `^[a-z][a-z0-9_]{0,63}$`.
 - **U3 (Aryan)**: ignore meetings of async sections. Treat `time_tba` meetings as not schedulable. Meeting dates, not section dates, bound when a meeting happens.
-- **U6 (Uday, Saksham)**: map `ValidationError` to a generic `invalid_input` error. Bundle `tzdata` if the Lambda runtime has no IANA time zone database.
+- **U6 tools and handler (Uday)**: map `ValidationError` to a generic `invalid_input` error, and never forward Pydantic's message. `TOOL_INPUTS` maps each tool name to its input model.
+- **U6 infrastructure (Aditya)**: bundle `tzdata` if the Lambda runtime has no IANA time zone database. Set the Function URL request body limit from the largest valid input (`SetBusyBlocksInput` with 100 weekly and 300 dated blocks).
+- **U8 Benchmark (Uday)**: `coursefit_contracts.fixtures` provides the fake courses and sample plans for S1–S10 scenarios. Use `coursefit-contracts[testing]` for generators.
