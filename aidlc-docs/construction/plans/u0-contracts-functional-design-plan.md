@@ -165,7 +165,7 @@ B) Only on the MCP tool input models, as `unit-of-work.md` requires at minimum
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 13
 How should the fake SP27 fixture course set ship, given the rule that U0 has no I/O?
