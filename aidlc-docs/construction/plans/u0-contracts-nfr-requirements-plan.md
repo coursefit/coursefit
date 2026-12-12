@@ -11,11 +11,11 @@
 
 ## Plan Steps
 - [x] 1. Analyze the functional design for NFR impact
-- [ ] 2. Collect answers to the questions below
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `nfr-requirements.md`: performance (validation cost), security (SECURITY-05 limits already set in Functional Design, SECURITY-10 supply chain), maintainability (tests, lint, coverage), reliability (no I/O, deterministic), and testability (PBT-07 and PBT-08)
-- [ ] 5. Write `tech-stack-decisions.md`: Python, Pydantic, Hypothesis (PBT-09), pytest, ruff, the type checker, uv, and CI, each with a short rationale
-- [ ] 6. Check against SECURITY-10 and PBT-08/PBT-09, then present the completion message
+- [x] 2. Collect answers to the questions below
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `nfr-requirements.md`: performance (validation cost), security (SECURITY-05 limits already set in Functional Design, SECURITY-10 supply chain), maintainability (tests, lint, coverage), reliability (no I/O, deterministic), and testability (PBT-07 and PBT-08)
+- [x] 5. Write `tech-stack-decisions.md`: Python, Pydantic, Hypothesis (PBT-09), pytest, ruff, the type checker, uv, and CI, each with a short rationale
+- [x] 6. Check against SECURITY-10 and PBT-08/PBT-09, then present the completion message
 
 ## Already decided (no question needed)
 - **uv workspace**, with one `uv.lock` committed at the root (unit-of-work.md; SECURITY-10 pinning)
@@ -37,7 +37,7 @@ B) `requires-python = ">=3.12"` (3.13 allowed), with the same Pydantic range
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2
 Where should the shared Hypothesis generators (PBT-07) for U0's models live? U3 and U5 will want to reuse them in their own property tests.
@@ -50,7 +50,7 @@ C) In a separate workspace package, `coursefit-testkit`
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 3
 How should Hypothesis runs be configured for reproducibility (PBT-08)?
@@ -63,7 +63,7 @@ C) A fixed seed everywhere (`derandomize=True`): fully deterministic, but each r
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4
 Which lint, format, and type checks should the workspace use?
@@ -76,7 +76,7 @@ C) Ruff plus **pyright** instead of mypy
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5
 Should U0, which creates the workspace, also add a CI workflow? The repository has none yet.
@@ -87,4 +87,4 @@ B) No CI yet. Build and Test on Dec 15 sets it up, and owners run checks locally
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

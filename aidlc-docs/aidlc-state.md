@@ -46,7 +46,7 @@
 Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
-- [x] FD (approved 2026-12-12)  - [ ] NFR-R (in progress)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-12)  - [ ] NFR-R (artifacts written; awaiting approval)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 #### U1 Platform (owner: Saksham Diwan)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U2 Cornell (owner: Aditya Mahesh Chandak)
@@ -72,6 +72,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Contracts - NFR Requirements (awaiting answers to the plan questions)
+- **Current Stage**: U0 Contracts - NFR Requirements (artifacts complete; awaiting approval)
 - **Next Stage**: U0 Contracts - Code Generation (after the roster check)
 - **Status**: Inception approved. Owners assigned 2026-12-12. U0 Construction started 2026-12-12

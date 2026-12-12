@@ -272,3 +272,19 @@ ill tell you answers here, based on that, you answer on the pr as kilroyhere adn
 **Context**: CONSTRUCTION - U0 Contracts - Functional Design approved; NFR Requirements Steps 1-4
 
 ---
+
+## U0 Contracts - Roster Sample Request
+**Timestamp**: 2026-12-12T18:20:00Z
+**User Input**: "we can do our own roster sample, craete a subsession with the task of finding the roster sample"
+**AI Response**: Started a background agent to fetch a small real Spring roster sample (SP27 if published) from the Cornell Class Roster API v2.0, at most 1 request per second and about 10 requests, saved to the session scratchpad (not the repository). It reports field names and formats and examples of lecture with lab, variable credit, fractional credit, async, partial-term, cross-listed, TBA, and multiple enroll groups. This replaces the action item for Aditya.
+**Context**: CONSTRUCTION - U0 Contracts - pre-coding roster check (Functional Design Q13)
+
+---
+
+## U0 Contracts - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-12T18:30:00Z
+**User Input**: "I read through them all, all As"
+**AI Response**: Recorded A for all 5 NFR questions (Python 3.12 and Pydantic >=2.9,<3; Hypothesis strategies in coursefit_contracts.testing with a testing extra; dev and ci Hypothesis profiles with print_blob and seed replay; ruff plus strict mypy on U0; a GitHub Actions workflow with pip-audit). Wrote aidlc-docs/construction/u0-contracts/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md. Checked SECURITY-05, SECURITY-10, PBT-07, PBT-08, PBT-09 (compliant). Presented the NFR Requirements completion message and requested approval.
+**Context**: CONSTRUCTION - U0 Contracts - NFR Requirements Steps 2-6 (awaiting approval)
+
+---
