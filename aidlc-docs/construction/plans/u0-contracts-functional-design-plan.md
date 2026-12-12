@@ -64,7 +64,7 @@ C) An index into the list that `list_section_options` returns (not stable across
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4
 How should the course hierarchy mirror the roster? The Class Roster API has course → enroll groups (each with credit min and max, and the required component types such as LEC, DIS, and LAB) → class sections (component type, section number, class number, instruction mode, start and end dates) → meetings (day pattern, start and end time).
