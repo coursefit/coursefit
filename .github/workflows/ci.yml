@@ -1,0 +1,43 @@
+# CourseFit CI: lint, format, type check, tests (with Hypothesis seeds), and a
+# dependency vulnerability scan. Runs on every pull request and on pushes to master.
+# Tool versions come from uv.lock; actions and uv are pinned (SECURITY-10).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+
+      - name: Install (locked)
+        run: uv sync --locked --all-packages
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Mypy (strict, U0)
+        run: uv run mypy packages/coursefit-contracts
+
+      - name: Tests (Hypothesis ci profile prints a replay blob on failure)
+        run: uv run pytest --hypothesis-show-statistics
+
+      - name: Dependency vulnerability scan
+        run: uv run pip-audit --skip-editable

@@ -232,6 +232,95 @@
 
 ---
 
+## Construction Planning - Owner Assignments Pull Request
+**Timestamp**: 2026-12-12T16:30:00Z
+**User Input**: "[Session handoff from Aryan Patel] Task 1 — open this PR now: branch `claude/amazing-noether-4u5vv5`, title `docs: assign unit owners and revise build order`, against `master`, with the given body; don't @-mention anyone. Task 2 — after the PR is open, stop and ask whether to start U0 Contracts CONSTRUCTION."
+**AI Response**: Confirmed no open pull request existed for the branch (PR #2 from it was already merged) and that it merges cleanly into master. Opened PR #3 (https://github.com/coursefit/coursefit/pull/3) with the given title and body. Asked whether to start U0 Contracts Construction.
+**Context**: Pre-CONSTRUCTION; no unit stage started
+
+---
+
+## U0 Contracts - Functional Design Start
+**Timestamp**: 2026-12-12T16:40:00Z
+**User Input**: "yes, start U0 Contracts, follow the AI-DLC properly"
+**AI Response**: Started U0 Construction on branch `u0-contracts` (based on the PR #3 branch so the owner and reviewer tables are present). Loaded the common rules, construction/functional-design.md, construction/nfr-requirements.md, the Security Baseline (SECURITY-05) and Property-Based Testing (PBT-02, PBT-09) rules, plus the U0 unit definition, component methods, story map, and requirements. Created aidlc-docs/construction/plans/u0-contracts-functional-design-plan.md with 14 questions (IDs, course hierarchy, async and TBA sections, credits, constraint and preference shapes, size limits, time zones, immutability, extra="forbid", fixtures, TurnResult and ToolError). Opened a draft pull request so reviewers can weigh in. Waiting for answers before writing the design artifacts.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 1-4 (plan and questions)
+
+---
+
+## U0 Contracts - Functional Design Questions (answered in chat with the team present)
+**Timestamp**: 2026-12-12T17:30:00Z
+**User Input**: "what do i and other need to do, where are the questions?" / "give each qeustions one by one here, im with the people here,
+ill tell you answers here, based on that, you answer on the pr as kilroyhere adn the team" / Q1: "A" / Q2: "A" / Q3: "do users need to read it" then "A" / Q4: "A" / Q5: "A" / Q6: "B" / Q7: "A" / Q8: "are these normalzied or have to be normalized?" then "A" / Q9: "A" / Q10: "local times with New York default" / Q11: "A" / Q12: "A" / Q13: "but do we know the structure alrady, will tha be an issue" then "yes, Python fixtures plus the roster check" / Q14: "A"
+**AI Response**: Presented the 14 Functional Design questions one at a time in chat at the user's request and answered the clarifying questions (CombinationId readability; normalization of preference fields; whether the roster structure is known). Recorded each answer in u0-contracts-functional-design-plan.md and pushed after each. Decisions: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 B (decimal credits, half-credit steps, JSON numbers), Q7 A, Q8 A (plus trim/dedupe of free text), Q9 A (credit limits in half-credit steps), Q10 A, Q11 A, Q12 A, Q13 A (plus a pre-coding roster check: Aditya shares one real SP27 class JSON), Q14 A. No ambiguities remain. Posting the decision summary on PR #4.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Step 5 (answers collected)
+
+---
+
+## U0 Contracts - Functional Design Artifacts
+**Timestamp**: 2026-12-12T18:00:00Z
+**User Input**: (none; continued from the answered questions)
+**AI Response**: Posted the 14 team decisions as a comment on PR #4, including the action item for Aditya (share one real SP27 class JSON before Code Generation). Wrote aidlc-docs/construction/u0-contracts/functional-design/domain-entities.md, business-rules.md, and business-logic-model.md. Checked against SECURITY-05 (compliant: types, length and size bounds, format allowlists, control-character rejection; parameterized queries N/A for U0) and PBT-02 (compliant: round-trip properties identified for every model and the CombinationId helpers; PBT-01 analysis included). Presented the Functional Design completion message and requested approval.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 6-7 (awaiting approval)
+
+---
+
+## U0 Contracts - Functional Design Approval
+**Timestamp**: 2026-12-12T18:15:00Z
+**User Input**: "what else is left as part of this unit" / "yes, approve and continue to NFR Requirements"
+**AI Response**: Listed the remaining U0 steps (FD approval, light NFR Requirements, roster check by Aditya, Code Generation plan and code, team review and merge). Recorded Functional Design approval and marked it complete in aidlc-state.md. Started NFR Requirements: created aidlc-docs/construction/plans/u0-contracts-nfr-requirements-plan.md with 5 questions (Python and Pydantic versions, location of shared Hypothesis strategies, Hypothesis profiles and seed logging for PBT-08, lint and type checking, CI workflow with vulnerability scanning for SECURITY-10).
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design approved; NFR Requirements Steps 1-4
+
+---
+
+## U0 Contracts - Roster Sample Request
+**Timestamp**: 2026-12-12T18:20:00Z
+**User Input**: "we can do our own roster sample, craete a subsession with the task of finding the roster sample"
+**AI Response**: Started a background agent to fetch a small real Spring roster sample (SP27 if published) from the Cornell Class Roster API v2.0, at most 1 request per second and about 10 requests, saved to the session scratchpad (not the repository). It reports field names and formats and examples of lecture with lab, variable credit, fractional credit, async, partial-term, cross-listed, TBA, and multiple enroll groups. This replaces the action item for Aditya.
+**Context**: CONSTRUCTION - U0 Contracts - pre-coding roster check (Functional Design Q13)
+
+---
+
+## U0 Contracts - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-12T18:30:00Z
+**User Input**: "I read through them all, all As"
+**AI Response**: Recorded A for all 5 NFR questions (Python 3.12 and Pydantic >=2.9,<3; Hypothesis strategies in coursefit_contracts.testing with a testing extra; dev and ci Hypothesis profiles with print_blob and seed replay; ruff plus strict mypy on U0; a GitHub Actions workflow with pip-audit). Wrote aidlc-docs/construction/u0-contracts/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md. Checked SECURITY-05, SECURITY-10, PBT-07, PBT-08, PBT-09 (compliant). Presented the NFR Requirements completion message and requested approval.
+**Context**: CONSTRUCTION - U0 Contracts - NFR Requirements Steps 2-6 (awaiting approval)
+
+---
+
+## U0 Contracts - NFR Requirements Approval and Code Generation Plan
+**Timestamp**: 2026-12-12T18:50:00Z
+**User Input**: "approve and continue to Code Generation"
+**AI Response**: Recorded NFR Requirements approval and marked it complete. Loaded construction/code-generation.md. Created aidlc-docs/construction/plans/u0-contracts-code-generation-plan.md (18 steps). The background roster agent finished: SP27 is published; 361 classes sampled with 6 requests. Ran plan Step 1 (roster check) and updated the Functional Design documents: CourseId is per listing (cross-listings have different IDs, contradicting FD Q1's assumption; needs user confirmation), credits in quarter steps (0.25-credit courses exist), async sections may list meetings, meeting dates required, session_code added, group limit raised to 100, SP27_WINDOW 2027-01-25 to 2027-05-22. Presented the plan and the roster findings and asked for approval of the Code Generation plan.
+**Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 1 (Planning), awaiting approval
+
+---
+
+## U0 Contracts - Code Generation Plan Approval
+**Timestamp**: 2026-12-12T19:00:00Z
+**User Input**: "yes, one ID per listing, approve the plan"
+**AI Response**: Recorded the CourseId decision (one ID per roster listing; cross-listings linked through cross_listings, not merged) and approval of the 18-step Code Generation plan. Starting Part 2 (generation) at Step 2.
+**Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 1 approved
+
+---
+
+## U0 Contracts - Code Generation (Part 2)
+**Timestamp**: 2026-12-12T20:30:00Z
+**User Input**: (none; executing the approved plan)
+**AI Response**: Executed plan Steps 2-17. Created the uv workspace root, the coursefit-contracts package (models, helpers, fixtures, Hypothesis strategies), 167 tests, and a CI workflow. Verified locally on Python 3.12.13: ruff, ruff format, strict mypy, pytest in both Hypothesis profiles (167 passed), and pip-audit (clean). Findings: a PBT-02 round-trip test exposed an UpdateGoalInput serialization bug (left-out fields written as null), fixed with a regression test; pip-audit flagged PYSEC-2026-1845 in pytest 8.4.2, fixed by requiring pytest>=9.0.3; added CONSTRAINT_ADAPTER and TURN_RESULT_ADAPTER for typed union validation. Wrote the package README and aidlc-docs/construction/u0-contracts/code/code-summary.md. Updated PR #4 and presented the Code Generation completion message.
+**Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 2 complete, awaiting approval
+
+---
+
+## U0 Contracts - Code Generation Approval
+**Timestamp**: 2026-12-12T21:00:00Z
+**User Input**: "approve and mark PR #4 ready for review"
+**AI Response**: Recorded Code Generation approval; marked U0 Code Generation complete in aidlc-state.md. Marked PR #4 ready for review. U0 merges after the team review.
+**Context**: CONSTRUCTION - U0 Contracts - all applicable stages complete
+
+---
+
 ## Construction Planning - Owner Assignments Revised
 **Timestamp**: 2026-12-12T21:15:00Z
 **User Input**: "Update PR [#3](https://github.com/coursefit/coursefit/pull/3) (branch `claude/amazing-noether-4u5vv5`) with the new owner split, then post a summary comment on PR [#3](https://github.com/coursefit/coursefit/pull/3) asking the team to confirm:
@@ -246,5 +335,13 @@
 Update the Owner Assignments table and the U0 reviewer table in `unit-of-work.md`, the per-unit owners in `aidlc-state.md`, and add an audit entry. Note the U2 split (C4 in `catalog/`, C5 in `roster/`) and the Saksham-to-Aditya handoff for RDS and database requirements. Don't @-mention anyone."
 **AI Response**: PR #3 had already merged (2026-12-12T16:11Z) and its branch was deleted, so it could not be updated. Restarted branch `claude/amazing-noether-4u5vv5` from master and applied the revision there: rewrote the Owner Assignments and U0 reviewer tables in unit-of-work.md (U2 split into C4 `catalog/` for Saksham and C5 `roster/` for Aryan; all AWS to Aditya; U7 to Saksham; U8 to Uday; Saksham-to-Aditya database handoff), updated the per-unit owners in aidlc-state.md, and updated the names in the build order in unit-of-work-dependency.md. Opened a new pull request for the revision and posted a summary comment on PR #3 linking to it, asking the team to confirm. No @-mentions.
 **Context**: CONSTRUCTION planning - owner assignments revised; U0 Contracts PR #4 in review
+
+---
+
+## U0 Contracts - Update PR #4 for the Revised Owner Split
+**Timestamp**: 2026-12-12T21:30:00Z
+**User Input**: "also on PR4, update the action item, i think that has been taken care of" / "yes, update both on PR #4 to match the new split also merged pr 3 so you can rebase 4 maybe?"
+**AI Response**: Edited the PR #4 decisions comment to mark Aditya's roster-sample action item done (resolved by the Dec 12 roster check of 361 SP27 classes) and listed the decisions it changed. PR #5 (revised owner split) was merged; merged master into u0-contracts instead of rebasing (the rebase conflicted on the append-only audit log in most of the 25 commits). Resolved conflicts by keeping master's owner lines and the U0 progress line, and keeping both sides of audit.md. Fixed a bug from an earlier sed on this branch that had marked Code Generation approved for every unit in aidlc-state.md; only U0 is now marked. Updated the reviewer table in the PR #4 description and the notes for other units in code-summary.md to match the revised split.
+**Context**: CONSTRUCTION - U0 Contracts - PR #4 in team review
 
 ---

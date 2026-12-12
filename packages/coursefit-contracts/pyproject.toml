@@ -1,0 +1,15 @@
+[project]
+name = "coursefit-contracts"
+version = "0.1.0"
+description = "CourseFit U0: shared Pydantic models (IDs, courses, busy time, planning state, tool I/O)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic>=2.9,<3"]
+
+[project.optional-dependencies]
+# Hypothesis strategies for other units' property tests (PBT-07). Never installed in production.
+testing = ["hypothesis>=6.100,<7"]
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"

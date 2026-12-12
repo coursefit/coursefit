@@ -4,7 +4,7 @@
 - **Project Name**: CourseFit
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-25T00:29:19Z
-- **Current Stage**: INCEPTION complete - paused before CONSTRUCTION
+- **Current Stage**: CONSTRUCTION - U0 Contracts - Code Generation
 - **Input Documents**: `docs/vision.md`, `docs/technical-environment.md`
 - **Rule Details Directory**: `.aidlc-rule-details/`
 
@@ -46,7 +46,7 @@
 Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 and revised the same day (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
@@ -71,7 +71,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION (complete)
-- **Current Stage**: Paused by user before CONSTRUCTION
-- **Next Stage**: CONSTRUCTION - U0 Contracts (Aryan Patel, reviewed by all), then units in parallel per owner
-- **Status**: Inception approved. Owners assigned 2026-12-12; Construction starts with U0 Contracts
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: U0 Contracts - complete; PR #4 ready for team review
+- **Next Stage**: Merge U0 after review; then U3 Schedule (Aryan) and the other units in parallel
+- **Status**: Inception approved. Owners assigned 2026-12-12. U0 Construction started 2026-12-12
