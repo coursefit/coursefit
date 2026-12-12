@@ -537,3 +537,11 @@ The Operations stage will eventually include:
 - Application code: Workspace root (NEVER in aidlc-docs/)
 - Documentation: aidlc-docs/ only
 - Project structure: See code-generation.md for patterns by project type
+
+## Team Standing Rules (added 2026-12-12)
+
+These apply to every stage and every unit, for every teammate's session.
+
+1. **Requirements and stories impact check.** "Every time you update a document, check whether the change impacts the requirements document and user stories, and prompt me if it does." The documents are `aidlc-docs/inception/requirements/requirements.md` and `aidlc-docs/inception/user-stories/stories.md`. Name the requirement or story affected and propose the edit; don't change them without approval.
+2. **Documentation before proceeding.** "When you make a design decision during code generation, always make sure the documentation reflects this change before proceeding." Update the unit's design artifacts and, where an interface changes, `aidlc-docs/inception/application-design/component-methods.md`, then log the decision in `audit.md`.
+3. **Answers carry reasons.** Every answer at a question or approval gate is recorded as a letter **plus a reason**, for example "B: keep it local, no account needed". Present options so the user can give a reason, and if an answer arrives without one, ask for the reason before recording it. Record the reason in the plan file's `[Answer]:` line and in `audit.md`.
