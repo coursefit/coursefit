@@ -52,7 +52,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U3 Schedule (owner: Aryan Patel)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-12; branch `u3-schedule`)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-13; PR #7 in team review)
 #### U4 Recommend (owner: Sai Vamsi Allada)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U5 Planning (owner: Uday Tyagi)
