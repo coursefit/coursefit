@@ -35,7 +35,7 @@ B) Looser limits: 3 seconds and 15 seconds
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]: A: U3 runs inside every recommendation, so it must take a small, fixed share of the 60-second target and leave most of it for model calls; benchmark tests make the limits enforceable
 
 ## Question 2
 How should U3 avoid repeating work, such as expanding the same section's meetings many times in one request?
@@ -46,7 +46,7 @@ B) Module-level LRU caches keyed by the frozen section models, which are faster 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]: A: per-call caches give the speed where it matters (one request) without shared state that could leak between students or go stale
 
 ## Question 3
 What should U3 depend on?
@@ -57,7 +57,7 @@ B) Use an interval library such as `portion` or `intervaltree`
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]: A: the interval logic is a few dozen lines of standard library code, so a third-party library would add supply-chain risk (SECURITY-10) for little gain
 
 ## Question 4
 How should U3's property tests be budgeted?
@@ -68,7 +68,7 @@ B) Raise U3's examples to 1,000 in `ci`, because it's the core logic, at the cos
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]: A: the shared profiles already give reproducible runs, and a small-course generator keeps the brute-force oracle fast without cutting example counts
 
 ## Question 5
 Should strict mypy cover U3 as well?
@@ -79,4 +79,4 @@ B) No. Run only ruff on U3.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: A
+[Answer]: A: U4 and U5 call U3 with U0 types, so strict typing catches contract misuse before runtime, as it does for U0

@@ -447,3 +447,17 @@ NFR Requirements (aidlc-docs/construction/plans/u0-contracts-nfr-requirements-pl
 **Context**: CONSTRUCTION - U0 Contracts - answer reasons (log entry only; plan files unchanged)
 
 ---
+
+## U3 Schedule - NFR Requirements Reasons, Approval, and Code Generation Plan
+**Timestamp**: 2026-12-12T23:05:00Z
+**User Input**: "ok this was merged, for U3  give the reasons, and contineu with U3 nfr requriemts"
+**AI Response**: PR #6 (standing rules) was merged. Merged master into u0-contracts and u0-contracts into u3-schedule (audit.md conflict resolved by keeping both sides). Recorded reasons for the 5 U3 NFR answers, as requested:
+- Q1 A: U3 runs inside every recommendation, so it must take a small, fixed share of the 60-second target and leave most of it for model calls; benchmark tests make the limits enforceable.
+- Q2 A: per-call caches give the speed where it matters without shared state that could leak between students or go stale.
+- Q3 A: the interval logic is a few dozen lines of standard library code, so a third-party library would add supply-chain risk (SECURITY-10) for little gain.
+- Q4 A: the shared profiles already give reproducible runs, and a small-course generator keeps the brute-force oracle fast without cutting example counts.
+- Q5 A: U4 and U5 call U3 with U0 types, so strict typing catches contract misuse before runtime.
+Recorded NFR Requirements approval ("continue with U3 nfr requirements", reason: the requirements follow the reasoned answers above) and marked it complete. Created aidlc-docs/construction/plans/u3-schedule-code-generation-plan.md (17 steps) and asked for approval of the plan with a reason. The FR-6.2/US-4.3 cap decision remains open in the carry-back plan.
+**Context**: CONSTRUCTION - U3 Schedule - NFR Requirements approved; Code Generation Part 1 (plan awaiting approval)
+
+---
