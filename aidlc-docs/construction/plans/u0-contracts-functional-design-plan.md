@@ -143,7 +143,7 @@ B) Require every time to carry an explicit offset, and reject naive input
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 11
 Should the domain models be immutable?
