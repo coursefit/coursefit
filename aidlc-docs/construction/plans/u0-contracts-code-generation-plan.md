@@ -68,7 +68,7 @@ aidlc-docs/construction/u0-contracts/code/code-summary.md
   - **`SP27_WINDOW`**: 2027-01-25 to 2027-05-22.
   - **U2 notes**: prerequisites come from `catalogPrereq` and `catalogCoreq`; restrictions from `catalogEnrollmentPriority` and `catalogForbiddenOverlaps`; TBA is an empty pattern with empty times.
   - **Confirmed as designed**: the hierarchy (Q4), components, class numbers, the catalog number format, and meeting dates within section dates.
-- [ ] **Step 2: Workspace setup.** Create the root `pyproject.toml`:
+- [x] **Step 2: Workspace setup.** Create the root `pyproject.toml`:
   - `[tool.uv.workspace] members = ["packages/*", "apps/*"]`
   - `requires-python = ">=3.12,<3.13"`
   - a dev dependency group with pytest, hypothesis, ruff, mypy, and pip-audit
@@ -77,16 +77,16 @@ aidlc-docs/construction/u0-contracts/code/code-summary.md
   - pytest `testpaths`
 
   Also create `.python-version` (3.12), the root `conftest.py` with the Hypothesis `dev` and `ci` profiles (NFR-U0-T4), and `.gitignore` additions for `.venv/`, `__pycache__/`, `.mypy_cache/`, `.pytest_cache/`, `.ruff_cache/`, and `.hypothesis/`.
-- [ ] **Step 3: Package skeleton.** Create `packages/coursefit-contracts/pyproject.toml` with the `uv_build` backend, `pydantic>=2.9,<3` as the only runtime dependency, and a `testing = ["hypothesis>=6.100"]` extra. Add the `src/coursefit_contracts/` layout and `py.typed`.
-- [ ] **Step 4: Base and value types.** Write `_base.py`, `ids.py`, and `values.py`, implementing BR-GEN-1 to BR-GEN-4, BR-ID-1 to BR-ID-6, BR-CR-1, BR-CO-9 (weekday ordering), and BR-TX-1 (`clean_text_items`).
-- [ ] **Step 5: Course models.** Write `course.py`, implementing BR-CO-1 to BR-CO-11, BR-CR-3, and BR-ID-4, plus `combination_id` and `parse_combination_id`.
-- [ ] **Step 6: Busy-time models.** Write `busy.py`, implementing BR-BT-1 to BR-BT-6, plus `to_new_york`.
-- [ ] **Step 7: Planning models.** Write `planning.py`, implementing BR-CR-2, BR-CR-5, and BR-PL-1 to BR-PL-6, with the `Constraint` discriminated union on `kind` (FD Q7).
-- [ ] **Step 8: Errors and tool I/O.** Write `errors.py`, `tools/inputs.py` (12 input models; BR-IN-1 to BR-IN-4), and `tools/outputs.py`, covering BR-CR-4, BR-OUT-1 to BR-OUT-4, the `TurnResult` union, and `plan_summary`.
-- [ ] **Step 9: Public API.** Re-export every public model and helper from `coursefit_contracts/__init__.py` with an explicit `__all__`.
-- [ ] **Step 10: Fixtures.** Write `fixtures.py` with the 11 fake courses and 3 sample plans from business-logic-model.md, section 3, plus `COURSES` and `COURSES_BY_ID`.
-- [ ] **Step 11: Hypothesis strategies (PBT-07).** Write `testing/strategies.py` with strategies for every public model. They generate valid values only, and every business rule holds.
-- [ ] **Step 12: Example tests.** Add rejection and acceptance tests for each module, covering:
+- [x] **Step 3: Package skeleton.** Create `packages/coursefit-contracts/pyproject.toml` with the `uv_build` backend, `pydantic>=2.9,<3` as the only runtime dependency, and a `testing = ["hypothesis>=6.100"]` extra. Add the `src/coursefit_contracts/` layout and `py.typed`.
+- [x] **Step 4: Base and value types.** Write `_base.py`, `ids.py`, and `values.py`, implementing BR-GEN-1 to BR-GEN-4, BR-ID-1 to BR-ID-6, BR-CR-1, BR-CO-9 (weekday ordering), and BR-TX-1 (`clean_text_items`).
+- [x] **Step 5: Course models.** Write `course.py`, implementing BR-CO-1 to BR-CO-11, BR-CR-3, and BR-ID-4, plus `combination_id` and `parse_combination_id`.
+- [x] **Step 6: Busy-time models.** Write `busy.py`, implementing BR-BT-1 to BR-BT-6, plus `to_new_york`.
+- [x] **Step 7: Planning models.** Write `planning.py`, implementing BR-CR-2, BR-CR-5, and BR-PL-1 to BR-PL-6, with the `Constraint` discriminated union on `kind` (FD Q7).
+- [x] **Step 8: Errors and tool I/O.** Write `errors.py`, `tools/inputs.py` (12 input models; BR-IN-1 to BR-IN-4), and `tools/outputs.py`, covering BR-CR-4, BR-OUT-1 to BR-OUT-4, the `TurnResult` union, and `plan_summary`.
+- [x] **Step 9: Public API.** Re-export every public model and helper from `coursefit_contracts/__init__.py` with an explicit `__all__`.
+- [x] **Step 10: Fixtures.** Write `fixtures.py` with the 11 fake courses and 3 sample plans from business-logic-model.md, section 3, plus `COURSES` and `COURSES_BY_ID`.
+- [x] **Step 11: Hypothesis strategies (PBT-07).** Write `testing/strategies.py` with strategies for every public model. They generate valid values only, and every business rule holds.
+- [x] **Step 12: Example tests.** Add rejection and acceptance tests for each module, covering:
   - an unknown field
   - a busy block with `title`
   - a message that is too long
@@ -101,15 +101,15 @@ aidlc-docs/construction/u0-contracts/code/code-summary.md
   - naive and offset datetimes
 
   Also add a fixture import test.
-- [ ] **Step 13: Property tests (PBT-02, PBT-03).** Add a JSON round-trip test for every public model (via the strategies), the `combination_id` round-trip and order-independence, idempotence of weekday ordering and text cleanup, the `to_new_york` instant preservation, and the credit JSON number form.
-- [ ] **Step 14: Performance test (NFR-U0-P1).** Validate and serialize a plan at the maximum allowed size in under 50 ms.
-- [ ] **Step 15: CI workflow.** Write `.github/workflows/ci.yml` to run on pull requests and pushes to master. It uses pinned `actions/checkout` and `astral-sh/setup-uv` release tags and a pinned uv version, then runs:
+- [x] **Step 13: Property tests (PBT-02, PBT-03).** Add a JSON round-trip test for every public model (via the strategies), the `combination_id` round-trip and order-independence, idempotence of weekday ordering and text cleanup, the `to_new_york` instant preservation, and the credit JSON number form.
+- [x] **Step 14: Performance test (NFR-U0-P1).** Validate and serialize a plan at the maximum allowed size in under 50 ms.
+- [x] **Step 15: CI workflow.** Write `.github/workflows/ci.yml` to run on pull requests and pushes to master. It uses pinned `actions/checkout` and `astral-sh/setup-uv` release tags and a pinned uv version, then runs:
   - `uv sync --locked --all-packages`
   - `ruff check` and `ruff format --check`
   - `mypy packages/coursefit-contracts`
   - `pytest` with `HYPOTHESIS_PROFILE=ci`
   - `pip-audit`
-- [ ] **Step 16: Lock and verify locally.** Run `uv lock`, then run ruff, the format check, mypy, pytest (both profiles), and pip-audit in this environment. Fix anything that fails. Commit `uv.lock`.
+- [x] **Step 16: Lock and verify locally.** Run `uv lock`, then run ruff, the format check, mypy, pytest (both profiles), and pip-audit in this environment. Fix anything that fails. Commit `uv.lock`.
 - [ ] **Step 17: Documentation.** Write `packages/coursefit-contracts/README.md` (what's in the package, how other units import the models, fixtures, and strategies, and the change rule). Write `aidlc-docs/construction/u0-contracts/code/code-summary.md` (files, rule coverage, and test results).
 - [ ] **Step 18: Update PR #4.** Push, update the PR description with the stage status and test results, and present the Code Generation completion message. The PR stays a draft until the user approves the code.
 

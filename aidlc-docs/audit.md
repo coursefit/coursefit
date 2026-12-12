@@ -296,3 +296,11 @@ ill tell you answers here, based on that, you answer on the pr as kilroyhere adn
 **Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 1 (Planning), awaiting approval
 
 ---
+
+## U0 Contracts - Code Generation Plan Approval
+**Timestamp**: 2026-12-12T19:00:00Z
+**User Input**: "yes, one ID per listing, approve the plan"
+**AI Response**: Recorded the CourseId decision (one ID per roster listing; cross-listings linked through cross_listings, not merged) and approval of the 18-step Code Generation plan. Starting Part 2 (generation) at Step 2.
+**Context**: CONSTRUCTION - U0 Contracts - Code Generation Part 1 approved
+
+---
