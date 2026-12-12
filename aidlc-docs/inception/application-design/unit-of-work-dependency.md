@@ -80,16 +80,16 @@ A simplified, layered view (transitive reduction, with each unit's full direct i
 
 ## Build Order and Parallelization
 
+The original windows (U0 on Nov 28–29, units Nov 30 – Dec 11) slipped: Construction had not started by Dec 12. Revised schedule, set 2026-12-12:
+
 | Window (target) | Work |
 |---|---|
-| Nov 28 – 29 | **U0** jointly. U6 owner runs the **R2 spike** (Claude Desktop with an API-key header on a remote MCP server). |
-| Nov 30 – Dec 6 | **U1, U2, U3, U4 in parallel**, each through Functional Design, NFR stages, and Code Gen. U7 starts once U1's key functions exist. U6 does Infrastructure Design and IaC. |
-| Dec 4 – 9 | **U5** (begins against fakes Dec 4). **U8** scenarios written (scenario files don't depend on code). |
-| Dec 8 – 11 | **U6** wires the tools to U5 and deploys. **U8** runs against the deployed or in-process services. |
-| Dec 12 – 15 | **Build and Test**: integration tests, S1–S10, benchmark, host verification, demo rehearsal. |
+| Dec 12 | **U0** drafted by Aryan and merged after a short pull request comment window. Each owner then merges their unit's interfaces plus stubs or fakes (U1 in-memory `PlanRepository`, U2 in-memory `RosterRepository`, U3 signatures, U4 `FakeModelGateway`, U5 stub services). Saksham starts the **R2 spike**. |
+| Dec 13 – 14 | **All units in parallel against stubs**: U1 then U6 infrastructure (Saksham); U2 then U7, plus rule verification (Aditya); U3, then U8 scenarios and harness (Aryan); U4 (Sai Vamsi); U5, then U6 tools (Uday). Real implementations replace stubs as they merge. **Deploy go/no-go at the end of Dec 14**: if AWS is not ready, the demo runs the same server locally over Streamable HTTP with a local Postgres. |
+| Dec 15 | **Build and Test**: swap in real implementations, deploy, integration tests, S1–S10, benchmark against at least two models, host verification, demo rehearsal. |
 | Dec 16 | Demo |
 
-**Critical path**: U0 → U3/U2 → U4 → U5 → U6 deploy → host verification. The biggest schedule risks are R1/R2 (hosting and auth in the hosts) and late catalog verification, so U6's spike and U2's rule verification start immediately.
+**Critical path**: U0 → U3/U2 → U4 → U5 → U6 deploy → host verification. The biggest schedule risks are R1/R2 (hosting and auth in the hosts) and late catalog verification, so the R2 spike (Saksham) and U2's rule verification (Aditya) start immediately.
 
 ## Shared-File Coordination (parallel AI-DLC runs)
 - `aidlc-docs/aidlc-state.md`: each unit has its own section under Construction, and owners edit only their section.

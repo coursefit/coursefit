@@ -2,7 +2,7 @@
 
 **Deployment model**: modular monolith in a **uv workspace**. The 6 **packages** are reusable libraries and the 3 **apps** are runnable or deployable. Everything shares one `uv.lock`. The MCP app and its job handlers deploy as one Lambda bundle built from the workspace.
 
-**Owners**: TBD, to be assigned at the team meeting. **Construction** runs in parallel: each owner runs the AI-DLC Construction stages for their unit on a branch and opens a pull request reviewed by at least one teammate. **U0 merges first.**
+**Owners**: assigned 2026-12-12 (see [Owner Assignments](#owner-assignments)). The team confirms or swaps assignments through pull request comments. **Construction** runs in parallel: each owner runs the AI-DLC Construction stages for their unit on a branch and opens a pull request reviewed by at least one teammate. **U0 merges first.**
 
 ---
 
@@ -172,14 +172,28 @@ coursefit/                                # repo root (workspace root)
 | U7 Admin CLI | SKIP (thin wrapper) | EXECUTE (light: key handling) | SKIP | SKIP | EXECUTE |
 | U8 Benchmark | EXECUTE (scenarios, ProfileResponder R5) | EXECUTE (light: cost, reproducibility) | SKIP | SKIP | EXECUTE |
 
-## Suggested Grouping for Five Owners (team decides)
+## Owner Assignments
 
-| Owner slot | Units | Why grouped |
-|---|---|---|
-| A | U1 Platform + U7 Admin CLI | Keys and the database live together |
-| B | U2 Cornell | Scraping, verification, and roster work is a full load |
-| C | U3 Schedule + U8 Benchmark | The benchmark checks hard constraints using the same scheduling knowledge |
-| D | U4 Recommend | The LLM-heavy core |
-| E | U5 Planning + U6 MCP Server/infra | End-to-end wiring and deployment |
+Assigned 2026-12-12. This replaces the earlier suggested grouping (A: U1 + U7, B: U2, C: U3 + U8, D: U4, E: U5 + U6). Three changes follow from the dependency graph ([unit-dependency-graph.svg](unit-dependency-graph.svg)):
+- **U6 is split.** Its infrastructure and deployment move to the U1 owner, so one person no longer holds both final critical-path steps (U5 → U6 deploy). The U5 owner keeps the U6 tool layer.
+- **U7 moves to the U2 owner**, because most of its commands (`catalog scrape`, `catalog check`, `roster inspect-fields`, `roster snapshot`) wrap U2. The `keys` commands are thin wrappers over U1.
+- **U0 has a single owner** who drafts it and merges it after a short pull request comment window. Every other owner reviews the models they depend on.
 
-Everyone co-writes U0.
+| Owner | Slot | Units | Starts with | Also responsible for |
+|---|---|---|---|---|
+| Aryan Patel | C | **U0 Contracts**, U3 Schedule, U8 Benchmark | U0 draft pull request | Fake SP27 fixture course set, S1–S10 scenario and profile files, benchmark runs |
+| Saksham Diwan | A | U1 Platform, U6 infrastructure and deploy | U1 interfaces and stubs; R2 spike (Claude Desktop API-key header) | AWS (VPC, RDS, Lambda Function URL, Secrets Manager, EventBridge, CloudWatch), deployment, repository access and the Claude GitHub App |
+| Aditya Mahesh Chandak | B | U2 Cornell, U7 Admin CLI | Recording the SP27 roster field mapping | Verifying 2–3 catalog rules per program through a pull request |
+| Sai Vamsi Allada | D | U4 Recommend | `FakeModelGateway` and BM25 retrieval | Prompts, OpenRouter client with retry and fallback, prompt tuning from benchmark results |
+| Uday Tyagi | E | U5 Planning, U6 MCP tools and handler | U5 service stubs | The 12 MCP tools and their descriptions, in-process MCP tests, S1–S10 end to end, host verification in Claude Desktop and Claude Code or Codex |
+
+**U6 split.** Saksham owns `infra/`, the Lambda bundle build, and the U6 Infrastructure Design stage. Uday owns `apps/mcp-server/src/coursefit_server/` (tools, handler, job entry points) and its tests. They agree early on the bundle entry points and the environment variables the app reads.
+
+**U0 reviewers**, by the models each owner depends on:
+
+| Reviewer | Models to check |
+|---|---|
+| Saksham Diwan | IDs, `ToolError` and error codes, `Plan` storage fields |
+| Aditya Mahesh Chandak | `Course`, `SectionGroup`, `Section`, `Meeting` (against the real roster fields) |
+| Sai Vamsi Allada | `Preferences`, `Constraint`, `Assumption`, `InterviewState`, `Recommendation` |
+| Uday Tyagi | `TurnResult`, `PlanSummary`, `PlanDetail`, the MCP tool input models |
