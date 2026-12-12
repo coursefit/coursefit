@@ -97,7 +97,7 @@ B) `Decimal`, to allow half credits
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 7
 What shape should a binding `Constraint` have? FR-3.5 and FR-3.6 call for a parsed natural-language statement that binds immediately, and U3 must be able to check it.
