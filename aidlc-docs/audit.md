@@ -256,3 +256,11 @@ ill tell you answers here, based on that, you answer on the pr as kilroyhere adn
 **Context**: CONSTRUCTION - U0 Contracts - Functional Design, Step 5 (answers collected)
 
 ---
+
+## U0 Contracts - Functional Design Artifacts
+**Timestamp**: 2026-12-12T18:00:00Z
+**User Input**: (none; continued from the answered questions)
+**AI Response**: Posted the 14 team decisions as a comment on PR #4, including the action item for Aditya (share one real SP27 class JSON before Code Generation). Wrote aidlc-docs/construction/u0-contracts/functional-design/domain-entities.md, business-rules.md, and business-logic-model.md. Checked against SECURITY-05 (compliant: types, length and size bounds, format allowlists, control-character rejection; parameterized queries N/A for U0) and PBT-02 (compliant: round-trip properties identified for every model and the CombinationId helpers; PBT-01 analysis included). Presented the Functional Design completion message and requested approval.
+**Context**: CONSTRUCTION - U0 Contracts - Functional Design, Steps 6-7 (awaiting approval)
+
+---
