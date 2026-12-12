@@ -223,3 +223,11 @@
 **Context**: Documentation update; workflow still paused before CONSTRUCTION
 
 ---
+
+## Construction Planning - Owner Assignments
+**Timestamp**: 2026-12-12T00:00:00Z
+**User Input**: "im taking u0, ppl wwill decide stuff using pr commetns, what else should i take" / "so given this, divide stuff into ppl that oyou know are in team" / "im aryan patel" / "update the docs and create a pr with the udpated doc"
+**AI Response**: Recorded owner assignments: Aryan Patel (U0, U3, U8), Saksham Diwan (U1, U6 infrastructure and deploy), Aditya Mahesh Chandak (U2, U7), Sai Vamsi Allada (U4), Uday Tyagi (U5, U6 tools and handler). U6 split and U7 moved to the U2 owner, per the dependency graph. Updated unit-of-work.md (Owner Assignments, U0 reviewers), aidlc-state.md (per-unit owners), and unit-of-work-dependency.md (revised Dec 12–16 build order, deploy go/no-go). Opened a pull request so the team can confirm or swap assignments in comments.
+**Context**: Pre-CONSTRUCTION planning; no unit stage started
+
+---
