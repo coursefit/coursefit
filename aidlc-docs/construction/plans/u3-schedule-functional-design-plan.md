@@ -15,12 +15,12 @@
 
 ## Plan Steps
 - [x] 1. Analyze the unit context (definition, stories, C6 signatures, U0 models, roster check findings)
-- [ ] 2. Collect answers to the questions below
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `domain-entities.md`: `Interval`, `BlockedTime`, `FitResult`, `Conflict`, `CreditFit`, `DateRange`, and the U3 exceptions
-- [ ] 5. Write `business-rules.md`: expansion, overlap, time zone and daylight-saving handling, async and TBA handling, constraint semantics, combination rules, credit arithmetic, selection rules
-- [ ] 6. Write `business-logic-model.md`: each C6 function's algorithm, the infeasibility explanation, the testable properties (PBT-01 analysis; PBT-03 invariants), and the required example cases (NFR-4.4)
-- [ ] 7. Check against PBT-01 and PBT-03, then present the completion message
+- [x] 2. Collect answers to the questions below
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `domain-entities.md`: `Interval`, `BlockedTime`, `FitResult`, `Conflict`, `CreditFit`, `DateRange`, and the U3 exceptions
+- [x] 5. Write `business-rules.md`: expansion, overlap, time zone and daylight-saving handling, async and TBA handling, constraint semantics, combination rules, credit arithmetic, selection rules
+- [x] 6. Write `business-logic-model.md`: each C6 function's algorithm, the infeasibility explanation, the testable properties (PBT-01 analysis; PBT-03 invariants), and the required example cases (NFR-4.4)
+- [x] 7. Check against PBT-01 and PBT-03, then present the completion message
 
 Frontend components: N/A.
 
@@ -37,7 +37,7 @@ B) Compare weekly patterns directly (same weekday, overlapping times, overlappin
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2
 Should class meetings skip academic breaks? The roster gives a meeting's first and last date but not the break days, such as February break and spring break. Without break dates, a one-off busy block during spring break, such as a trip, would wrongly conflict with every weekly class.
@@ -48,7 +48,7 @@ B) No. Expand meetings on every matching weekday between the first and last date
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A (break dates verified 2026-12-12 against https://registrar.cornell.edu/calendars-exams/academic-calendar: February break Feb 13-16, spring break Mar 27-Apr 4, 2027)
 
 ## Question 3
 How should a combination with a TBA meeting (`time_tba`) be treated? The real roster has 212 such meetings in five subjects, mostly independent study, research, and project sections.
@@ -59,7 +59,7 @@ B) It counts as fitting, with an assumption on the result such as "time to be ar
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4
 What happens when a new constraint conflicts with a course the student already selected?
@@ -72,7 +72,7 @@ C) Remove the conflicting selection automatically
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5
 Which credit values does a variable-credit course allow? The roster gives only a minimum and a maximum, for example 1–4.
@@ -83,7 +83,7 @@ B) Any 0.25 step between the minimum and maximum
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6
 What should `apply_selection` do when the course is already selected with a **different** combination or credit value?
@@ -94,7 +94,7 @@ B) Reject it. The student must remove the course first.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7
 How detailed should `explain_infeasibility` be when nothing fits (US-4.6)?
@@ -105,7 +105,7 @@ B) Just count how many courses each source conflicts with, without trying single
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 8
 How should combinations be enumerated, given that some courses are large? The roster has up to 23 sections per group, so lecture × discussion × lab can reach thousands of combinations.
@@ -116,7 +116,7 @@ B) Enumerate every combination before filtering, with no cap
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 9
 Should `blocked_time` take a course lookup, as `component-methods.md` shows (`blocked_time(plan, courses_by_id, term_window)`)?
@@ -127,4 +127,4 @@ B) Keep the lookup, so selections always use the current roster times
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A (trade-off recorded: if the roster changes a selected course's meeting times, U5 must detect the difference between the snapshot and the current roster and tell the student)

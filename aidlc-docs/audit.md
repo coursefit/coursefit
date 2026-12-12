@@ -353,3 +353,22 @@ Update the Owner Assignments table and the U0 reviewer table in `unit-of-work.md
 **Context**: CONSTRUCTION - U3 Schedule - Functional Design Steps 1-4
 
 ---
+
+## U3 Schedule - Functional Design Answers and Artifacts
+**Timestamp**: 2026-12-12T22:15:00Z
+**User Input**: "looked at all q:
+
+Q	Best answer	Why
+1 Conflict check	A (expand to real dated intervals)	It's the only approach that's exact for partial-term sections, the March daylight-saving change, and dated blocks, all in one code path. It's easy to property-test (PBT-03), and the speed cost is small at our sizes.
+2 Academic breaks	A (table of SP27 no-class dates)	Without it, a spring-break trip would block almost every course. Caveat: the break dates must be checked against Cornell's official 2026–27 calendar before coding. I can't check them from here.
+3 TBA meetings	A (not feasible; shown as TBA in section options)	We can't promise a fit for a time we don't know, and FR-5.2 already leans this way. B risks recommending something that later clashes.
+4 Constraint vs. existing selection	A (filter new candidates; report the conflict)	Nothing changes silently, and the student stays in control. B blocks the student, and C deletes their work.
+5 Variable-credit values	A (whole numbers, plus fractional endpoints)	This matches how Cornell variable-credit courses normally work (1–4 means 1, 2, 3 or 4). B would allow odd values like 2.75 that the registrar wouldn't accept.
+6 Re-selecting a course	A (replace; identical request does nothing)	It meets US-5.2 (a retry does nothing), and changing a section doesn't need two steps.
+7 Explaining infeasibility	A (count what each single relaxation would unblock)	It gives an actionable message like "dropping your Tue/Thu block would open 12 courses", which is what US-4.6 asks for. B only counts conflicts, which doesn't tell the student what to change.
+8 Combination enumeration	A (prune sections first, then combine, cap the list at 50, give the full count)	Pruning first is safe: a section that conflicts on its own conflicts in every combination. It avoids blowing up into thousands of combinations, and the full count keeps "N other feasible" accurate.
+9 blocked_time signature	A (use the selection snapshots, no course lookup)	This matches the U0 snapshot decision and keeps U3 pure and simple. The trade-off: if the roster changes a selected course's time, U5 has to notice and tell the student. That's worth writing down when you answer."
+**AI Response**: Recorded A for all 9 questions, with the Q2 verification caveat and the Q9 trade-off for U5. Verified the SP27 break dates on the Cornell Registrar's Academic Calendar 2026-2027 (https://registrar.cornell.edu/calendars-exams/academic-calendar): February break Feb 13-16, 2027; spring break Mar 27-Apr 4, 2027; MLK (Jan 18) and Memorial Day (May 31) fall outside the term's meeting dates. Wrote aidlc-docs/construction/u3-schedule/functional-design/domain-entities.md, business-rules.md, and business-logic-model.md. Signature changes recorded for U4 and U5: blocked_time takes no course lookup; credit_fit takes a SectionGroup. Presented the Functional Design completion message.
+**Context**: CONSTRUCTION - U3 Schedule - Functional Design Steps 2-7 (awaiting approval)
+
+---
