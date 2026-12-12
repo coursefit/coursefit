@@ -43,13 +43,13 @@
 - [x] Units Generation (approved 2026-11-25)
 
 ### 🟢 CONSTRUCTION PHASE
-Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 (see unit-of-work.md, Owner Assignments).
+Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 and revised the same day (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
-#### U1 Platform (owner: Saksham Diwan)
+#### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
-#### U2 Cornell (owner: Aditya Mahesh Chandak)
+#### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U3 Schedule (owner: Aryan Patel)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
@@ -57,11 +57,11 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U5 Planning (owner: Uday Tyagi)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
-#### U6 MCP Server (owners: Uday Tyagi for tools and handler; Saksham Diwan for infrastructure, ID stage, and deploy)
+#### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
-#### U7 Admin CLI (owner: Aditya Mahesh Chandak)
+#### U7 Admin CLI (owner: Saksham Diwan)
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
-#### U8 Benchmark (owner: Aryan Patel)
+#### U8 Benchmark (owner: Uday Tyagi)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 
 #### Build and Test (whole team, after all units)
