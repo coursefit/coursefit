@@ -207,3 +207,19 @@
 **Context**: INCEPTION complete; CONSTRUCTION deferred
 
 ---
+
+## Session Resumption - Orientation
+**Timestamp**: 2026-12-10T19:50:00Z
+**User Input**: "understand this repo properly and the assignment."
+**AI Response**: Read README, docs/vision.md, docs/technical-environment.md, aidlc-state.md, and the Inception artifacts (requirements, execution plan, application design, units of work, dependencies, audit). Summarized the project, the assignment, and current status (Inception complete, Construction not started, no application code). No workflow stage advanced.
+**Context**: Resumed workflow; still paused before CONSTRUCTION (U0 Contracts next)
+
+---
+
+## Session - Unit Dependency Graph
+**Timestamp**: 2026-12-10T20:05:00Z
+**User Input**: "make the dpeendency graph of units"
+**AI Response**: Created aidlc-docs/inception/application-design/unit-dependency-graph.svg (layered transitive-reduction view; each box lists its full direct imports; critical path U0→U3→U4→U5→U6 highlighted). Added the missing U6→U0, U7→U0 and U8→U0 edges to the Mermaid diagram in unit-of-work-dependency.md, corrected its text alternative, and embedded the SVG. No dependencies changed.
+**Context**: Documentation update; workflow still paused before CONSTRUCTION
+
+---
