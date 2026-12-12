@@ -121,7 +121,7 @@ B) One free-text profile summary that U4 rewrites each turn
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A (plus light text cleanup on free-text items: trim, collapse spaces, reject empty, case-insensitive dedupe keeping original wording; no vocabulary mapping in U0)
 
 ## Question 9
 Which size and length limits should the input models enforce (SECURITY-05)?
