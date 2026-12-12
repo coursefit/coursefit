@@ -46,23 +46,23 @@
 Units run in parallel per owner. Each owner edits ONLY their unit's section below (FD = Functional Design, NFR-R = NFR Requirements, NFR-D = NFR Design, ID = Infrastructure Design, CG = Code Generation). Owners assigned 2026-12-12 (see unit-of-work.md, Owner Assignments).
 
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
-- [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U1 Platform (owner: Saksham Diwan)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U2 Cornell (owner: Aditya Mahesh Chandak)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U3 Schedule (owner: Aryan Patel)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U4 Recommend (owner: Sai Vamsi Allada)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U5 Planning (owner: Uday Tyagi)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Saksham Diwan for infrastructure, ID stage, and deploy)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG (code generated; awaiting approval)
+- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U7 Admin CLI (owner: Aditya Mahesh Chandak)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U8 Benchmark (owner: Aryan Patel)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (code generated; awaiting approval)
+- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 
 #### Build and Test (whole team, after all units)
 - [ ] Build and Test
@@ -72,6 +72,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Contracts - Code Generation Part 2 (complete; awaiting approval)
-- **Next Stage**: U0 Contracts - Code Generation Part 2, then team review and merge
+- **Current Stage**: U0 Contracts - complete; PR #4 ready for team review
+- **Next Stage**: Merge U0 after review; then U3 Schedule (Aryan) and the other units in parallel
 - **Status**: Inception approved. Owners assigned 2026-12-12. U0 Construction started 2026-12-12
