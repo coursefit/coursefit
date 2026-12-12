@@ -75,7 +75,7 @@ B) Flatten it to `Course` → `Section` and leave grouping rules to U2 and U3
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5
 How should sections with no usable meeting time be represented? This covers asynchronous or online sections (FR-5.4) and sections whose time is "TBA" (FR-5.2 says these can't support a verified match).
