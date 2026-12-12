@@ -345,3 +345,11 @@ Update the Owner Assignments table and the U0 reviewer table in `unit-of-work.md
 **Context**: CONSTRUCTION - U0 Contracts - PR #4 in team review
 
 ---
+
+## U3 Schedule - Functional Design Start
+**Timestamp**: 2026-12-12T21:45:00Z
+**User Input**: "While U0 is going can we start working on U3?"
+**AI Response**: Started U3 Schedule Construction on branch `u3-schedule`, stacked on `u0-contracts` (U3 depends only on U0, PR #4 in review). Loaded the U3 unit definition, C6 component and method signatures, U3 stories (US-2.2, 4.1, 4.3, 4.6, 5.2, 5.3, 5.4), and the U0 models. Created aidlc-docs/construction/plans/u3-schedule-functional-design-plan.md with 9 questions (conflict-check method, academic breaks, TBA meetings, constraints versus existing selections, variable-credit values, reselection, infeasibility explanation, combination enumeration, blocked_time signature). Presenting the questions one at a time in chat.
+**Context**: CONSTRUCTION - U3 Schedule - Functional Design Steps 1-4
+
+---
