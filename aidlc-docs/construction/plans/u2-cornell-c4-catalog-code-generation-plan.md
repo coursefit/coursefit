@@ -84,7 +84,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - `StrictSafeLoader` rejects aliases, duplicate keys, non-string keys, and unknown tags;
   - `RuleFileError` messages built from rule ID, field path, and error type only (NFR Design §3, §5).
 - [x] **Step 4: *(Done 2026-12-14: `writer.py` with `CanonicalDumper` (no aliases, indented lists, no wrapping, LF) and `dump_rule_file` (fixed header, field order, empty values and empty `review` omitted, course keys as `"AEM 2210"`). Round trip through the strict loader is exact and a second write is byte-identical.)*Step 4: Canonical writer.** Write `writer.py`: `CanonicalDumper` and `dump_rule_file`, with the fixed header comment, field order, `review` written last and left out when empty, and no aliases (NFR Design §4).
-- [ ] **Step 5: Compiled index and catalog.** Write `_compiled.py` and `catalog.py`:
+- [x] **Step 5: *(Done 2026-12-14: `_compiled.py` (`CompiledRule`/`CompiledEntry`, effective conditions, `match_rule`) and `catalog.py` (`RuleCatalog` protocol, `FileRuleCatalog` with `from_file`, `from_rules`, the four interface methods, startup and error log events). `from_rules` keeps its documented signature; program display names default to the page titles (`DEFAULT_PROGRAM_NAMES`).)*Step 5: Compiled index and catalog.** Write `_compiled.py` and `catalog.py`:
   - `compile_rule` with effective conditions from scraped plus review (BR-C4-AS-1);
   - `FileRuleCatalog.from_file` and `from_rules`;
   - `list_supported`, `get`, `eligible_course_ids`, and `match`, covering BR-C4-VF-1 to VF-3, MT-1 to MT-6, and AS-1 to AS-7;

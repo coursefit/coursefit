@@ -837,3 +837,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 4 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 5
+**Timestamp**: 2026-12-13T22:27:13Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Wrote catalog/_compiled.py (per-rule index keyed by (subject, number), effective conditions one per kind in kind order, cross_listable from review.own_listing_only, precomputed unique_credit key, match_rule per BR-C4-MT-1 to MT-4 and AS-1 to AS-7) and catalog/catalog.py (RuleCatalog protocol; FileRuleCatalog: verified only, read-only mappings, summaries sorted by program then category, from_rules with the documented signature and DEFAULT_PROGRAM_NAMES, from_file logging catalog_rules_loaded and catalog_rule_file_invalid via U1 get_logger). Smoke test with U0 fixtures CROSS_LISTED_INFO/CS: own match, cross-listing reminder, override false/true, own_listing_only, foreign rule identical, unverified hidden; log fields dropped by U1's filter until Step 6 as C4-NFR-O2 expects. ruff, format, strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 5 of 19 complete
+
+---
