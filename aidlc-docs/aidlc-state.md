@@ -50,7 +50,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
 - [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [x] NFR-D (approved 2026-12-12)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12)
 #### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
-- [ ] FD (C4 approved 2026-12-13, design in `u2-cornell/c4-catalog/`; C5 pending)  - [ ] NFR-R (C4 approved 2026-12-13; C5 pending)  - [ ] NFR-D (C4 approved 2026-12-13; C5 pending)  - [ ] ID (SKIP)  - [ ] CG (C4 plan approved 2026-12-13; Steps 1–12 of 19 done)
+- [ ] FD (C4 approved 2026-12-13, design in `u2-cornell/c4-catalog/`; C5 pending)  - [ ] NFR-R (C4 approved 2026-12-13; C5 pending)  - [ ] NFR-D (C4 approved 2026-12-13; C5 pending)  - [ ] ID (SKIP)  - [ ] CG (C4 plan approved 2026-12-13; Steps 1–13 of 19 done)
 #### U3 Schedule (owner: Aryan Patel)
 - [x] FD (approved 2026-12-12; branch `u3-schedule`)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-13; PR #7 in team review)
 #### U4 Recommend (owner: Sai Vamsi Allada)

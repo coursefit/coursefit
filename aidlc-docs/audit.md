@@ -909,3 +909,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 12 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 13
+**Timestamp**: 2026-12-13T22:48:28Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 13 done. All 21 example cases of business-logic-model §3 are tests, in table order. Design updates made before proceeding (Rule 2): (1) the business-logic-model example rows now use the real Electives ID and expect its listed courses plus the two range notes, which the saved page shows; (2) BR-C4-AS-5 adds a fixed singular statement for courses_required = 1, implemented in conditions.render_statement (COURSES_REQUIRED_ONE); key and overridable flag unchanged, no interface change. Requirements/stories impact (Rule 1): none; the stories don't quote reminder text. 175 C4 tests pass; ruff, format and strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 13 of 19 complete
+
+---

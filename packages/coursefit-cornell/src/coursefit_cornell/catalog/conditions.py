@@ -63,6 +63,11 @@ STATEMENT_TEMPLATES: Final[dict[str, str]] = {
 }
 """BR-C4-AS-2 and AS-5. ``{course}`` is the listing shown to the student, ``{entry}`` the rule entry."""
 
+COURSES_REQUIRED_ONE: Final = (
+    "{category} asks for one course from its list. CourseFit doesn't track whether you've taken it."
+)
+"""BR-C4-AS-5, singular form used when ``courses_required`` is 1."""
+
 _NOT_SLUG = re.compile(r"[^a-z0-9]")
 
 
@@ -93,6 +98,7 @@ def render_statement(
     n: int | None = None,
 ) -> str:
     """Fill one fixed template. Only C4-validated values are passed in."""
-    return STATEMENT_TEMPLATES[kind].format(
-        course=course, entry=entry, category=category, grade=grade, n=n
-    )
+    template = STATEMENT_TEMPLATES[kind]
+    if kind == COURSES_REQUIRED and n == 1:
+        template = COURSES_REQUIRED_ONE
+    return template.format(course=course, entry=entry, category=category, grade=grade, n=n)

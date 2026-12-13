@@ -63,7 +63,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 
 | Case | Input | Expected |
 |---|---|---|
-| S4, unsupported requirement | `get("is-ba.electives")` (not in the file, or present but `unverified`) | `None`. `list_supported` doesn't contain it. |
+| S4, unsupported requirement | `get("is-ba.approved-electives")` (not in the file, or present but `unverified`) | `None`. `list_supported` doesn't contain it. |
 | S8, assumption stated | Rule `business-minor.financial-accounting` with `unique_credit`. Course AEM 2210, no overrides. | `matched=True`. One assumption, key `unique_credit__aem_2210`, `overridable=True`. |
 | S8, override | Same, with overrides `{"unique_credit__aem_2210": False}` | `matched=False`, `excluded_by="unique_credit__aem_2210"`. HADM 2230 in the same rule is still matched. |
 | Override true | Overrides `{"unique_credit__aem_2210": True}` | Same as no override |
@@ -78,7 +78,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Rescrape changed | Saved HTML with one course added to a verified category | That rule becomes `unverified`, its verification is cleared, and its ID is kept |
 | Category removed | Saved HTML without a category that is in the file | That rule becomes `removed_from_source`, and `get` returns `None` |
 | Challenge page | HTML of the bot-challenge response (empty body or no list tables) | `NotACatalogPageError` |
-| Range category | IS BA Electives block ("INFO 3000-level or higher, except …") | A candidate with no courses and an unmapped note. It can't be verified. |
+| Range category | IS BA Approved Electives block (9 listed courses, plus "INFO 3000-level or higher" and "Except for INFO 4910, INFO 4997, and INFO 4998.") | A candidate with the listed courses and both texts as unmapped notes. It can't be verified (BR-C4-LD-7). *(Code Generation Step 13: the saved page lists courses as well as the range.)* |
 | Review condition survives a rescrape | Verified Financial Accounting with `review.conditions: unique_credit` (basis "Overview tab, unique credit paragraph"); saved HTML adds a course to the table | Rule `unverified`, new course list, `review` unchanged; `match` on AEM 2210 still gives the `unique_credit` assumption |
 | Orphaned review entry condition | `review.entry_conditions` on a course that the changed page no longer lists | That item is dropped and listed in `MergeReport.orphaned_review_conditions`; the rest of `review` is kept |
 | Dismissed note | `review.dismissed_notes` holds a footnote's text; rescrape of a changed page | The footnote isn't in the new `unmapped_notes` |
