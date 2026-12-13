@@ -689,3 +689,14 @@ Verification after the merge: ruff check passed; ruff format --check passed (79 
 **Context**: CONSTRUCTION - U3 Schedule - post-merge CI fix
 
 ---
+
+## U2 C5 Roster Data - Functional Design Start
+**Timestamp**: 2026-12-13T03:00:00Z
+**User Input**: "start U2 C5 roster data
+some ntoes
+
+saksham started working on other part of U2" (with two screenshots of notes from Saksham's session: "Why Q12 B (separate subfolders): the agent's A has you and Aryan write different parts of the same three files, on different branches. That's the same kind of conflict you just hit with audit.md and pyproject.toml. Separate folders (c4-catalog/ and c5-roster/) can't conflict. Aryan hasn't started U2 yet (no branch or plan file exists for it), so there's no existing layout to match. Option A is fine only if you finish C4 and merge it before Aryan starts. Tell Aryan whichever you choose." and "About Q12 (no answer needed): separate subfolders means Aryan's C5 design goes in u2-cornell/c5-roster/functional-design/. Check with him that he'll use that folder.")
+**AI Response**: Started U2 C5 Construction on branch u2-c5-roster from master, following Saksham's U2 Q12 B layout: artifacts in aidlc-docs/construction/u2-cornell/c5-roster/, plans named plans/u2-cornell-c5-roster-*.md. Reviewed Saksham's u2_catalog branch (C4 FD, NFR-R, NFR-D; no C5 interface changes) and U1's database handoff (refresh contract: fetch before the write transaction, one swap transaction with its own statement timeout, short locks). Created aidlc-docs/construction/plans/u2-cornell-c5-roster-functional-design-plan.md with 9 questions (subject scope, class scope, invalid classes, storage, migration ownership, live lookups versus FR-7.3, partial refresh failures, cross-listings, concurrent refreshes). Q6 would change FR-7.3's wording; flagged under Team Standing Rule 1. The shared aidlc-state.md U2 line is left for a later update to avoid conflicts with Saksham's branch.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 1-4
+
+---
