@@ -80,3 +80,6 @@ B) Synthetic data only, with no real roster JSON in the repository
 C) Other (please describe after [Answer]: tag below)
 
 [Answer]: A: real SP27 shapes catch mapping bugs that synthetic data misses; it's public data, respx keeps tests offline, and generated data still covers the property tests
+
+## Approval
+**NFR Requirements approved 2026-12-13**: A: every NFR answer is reflected with its reason; the job limits replace U1's placeholders and meet its lock rule; reads stay fast with a cache that can't go stale; and the alarms and offline tests cover freshness and real roster quirks.

@@ -736,3 +736,11 @@ saksham started working on other part of U2" (with two screenshots of notes from
 **Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements Steps 2-6 (awaiting approval)
 
 ---
+
+## U2 C5 Roster Data - NFR Requirements Approval and NFR Design Start
+**Timestamp**: 2026-12-13T04:45:00Z
+**User Input**: "A: every NFR answer is reflected with its reason; the job limits replace U1's placeholders and meet its lock rule; reads stay fast with a cache that can't go stale; and the alarms and offline tests cover freshness and real roster quirks."
+**AI Response**: Recorded NFR Requirements approval with the reason. Loaded construction/nfr-design.md. Created aidlc-docs/construction/plans/u2-cornell-c5-roster-nfr-design-plan.md in the same shape as Saksham's C4 NFR Design plan: a five-category check (resilience, scalability with rationale for no new design, performance, security, logical components) and 6 questions (early stop when Cornell is down, refresh schedule and retries, cache loading, bulk write, response caps, lock mechanism).
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements approved; NFR Design Steps 1-4
+
+---
