@@ -16,13 +16,13 @@
 
 ## Plan Steps
 - [x] 1. Analyze the context (C5 responsibilities, roster check, U1 database interface and refresh contract, C4's use of cross-listings)
-- [ ] 2. Collect answers (letter plus reason, Team Standing Rule 3)
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `field-mapping.md`: the SP27 roster field mapping (FR-7.5), field by field, with every rule for parsing values (times, day patterns, dates, credits, TBA, async, cross-listings, text fields)
-- [ ] 5. Write `domain-entities.md`: `RawClass`, `FieldMap`, `SnapshotInfo`, `RefreshReport`, the storage model, and the interfaces
-- [ ] 6. Write `business-rules.md`: mapping, validation and skip rules, rate limit, refresh and swap rules, cross-listing resolution, repository reads
-- [ ] 7. Write `business-logic-model.md`: refresh flow, swap, reads, testable properties (PBT-01), example cases
-- [ ] 8. Check requirements and stories impact (Rule 1) and PBT-01, then present the completion message
+- [x] 2. Collect answers (letter plus reason, Team Standing Rule 3)
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `field-mapping.md`: the SP27 roster field mapping (FR-7.5), field by field, with every rule for parsing values (times, day patterns, dates, credits, TBA, async, cross-listings, text fields)
+- [x] 5. Write `domain-entities.md`: `RawClass`, `FieldMap`, `SnapshotInfo`, `RefreshReport`, the storage model, and the interfaces
+- [x] 6. Write `business-rules.md`: mapping, validation and skip rules, rate limit, refresh and swap rules, cross-listing resolution, repository reads
+- [x] 7. Write `business-logic-model.md`: refresh flow, swap, reads, testable properties (PBT-01), example cases
+- [x] 8. Check requirements and stories impact (Rule 1) and PBT-01, then present the completion message
 
 ---
 
@@ -39,7 +39,7 @@ B) Only the subjects the demo requirements and scenarios touch, such as INFO, CS
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: no-requirement searches cover all offerings (FR-2.4); a partial snapshot would miss courses
 
 ## Question 2
 Which classes go into the snapshot?
@@ -52,7 +52,7 @@ C) Exclude independent study and research (`IND`, `RSC`) sections as well
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: seniors take grad courses; U3 already excludes TBA sections
 
 ## Question 3
 What happens to a roster class that doesn't fit the U0 models, such as an unexpected catalog number format or a meeting time that can't be parsed?
@@ -65,7 +65,7 @@ C) Store it anyway with the bad fields cleared
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: one odd class shouldn't block the refresh; widespread failures mean a broken mapping
 
 ## Question 4
 How should the snapshot be stored in Postgres?
@@ -76,7 +76,7 @@ B) Normalized tables (courses, groups, sections, meetings): more SQL and more jo
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: one short UPDATE swap meets U1's lock rule; U0 validates reads; previous snapshot kept
 
 ## Question 5
 Who owns the migration that creates the roster tables?
@@ -87,7 +87,7 @@ B) A separate migrations folder for U2, which needs a second runner and a second
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: one ordered migration history and runner; Saksham reviews as U1 owner
 
 ## Question 6
 FR-7.3 says "Live lookups fill gaps". How should C5 fill a gap?
@@ -98,7 +98,7 @@ B) Allow a request-path live fetch of one subject when that subject is missing f
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: the API can't look up by course ID and Lambdas can't share 1 req/s; approve the FR-7.3 wording change
 
 ## Question 7
 When some subjects fail during a refresh, what goes live?
@@ -109,7 +109,7 @@ B) All or nothing: any failed subject keeps the whole previous snapshot
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: stays fresh without losing courses; a widespread failure still keeps the previous snapshot
 
 ## Question 8
 How should cross-listings be handled? The roster gives each listing its own course ID, links them through `simpleCombinations`, and also uses those links for 4xxx/6xxx co-meeting pairs.
@@ -120,7 +120,7 @@ B) C5 merges each group into one `Course`, which conflicts with U0's one-ID-per-
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: matches U0's one-ID-per-listing decision; C4 already matches through linked listings
 
 ## Question 9
 How do we stop two refreshes from running at once, for example the scheduled job and `coursefit-admin roster snapshot` from U7?
@@ -131,4 +131,4 @@ B) Rely on reserved concurrency of 1 for the job Lambda, which doesn't cover the
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: only option that also covers the admin CLI, so 1 req/s holds everywhere

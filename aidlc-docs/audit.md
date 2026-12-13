@@ -700,3 +700,19 @@ saksham started working on other part of U2" (with two screenshots of notes from
 **Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 1-4
 
 ---
+
+## U2 C5 Roster Data - Functional Design Answers and Artifacts
+**Timestamp**: 2026-12-13T03:40:00Z
+**User Input**: "1 A: no-requirement searches cover all offerings (FR-2.4); a partial snapshot would miss courses
+2 A: seniors take grad courses; U3 already excludes TBA sections
+3 A: one odd class shouldn't block the refresh; widespread failures mean a broken mapping
+4 A: one short UPDATE swap meets U1's lock rule; U0 validates reads; previous snapshot kept
+5 A: one ordered migration history and runner; Saksham reviews as U1 owner
+6 A: the API can't look up by course ID and Lambdas can't share 1 req/s; approve the FR-7.3 wording change
+7 A: stays fresh without losing courses; a widespread failure still keeps the previous snapshot
+8 A: matches U0's one-ID-per-listing decision; C4 already matches through linked listings
+9 A: only option that also covers the admin CLI, so 1 req/s holds everywhere"
+**AI Response**: Recorded all 9 answers with their reasons. Applied the approved FR-7.3 change in requirements.md ("Live lookups fill gaps" replaced by: requests are always served from the cache and never call Cornell; failed subjects keep their previous data and are retried by the next refresh). Rule 1 check found US-7.4's criterion "Live lookups fill gaps when an item isn't cached" also affected; proposed an edit for approval rather than changing it. Wrote aidlc-docs/construction/u2-cornell/c5-roster/functional-design/field-mapping.md (the recorded SP27 mapping, FR-7.5), domain-entities.md, business-rules.md, and business-logic-model.md. Added carry-back row 13 (C5 interface changes). Presented the Functional Design completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 2-8 (awaiting approval)
+
+---
