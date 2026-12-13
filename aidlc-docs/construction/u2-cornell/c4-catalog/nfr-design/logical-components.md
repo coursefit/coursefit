@@ -40,7 +40,7 @@ Text alternative: U6 builds the `FileRuleCatalog` at startup. The catalog loads 
 ### load_rule_file and StrictSafeLoader (`coursefit_cornell.catalog.loader`)
 | | |
 |---|---|
-| **Owns** | Reading the file with the size cap, strict UTF-8 decoding, strict YAML parsing, validation, and building safe error messages (patterns §3, §5) |
+| **Owns** | Reading the file with the size cap, strict UTF-8 decoding, strict YAML parsing (libyaml event scan plus `StrictCSafeLoader`, or the pure-Python `StrictSafeLoader` without libyaml), validation, and building safe error messages (patterns §3, §5) |
 | **Interface** | `load_rule_file(path) -> RuleFile` (all rules, any status); raises `RuleFileError(rule_id, field, error)` |
 | **Used by** | `FileRuleCatalog.from_file`, the CI guard test, U7 `catalog check`, U7 `catalog scrape` (to read the existing file before merging) |
 

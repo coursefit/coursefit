@@ -925,3 +925,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 14 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 15
+**Timestamp**: 2026-12-13T23:01:04Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 15 done. Performance tests for C4-NFR-P1 to P4. C4-NFR-P2 failed at first: 3.3 s to load a 1 MiB file, against 1 s (pure-Python YAML 2.3 s, validation 0.5 s with a quadratic minimum-grade check, compile also quadratic). Fixed within the plan ('fix anything that fails') without changing any requirement or interface: (1) linear minimum-grade validation and rule compilation; (2) design decision, documented before proceeding (Rule 2): use PyYAML's bundled libyaml with an event pre-scan for aliases, anchors and tags plus the same Python key checks, keeping the pure-Python loader as fallback. This replaces NFR Design §3's 'pure-Python loader, same behavior on every machine'. That intent is kept by a parity test that requires identical data, or identical error code, line and column, from both paths. Updated nfr-design-patterns §3 and the SECURITY-10 row, logical-components, and tech-stack-decisions. Results: P1 about 40 ms (target 100), P2 about 830 ms (target 1 s), P3 and P4 pass. Rule 1: no requirement or story changes (C4-NFR-P2 target unchanged). All C4 tests pass; ruff, format and strict mypy clean. This reversal will be listed in the Step 19 report.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 15 of 19 complete
+
+---

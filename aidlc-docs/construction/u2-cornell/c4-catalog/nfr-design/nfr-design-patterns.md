@@ -42,8 +42,8 @@ CompiledEntry
 ## 3. Hardened YAML loading (Q3; C4-NFR-S1, L1–L4)
 1. **Size first**: open the file and read at most 1 MiB + 1 byte. If more was read, raise `RuleFileError(field="file", error="too_large")` before parsing (L1).
 2. **Strict UTF-8** decoding. Undecodable bytes raise `RuleFileError(error="not_utf8")`.
-3. **`StrictSafeLoader`**, a subclass of PyYAML's pure-Python `SafeLoader` (not the C loader, so behavior is the same on every machine):
-   - Any **anchor or alias** raises `RuleFileError(error="yaml_alias")`. This is checked as events are composed, so an alias can't expand into a huge structure.
+3. **Strict parsing.** PyYAML's libyaml parser (`CSafeLoader`, bundled in the PyYAML wheels) is used when present. First a scan of its parse events rejects anchors, aliases and explicit tags. Then `StrictCSafeLoader` builds the data, with the same Python mapping checks as the pure-Python `StrictSafeLoader`, a `SafeLoader` subclass that does both steps itself and is the fallback when libyaml is missing. *(Code Generation Step 15: this replaces "pure-Python only". Pure-Python parsing of a 1 MiB file takes about 2.3 s, so C4-NFR-P2's 1 s target can't be met with it. Lowering P2 would have changed a requirement. To keep behavior the same on every machine, a parity test checks that both paths give the same data, or the same error code, line and column, for every hostile input and for the real rule file.)*
+   - Any **anchor or alias** raises `RuleFileError(error="yaml_alias")`. This is checked on parse events before anything is built, so an alias can't expand into a huge structure.
    - A **repeated mapping key** raises `RuleFileError(error="duplicate_key")`.
    - A **non-string mapping key** raises `RuleFileError(error="non_string_key")`.
    - Only the standard safe tags are resolved. Any other tag, including `!!python/...`, raises `RuleFileError(error="yaml_tag")`.
@@ -97,7 +97,7 @@ Tests cover each case: an alias, a duplicate key, a `!!python/object` tag, a fil
 |---|---|
 | SECURITY-03 | Compliant: §5, §8 (no values in messages or logs) |
 | SECURITY-05 | Compliant: §3, §6 |
-| SECURITY-10 | Compliant: dependencies pinned and audited (C4-NFR-S4), pure-Python loader |
+| SECURITY-10 | Compliant: dependencies pinned and audited (C4-NFR-S4). libyaml ships inside the pinned PyYAML wheel, so it adds no dependency; the pure-Python loader is kept as a fallback, and a parity test checks it against libyaml |
 | SECURITY-13 | Compliant: §3 (strict loader), verified-only catalog |
 | SECURITY-15 | Compliant: §1 (init fails closed), §5 |
 | Other SECURITY rules | N/A: no storage, endpoint, IAM, network, credentials, or alarms in C4 |

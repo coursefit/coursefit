@@ -68,9 +68,13 @@ def effective_conditions(
 def compile_rule(rule: RequirementRule) -> CompiledRule:
     category = rule.category_conditions()
     own_only = set(rule.review.own_listing_only)
+    reviewed: dict[CourseKey, list[RuleCondition]] = {}
+    for item in rule.review.entry_conditions:
+        reviewed.setdefault(item.key, []).append(item.condition)
     entries: dict[KeyTuple, CompiledEntry] = {}
-    for entry in rule.courses:
-        conditions = effective_conditions(category, rule.entry_conditions(entry.key))
+    for entry in rule.courses:  # linear in the course list (C4-NFR-P2)
+        scraped_and_reviewed = entry.conditions + tuple(reviewed.get(entry.key, ()))
+        conditions = effective_conditions(category, scraped_and_reviewed)
         has_unique = any(c.kind is ConditionKind.UNIQUE_CREDIT for c in conditions)
         entries[_key_tuple(entry.key)] = CompiledEntry(
             key=entry.key,

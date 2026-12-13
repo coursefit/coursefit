@@ -294,12 +294,13 @@ class RequirementRule(CatalogModel):
         }
         if len(category) > 1:
             raise _fail("minimum_grade_conflict", rule_id=self.id)
-        for entry in self.courses:
-            grades = category | {
-                c.grade
-                for c in self.entry_conditions(entry.key)
-                if c.kind is ConditionKind.MINIMUM_GRADE
-            }
+        reviewed: dict[CourseKey, set[str | None]] = {}
+        for item in self.review.entry_conditions:
+            if item.condition.kind is ConditionKind.MINIMUM_GRADE:
+                reviewed.setdefault(item.key, set()).add(item.condition.grade)
+        for entry in self.courses:  # linear: C4-NFR-P2 (Code Generation Step 15)
+            grades = category | reviewed.get(entry.key, set())
+            grades |= {c.grade for c in entry.conditions if c.kind is ConditionKind.MINIMUM_GRADE}
             if len(grades) > 1:
                 raise _fail("minimum_grade_conflict", rule_id=self.id)
 

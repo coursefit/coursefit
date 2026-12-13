@@ -2,9 +2,11 @@
 
 1. Read at most 1 MiB + 1 byte, and reject a larger file before parsing (C4-NFR-L1).
 2. Decode as strict UTF-8.
-3. Parse with ``StrictSafeLoader``: PyYAML's pure-Python ``SafeLoader`` that also
-   rejects anchors and aliases, merge keys, explicit tags, repeated keys, and
-   non-string keys.
+3. Parse strictly: no anchors or aliases, merge keys, explicit tags, repeated keys,
+   or non-string keys. With libyaml (bundled in the PyYAML wheels), a C event scan
+   rejects aliases, anchors and tags, and ``StrictCSafeLoader`` builds the data with
+   the same Python key checks; without it, the pure-Python ``StrictSafeLoader`` does
+   both (C4-NFR-P2, Code Generation Step 15).
 4. Validate into ``RuleFile``.
 
 Every failure is a ``RuleFileError`` whose message holds only an error code, a
@@ -20,7 +22,7 @@ from typing import Any, Final
 
 import yaml
 from pydantic import BaseModel, ValidationError
-from yaml.constructor import ConstructorError
+from yaml.constructor import ConstructorError, SafeConstructor
 from yaml.events import AliasEvent, CollectionStartEvent, NodeEvent, ScalarEvent
 from yaml.nodes import MappingNode, Node
 
@@ -47,18 +49,18 @@ class _Rejected(Exception):
         self.column = mark.column + 1 if mark is not None else None
 
 
-class StrictSafeLoader(yaml.SafeLoader):
-    """``SafeLoader`` without anchors, aliases, merge keys, explicit tags, or repeated keys."""
+def _check_event(event: object) -> None:
+    """Refuse aliases, anchors, and explicit tags (``!`` alone is a plain non-specific tag)."""
+    if isinstance(event, AliasEvent):
+        raise _Rejected("yaml_alias", event)
+    if isinstance(event, NodeEvent) and event.anchor is not None:
+        raise _Rejected("yaml_alias", event)
+    if isinstance(event, ScalarEvent | CollectionStartEvent) and event.tag not in (None, "!"):
+        raise _Rejected("yaml_tag", event)
 
-    def compose_node(self, parent: Node | None, index: int) -> Node | None:
-        event = self.peek_event()  # type: ignore[no-untyped-call]
-        if isinstance(event, AliasEvent):
-            raise _Rejected("yaml_alias", event)
-        if isinstance(event, NodeEvent) and event.anchor is not None:
-            raise _Rejected("yaml_alias", event)
-        if isinstance(event, ScalarEvent | CollectionStartEvent) and event.tag not in (None, "!"):
-            raise _Rejected("yaml_tag", event)
-        return super().compose_node(parent, index)
+
+class _StrictMappings(SafeConstructor):
+    """Mapping construction without merge keys, repeated keys, or non-string keys."""
 
     def construct_mapping(self, node: MappingNode, deep: bool = False) -> dict[Hashable, Any]:
         if not isinstance(node, MappingNode):
@@ -74,6 +76,23 @@ class StrictSafeLoader(yaml.SafeLoader):
                 raise _Rejected("duplicate_key", key_node)
             result[key] = self.construct_object(value_node, deep=deep)
         return result
+
+
+class StrictSafeLoader(_StrictMappings, yaml.SafeLoader):
+    """Pure-Python ``SafeLoader`` without anchors, aliases, merge keys, explicit tags, or repeated keys."""
+
+    def compose_node(self, parent: Node | None, index: int) -> Node | None:
+        _check_event(self.peek_event())  # type: ignore[no-untyped-call]
+        return super().compose_node(parent, index)
+
+
+_CSafeLoader: type[Any] | None = getattr(yaml, "CSafeLoader", None)
+StrictCSafeLoader: type[Any] | None = (
+    type("StrictCSafeLoader", (_StrictMappings, _CSafeLoader), {})
+    if _CSafeLoader is not None
+    else None
+)
+"""libyaml parsing with the same key checks; its events are scanned first (``_parse_yaml``)."""
 
 
 # ---------------------------------------------------------------- reading
@@ -122,8 +141,27 @@ def load_rule_file_with_hash(path: Path) -> tuple[RuleFile, str]:
     return parse_rule_file(data), file_sha256(data)
 
 
-def _parse_yaml(text: str) -> object:
-    loader = StrictSafeLoader(text)
+def _parse_yaml(text: str, *, use_libyaml: bool = True) -> object:
+    """Strict parse; ``use_libyaml=False`` forces the pure-Python path (parity tests)."""
+    loader: Any
+    if use_libyaml and StrictCSafeLoader is not None and _CSafeLoader is not None:
+        try:
+            for event in yaml.parse(text, Loader=_CSafeLoader):
+                _check_event(event)
+        except _Rejected as exc:
+            raise RuleFileError(error=exc.code, line=exc.line, column=exc.column) from None
+        except yaml.MarkedYAMLError as exc:
+            mark = exc.problem_mark
+            raise RuleFileError(
+                error="yaml_syntax",
+                line=mark.line + 1 if mark else None,
+                column=mark.column + 1 if mark else None,
+            ) from None
+        except yaml.YAMLError:
+            raise RuleFileError(error="yaml_syntax") from None
+        loader = StrictCSafeLoader(text)
+    else:
+        loader = StrictSafeLoader(text)
     try:
         return loader.get_single_data()
     except _Rejected as exc:

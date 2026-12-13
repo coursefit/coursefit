@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Language and tooling | Python 3.12, uv workspace member `packages/coursefit-cornell` (shared with C5), ruff, strict mypy | Inherited from U0 | U0 NFR |
 | Models | Pydantic v2 (frozen, `extra="forbid"`), through `coursefit-contracts` | Same as U0. Validation errors give the field path the CI test reports. | FD |
-| YAML | **PyYAML**: `yaml.safe_load` to read; a small custom `SafeDumper` subclass to write (fixed key order, quoting, line width, LF) | Small and widely used. A dumper we control gives the byte-stable output BR-C4-SC-6 needs. Review comments go in the PR, since rescrapes rewrite the file. | Q1 |
+| YAML | **PyYAML**: strict safe loading (libyaml when present, pure-Python fallback; Code Generation Step 15) to read; a small custom `SafeDumper` subclass to write (fixed key order, quoting, line width, LF) | Small and widely used. A dumper we control gives the byte-stable output BR-C4-SC-6 needs. Review comments go in the PR, since rescrapes rewrite the file. | Q1 |
 | Type stubs | `types-PyYAML` in the dev group | Strict mypy | Q1 |
 | HTML parsing (offline only) | **Beautiful Soup 4** with the standard library's **`html.parser`** backend | **Beautiful Soup replaces httpx for catalog HTML** (user, 2026-12-13): the scraper only parses browser-saved pages and makes no HTTP requests. `html.parser` adds no compiled dependency and parses the same way on every machine. | Q2, FD BR-C4-SC-1 |
 | HTTP | **None in C4.** httpx stays in U2 for C5's roster client only. | The catalog site blocks automated requests | FD CQ1 |

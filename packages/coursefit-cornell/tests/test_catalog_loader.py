@@ -9,6 +9,8 @@ from c4_support import file_data, rule_data
 from coursefit_cornell.catalog.errors import RuleFileError
 from coursefit_cornell.catalog.loader import (
     MAX_FILE_BYTES,
+    StrictCSafeLoader,
+    _parse_yaml,
     file_sha256,
     load_rule_file,
     load_rule_file_with_hash,
@@ -131,3 +133,37 @@ def test_error_values_are_sanitized() -> None:
 def test_canonical_output_loads_back() -> None:
     parsed = parse_rule_file(_valid_yaml().encode())
     assert parse_rule_file(dump_rule_file(parsed).encode()) == parsed
+
+
+HOSTILE = [
+    "a: &x 1\nb: *x\n",
+    "a: 1\nb: &x 2\n",
+    "a: 1\na: 2\n",
+    "a: !!python/object:os.system {}\n",
+    "a: !custom 1\n",
+    "base: {x: 1}\nother:\n  <<: {x: 2}\n",
+    "1: a\n",
+    "a: [1, 2\n",
+    "a:\n  - b\n  - c: d\n    c: e\n",
+]
+
+
+def _outcome(text: str, use_libyaml: bool) -> object:
+    try:
+        return _parse_yaml(text, use_libyaml=use_libyaml)
+    except RuleFileError as exc:
+        return (exc.error, exc.line, exc.column)
+
+
+@pytest.mark.skipif(StrictCSafeLoader is None, reason="PyYAML built without libyaml")
+@pytest.mark.parametrize("text", [*HOSTILE, "a: 1\nb: [x, 'y: z']\n"])
+def test_libyaml_and_pure_python_paths_agree(text: str) -> None:
+    """Same data, or the same error code and position, from both parsers (Step 15)."""
+    assert _outcome(text, True) == _outcome(text, False)
+
+
+def test_both_paths_parse_the_repository_file() -> None:
+    from c4_support import RULES_FILE
+
+    text = RULES_FILE.read_text("utf-8")
+    assert _parse_yaml(text, use_libyaml=True) == _parse_yaml(text, use_libyaml=False)
