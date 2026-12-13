@@ -845,3 +845,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 5 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 6
+**Timestamp**: 2026-12-13T22:27:40Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: C4-NFR-O1 U1 change: added verified_count, unverified_count, removed_count (existing _count check) and rules_sha256 (^sha256:[0-9a-f]{64}$) to FIELD_VALIDATORS in coursefit_platform/observability/logs.py, with a docstring note. U1 doc edit: two rows added to the LogEvent table in aidlc-docs/construction/u1-platform/functional-design/domain-entities.md. U1 tests in test_platform_observability.py: valid values pass unchanged with no dropped_fields; 7 invalid values (negative, bool, string count, hash without prefix, uppercase hex, short hash, hash with trailing text) are dropped into dropped_fields. U1 observability tests: 28 passed. ruff, format, strict mypy clean. No other U1 behavior changed.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 6 of 19 complete
+
+---

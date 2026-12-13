@@ -89,7 +89,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - `FileRuleCatalog.from_file` and `from_rules`;
   - `list_supported`, `get`, `eligible_course_ids`, and `match`, covering BR-C4-VF-1 to VF-3, MT-1 to MT-6, and AS-1 to AS-7;
   - the startup and error log events through `get_logger("coursefit.catalog")` (NFR Design §1, §2, §8).
-- [ ] **Step 6: U1 allow-list change (C4-NFR-O1).**
+- [x] **Step 6: *(Done 2026-12-14: `verified_count`, `unverified_count`, `removed_count` (U1 count check) and `rules_sha256` (`^sha256:[0-9a-f]{64}$`) added to `FIELD_VALIDATORS`; U1 LogEvent table updated; U1 tests `test_catalog_fields_pass_when_valid` and `test_catalog_fields_dropped_when_invalid` (7 invalid cases) added; U1 observability tests 28 passed. To be named in the PR description.)*Step 6: U1 allow-list change (C4-NFR-O1).**
   - Add `verified_count`, `unverified_count`, `removed_count` (existing count check) and `rules_sha256` (`^sha256:[0-9a-f]{64}$`) to `FIELD_VALIDATORS` in `coursefit_platform/observability/logs.py`.
   - **U1 doc edit**: add the four fields to the LogEvent table in `aidlc-docs/construction/u1-platform/functional-design/domain-entities.md`, noting they were added in U2 C4 Code Generation.
   - **U1 test**: the four fields pass with valid values, and are dropped into `dropped_fields` with invalid ones (negative count, boolean, a hash without the prefix, uppercase hex).
