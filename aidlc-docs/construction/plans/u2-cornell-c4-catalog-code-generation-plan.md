@@ -83,7 +83,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - read with the size cap, then decode as strict UTF-8;
   - `StrictSafeLoader` rejects aliases, duplicate keys, non-string keys, and unknown tags;
   - `RuleFileError` messages built from rule ID, field path, and error type only (NFR Design §3, §5).
-- [ ] **Step 4: Canonical writer.** Write `writer.py`: `CanonicalDumper` and `dump_rule_file`, with the fixed header comment, field order, `review` written last and left out when empty, and no aliases (NFR Design §4).
+- [x] **Step 4: *(Done 2026-12-14: `writer.py` with `CanonicalDumper` (no aliases, indented lists, no wrapping, LF) and `dump_rule_file` (fixed header, field order, empty values and empty `review` omitted, course keys as `"AEM 2210"`). Round trip through the strict loader is exact and a second write is byte-identical.)*Step 4: Canonical writer.** Write `writer.py`: `CanonicalDumper` and `dump_rule_file`, with the fixed header comment, field order, `review` written last and left out when empty, and no aliases (NFR Design §4).
 - [ ] **Step 5: Compiled index and catalog.** Write `_compiled.py` and `catalog.py`:
   - `compile_rule` with effective conditions from scraped plus review (BR-C4-AS-1);
   - `FileRuleCatalog.from_file` and `from_rules`;

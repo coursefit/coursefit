@@ -829,3 +829,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 3 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 4
+**Timestamp**: 2026-12-13T22:26:04Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Wrote catalog/writer.py: models converted to ordered plain mappings (declaration order; None, empty lists and empty review omitted; CourseKey as 'SUBJ NNNN'), written by CanonicalDumper (SafeDumper subclass: ignore_aliases, indented sequences) with sort_keys off, unbounded width, allow_unicode, LF, and a fixed header comment. Smoke test: load(dump(f)) == f, dump stable, ambiguous strings ('yes', 'null') quoted, no anchors, no CR. ruff, format, strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 4 of 19 complete
+
+---
