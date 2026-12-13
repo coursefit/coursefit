@@ -682,5 +682,10 @@ Recorded NFR Requirements approval ("continue with U3 nfr requirements", reason:
 - uv.lock: started from master's lock and regenerated with uv 0.11.32 (uvx); it holds coursefit-contracts, coursefit-platform and coursefit-schedule.
 Verification after the merge: ruff check passed; ruff format --check passed (79 files); strict mypy on U0, U1 and U3 found no issues in 78 files; pytest with HYPOTHESIS_PROFILE=ci and CI=1 passed 355 tests (U0 167, U1 108 including the Docker tests, U3 80); pip-audit found no known vulnerabilities. git diff confirmed packages/coursefit-platform matches the U1 side and packages/coursefit-schedule matches master.
 **Context**: CONSTRUCTION - U1 Platform - merge for PR #8
+## U3 Schedule - CI Failure on Master (Speed Test) and Fix
+**Timestamp**: 2026-12-13T02:00:00Z
+**User Input**: "why is our merge failing CI" / "best of 3 with a 2x CI allowance, keeps regression check"
+**AI Response**: Diagnosed the red master build after PR #7 merged: only test_p1_feasibility_for_500_candidates_under_1s failed (1.01 s on master, 1.06 s on the PR's last commit; 0.60 s locally; earlier PR runs passed). Shared GitHub runners are about 1.7x slower and noisy, so the laptop target flaked at the threshold; all other 246 tests, lint, format, and mypy passed. Presented options A (best of 3 plus a 2x CI allowance), B (optimize further), C (remove speed tests from CI). Decision recorded: "A: best of 3 with a 2x CI allowance, keeps the regression check." Implemented on branch fix/ci-perf-allowance: speed tests take the best of 3 runs and scale by COURSEFIT_PERF_FACTOR (default 1); CI sets it to 2; the U0 speed test honors the same factor. Updated the U3 NFR requirements document (Team Standing Rule 2). Rule 1 check: no requirement or story impact (NFR-1.1's 60-second target is unchanged). Verified locally, opened a pull request.
+**Context**: CONSTRUCTION - U3 Schedule - post-merge CI fix
 
 ---

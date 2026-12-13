@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 15
     env:
       HYPOTHESIS_PROFILE: ci
+      # Speed tests: laptop targets x2 on shared runners (best of 3 runs); still a regression check.
+      COURSEFIT_PERF_FACTOR: "2"
     steps:
       - uses: actions/checkout@v5
 

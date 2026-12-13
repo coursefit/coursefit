@@ -5,6 +5,7 @@ enroll groups, a lecture plus discussions or labs, up to 20 sections per compone
 meetings on 1-3 weekdays. The plan is at the U0 maximum size.
 """
 
+import os
 import random
 import time as clock
 from collections.abc import Callable
@@ -173,10 +174,27 @@ def max_plan(rng: random.Random) -> Plan:
     return Plan.model_validate(data)
 
 
+# Targets are for a developer laptop (nfr-requirements.md). Shared CI runners are slower
+# and noisier, so CI sets COURSEFIT_PERF_FACTOR=2: still a regression check, without
+# flaking at the threshold. Timings are the best of 3 runs to remove one-off noise.
+PERF_FACTOR = float(os.environ.get("COURSEFIT_PERF_FACTOR", "1"))
+RUNS = 3
+
+
 def _timed(fn: Callable[[], T]) -> tuple[T, float]:
-    start = clock.perf_counter()
-    result = fn()
-    return result, clock.perf_counter() - start
+    """Run ``fn`` RUNS times; return its result and the fastest time in seconds."""
+    best = float("inf")
+    result: T | None = None
+    for _ in range(RUNS):
+        start = clock.perf_counter()
+        result = fn()
+        best = min(best, clock.perf_counter() - start)
+    assert result is not None
+    return result, best
+
+
+def _budget(seconds: float) -> float:
+    return seconds * PERF_FACTOR
 
 
 def test_p1_feasibility_for_500_candidates_under_1s() -> None:
@@ -190,7 +208,7 @@ def test_p1_feasibility_for_500_candidates_under_1s() -> None:
 
     fits, seconds = _timed(run)
     assert 0 < fits < 500  # the workload is mixed, not trivially all-or-nothing
-    assert seconds < 1.0, f"{seconds:.2f}s"
+    assert seconds < _budget(1.0), f"{seconds:.2f}s (factor {PERF_FACTOR})"
 
 
 def test_p2_explanation_over_500_candidates_under_5s() -> None:
@@ -199,7 +217,7 @@ def test_p2_explanation_over_500_candidates_under_5s() -> None:
     plan = max_plan(rng)
     result, seconds = _timed(lambda: explain_infeasibility(courses, plan, SP27_CALENDAR))
     assert result
-    assert seconds < 5.0, f"{seconds:.2f}s"
+    assert seconds < _budget(5.0), f"{seconds:.2f}s (factor {PERF_FACTOR})"
 
 
 def test_p3_one_selection_under_50ms() -> None:
@@ -215,7 +233,7 @@ def test_p3_one_selection_under_50ms() -> None:
     combo = options.combinations[0]
     credits = course.groups[combo.group_index].credits_min
     _, seconds = _timed(lambda: apply_selection(plan, course, combo.id, credits, SP27_CALENDAR))
-    assert seconds < 0.05, f"{seconds * 1000:.1f}ms"
+    assert seconds < _budget(0.05), f"{seconds * 1000:.1f}ms (factor {PERF_FACTOR})"
 
 
 def test_p4_large_course_under_50ms() -> None:
@@ -248,5 +266,5 @@ def test_p4_large_course_under_50ms() -> None:
     blocked = blocked_time(EMPTY_PLAN, SP27_CALENDAR)
     result, seconds = _timed(lambda: feasible_options(course, EMPTY_PLAN, blocked, limit=50))
     assert result.total > 0
-    assert seconds < 0.05, f"{seconds * 1000:.1f}ms"
+    assert seconds < _budget(0.05), f"{seconds * 1000:.1f}ms (factor {PERF_FACTOR})"
     _ = datetime
