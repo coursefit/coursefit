@@ -48,7 +48,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U0 Contracts (owner: Aryan Patel; reviewed by all) — runs first
 - [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [x] NFR-D (approved 2026-12-12)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12)
 #### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U3 Schedule (owner: Aryan Patel)

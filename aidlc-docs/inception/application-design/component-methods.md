@@ -42,27 +42,72 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 
 ---
 
-## C2 — Access and Identity
+## Platform and shared database (U1)
+
+> **Update (U1 NFR Design, 2026-12-12):** added as I-12 and I-13, and confirmed by Aryan Patel (U2, T-2) and Uday Tyagi (U5 and U6, T-4) on 2026-12-12. Design: `aidlc-docs/construction/u1-platform/nfr-design/`.
+
+> **Update (U1 Code Generation, 2026-12-12):** additions only, nothing existing removed: `Platform.for_database(db)`; the `Database` constructor; `Database.execute` returns the row count; `Database.execute_script` for packaged SQL. `run_migrations` lives in `coursefit_platform.db.migrate`. The test doubles are in `coursefit_platform.testing`: `InMemoryPlanRepository(clock=...)` and `FakeAccess(tokens, *, plans=None, max_calls=None)`. Details: `aidlc-docs/construction/u1-platform/nfr-design/logical-components.md`.
 
 ```python
-async def authenticate(bearer_token: str | None) -> ClientId                # raises Unauthenticated
-async def check_rate_limit(client_id: ClientId) -> None                      # raises RateLimited
-async def require_plan_owner(client_id: ClientId, plan_id: PlanId) -> None   # raises NotFound (never reveals existence)
-async def issue_key(label: str) -> IssuedKey                                 # plaintext key returned once; only the hash is stored
-async def revoke_key(client_id: ClientId) -> None
+class Platform:                                                            # one per Lambda instance; no global instance
+    @classmethod
+    def create(cls, settings: PlatformSettings) -> "Platform"              # synchronous; does not connect
+    async def begin_invocation(self) -> None                               # call first in every invocation, on the instance's one event loop
+    access: Access                                                         # C2, as methods
+    plans: PlanRepository                                                  # C3
+    db: Database
+    @classmethod
+    def for_tests(cls, *, plans: PlanRepository, access: Access) -> "Platform"   # e.g. InMemoryPlanRepository(), FakeAccess(tokens)
+    @classmethod
+    def for_database(cls, db: Database) -> "Platform"                    # added in U1 Code Generation: an existing Database (tests, local tools)
+
+# coursefit_platform.db
+class Database:
+    def __init__(self, credentials: CredentialSource, *, profile: Literal["request", "migrator", "bootstrap"] = "request",
+                 sslmode: Literal["verify-full", "disable"] = "verify-full", ca_file: Path = RDS_CA_BUNDLE)   # U1 CG
+    async def ensure_ready(self) -> None                                   # loop check, SELECT 1 or reconnect once
+    def transaction(self, timeouts: JobTimeouts | None = None,
+                    deadline: timedelta | None = None) -> AsyncContextManager[None]   # job limits via SET LOCAL; both or neither
+    async def execute(self, sql: str, params: Sequence[object] = ()) -> int    # the row count (U1 CG; was None)
+    async def execute_script(self, script: str | sql.Composed) -> None        # U1 CG: trusted packaged SQL only (migrations, bootstrap)
+    async def fetch_one(self, sql: str, params: Sequence[object] = ()) -> Row | None
+    async def fetch_all(self, sql: str, params: Sequence[object] = ()) -> list[Row]
+@dataclass(frozen=True)
+class JobTimeouts:                                                         # each > 0; statement and idle < deadline
+    statement: timedelta
+    lock: timedelta
+    idle_in_transaction: timedelta
+async def run_migrations(db: Database) -> list[str]                        # coursefit_platform.db.migrate; versions applied; idempotent; migrator role
 ```
+
+## C2 — Access and Identity
+
+Called as methods of `platform.access`. The signatures below are unchanged.
+
+```python
+async def authenticate(bearer_token: str | None,
+                       source_ip: str | None) -> ClientId                    # raises Unauthenticated; RateLimited if the address has 20+ failures in 5 min
+async def check_rate_limit(client_id: ClientId, tool: ToolName) -> None      # raises RateLimited; model-backed tools have extra limits
+async def require_plan_owner(client_id: ClientId, plan_id: PlanId) -> None   # raises NotFound (never reveals existence); also updates last_activity
+async def issue_key(label: str) -> IssuedKey                                 # plaintext key returned once; only the hash is stored
+async def revoke_key(client_id: ClientId) -> None                            # idempotent; raises NotFound for an unknown client
+```
+
+> **Update (U1 Functional Design, 2026-12-12):** `authenticate` takes `source_ip` for failed-login throttling, `check_rate_limit` takes the tool name, and `require_plan_owner` records activity on the plan (so reads reset the 30-day timer). Rules: `aidlc-docs/construction/u1-platform/functional-design/business-rules.md`.
 
 ## C3 — Plan Store
 
 ```python
 class PlanRepository(Protocol):
-    async def create(self, client_id: ClientId, goal: Goal) -> Plan
+    async def create(self, client_id: ClientId, goal: Goal) -> Plan        # raises PlanLimitReached (20 per client)
     async def get(self, client_id: ClientId, plan_id: PlanId) -> Plan | None
     async def list(self, client_id: ClientId) -> list[PlanListItem]
-    async def save(self, plan: Plan, expected_version: int) -> Plan        # optimistic concurrency; updates last_activity
+    async def save(self, plan: Plan, expected_version: int) -> Plan        # optimistic concurrency; updates last_activity; raises VersionConflict or NotFound
     async def delete(self, client_id: ClientId, plan_id: PlanId) -> bool
-    async def delete_idle(self, older_than: timedelta) -> int
+    async def delete_idle(self, older_than: timedelta) -> int              # older_than must be at least 1 day
 ```
+
+Available as `platform.plans`. U1 also ships an `InMemoryPlanRepository` with the same rules, for tests in other units.
 
 The `Plan` aggregate holds:
 - `id`, `client_id`, `version`, `term`, `catalog_year`, `goal`
@@ -170,15 +215,23 @@ def validate_ranked(items: list[RankedItem], feasible_ids: set[CourseId]) -> lis
 ```python
 def get_logger(component: str) -> StructuredLogger                             # JSON, request_id, redaction filter
 def error_boundary(fn) -> fn                                                    # maps exceptions -> ToolError, logs safely
+def register_error(exc_type: type[BaseException], code: ErrorCode,
+                   message: str | Callable[[BaseException], str]) -> None       # U6 registers U3/U4 exceptions at startup
+def request_context(request_id: str, tool: ToolName | None) -> ContextManager[None]   # request_id and tool for every log line
 def emit_metric(name: str, value: float, dims: Mapping[str, str]) -> None
 ```
+
+> **Update (U1 Functional Design, 2026-12-12):** `register_error` exists because U1 can't import U3 or U4, so their exceptions (for example `InfeasibleSelection` → `infeasible_selection`) are mapped by U6 at startup. `VersionConflict` and `PlanLimitReached` map to `invalid_input`.
 
 ## C12 — Scheduled Jobs
 
 ```python
 def roster_refresh_handler(event, context) -> dict                              # counts only
 def plan_cleanup_handler(event, context) -> dict                                # {"deleted": n}
+def migrate_handler(event, context) -> dict                                     # applies pending migrations; {"applied": [versions]}
 ```
+
+> **Update (U1 NFR Requirements, 2026-12-12):** `migrate_handler` runs as its own deploy step, with the migrator role, before new code takes traffic (U1-NFR-M1). Job handlers open database sessions with explicit, longer timeouts than the request path (U1-NFR-T7).
 
 ## C13 — Admin CLI
 

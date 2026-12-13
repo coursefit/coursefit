@@ -448,6 +448,184 @@ NFR Requirements (aidlc-docs/construction/plans/u0-contracts-nfr-requirements-pl
 
 ---
 
+## U1 Platform - Session Resume and Functional Design Start
+**Timestamp**: 2026-12-12T21:38:14Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item in U1 Platform, then go to the corresponding plan file and resume from that point."
+**AI Response**: Read aidlc-state.md. The first unchecked U1 item is Functional Design (FD). No U1 plan file existed (aidlc-docs/construction/plans/ had only U0 plans and the carry-back plan), so FD had not started. Loaded the unit definition, story map, dependencies, components, services, component methods, requirements, U1 stories (US-6.1 to US-6.5, US-7.1), U0 domain entities, and the Security Baseline and PBT rules. Completed FD Step 1 (analyze unit context) and created aidlc-docs/construction/plans/u1-platform-functional-design-plan.md with 8 plan steps and 17 questions (key format and hashing, clients and keys, revoked plans, revocation speed, rate-limit storage and limits, failed-auth throttling, ownership checks, plan storage, version conflicts, activity tracking, plan limit, transactions, log redaction, client_id in logs, invalid_input messages, key records). Answers are requested as a letter plus a reason (Team Standing Rule 3). Standing Rule 1 check: creating the plan changes no requirement or story.
+**Context**: CONSTRUCTION - U1 Platform - Functional Design, Step 2 (awaiting answers)
+
+---
+
+## U1 Platform - Functional Design Answers Received
+**Timestamp**: 2026-12-12T21:56:48Z
+**User Input**: "I have filled in the answers"
+**AI Response**: Read the 17 answers in aidlc-docs/construction/plans/u1-platform-functional-design-plan.md. All are recorded as a letter plus a reason (Team Standing Rule 3): Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A, Q11 A, Q12 A, Q13 A, Q14 A, Q15 A, Q16 A, Q17 A (full reasons are in the plan file). Checked them for contradictions and found none. One ambiguity: the Q7 reason says hashing the source IP keeps the address private, but an unsalted SHA-256 of an IPv4 address can be reversed by hashing all 2^32 addresses. Created aidlc-docs/construction/plans/u1-platform-functional-design-clarification-questions.md with one question (short retention, HMAC with a secret, or raw IP with short retention). Marked plan step 2 complete. Step 3 is open until the clarification is answered.
+**Context**: CONSTRUCTION - U1 Platform - Functional Design, Step 3 (awaiting clarification)
+
+---
+
+## U1 Platform - Functional Design Clarification and Artifacts
+**Timestamp**: 2026-12-12T22:03:25Z
+**User Input**: "A: keep the plain hash and delete each counter row once its 5-minute window passes. The short retention is the real protection, not the hash, and the design documents should say so. HMAC would need another secret from Aditya for a short-lived abuse counter, which isn't worth it before Dec 16."
+**AI Response**: Recorded clarification C1 as A with the reason in u1-platform-functional-design-clarification-questions.md. Wrote aidlc-docs/construction/u1-platform/functional-design/domain-entities.md, business-rules.md, and business-logic-model.md. The documents state that short retention, not the hash, protects source addresses (BR-AF-4). Design decisions made while writing, for review: (1) U1 cannot import U3 or U4, so error_boundary maps their exceptions through a register_error registry that U6 fills at startup (BR-ERR-4); (2) require_plan_owner records activity, so no separate touch method is needed (BR-OWN-4); (3) the plan cap is enforced inside create, so no count method is needed (BR-PL-2); (4) a refused call increments no rate-limit bucket (BR-RL-4); (5) delete_idle refuses intervals under 1 day (BR-ACT-4). Standing Rules 1 and 2 check: proposed edits I-1 to I-9 to component-methods.md, requirements.md (FR-1.2, NFR-2.8), and stories.md (US-1.1, US-6.5), recorded in the plan file with Question 18 on when to apply them. No Inception document was edited. Marked plan steps 3 to 8 complete.
+**Context**: CONSTRUCTION - U1 Platform - Functional Design complete, awaiting Q18 and approval
+
+---
+
+## U1 Platform - Question 18 Answer and Functional Design Change Request
+**Timestamp**: 2026-12-12T22:16:31Z
+**User Input**: "I answered Question 18 in u1-platform-functional-design-plan.md: A, apply the component-methods.md edits (I-1 to I-5) now, and put the requirements and stories edits (I-6 to I-8) into inception-carry-back-plan.md. Please record the answer in audit.md.
+
+Request Changes on the functional design, one item. In business-logic-model.md section 3.2 (check_rate_limit), counter rows are read \"locking the row\". For the first request in a new window there's no row to lock, so two concurrent requests could both see zero and both pass, which breaks BR-RL-6 (accepted calls never exceed the limit). Please update 3.2 and BR-RL-4 so that missing counter rows are created first (insert if absent), then locked and checked, so the limit holds under concurrency. Also check that property P2 covers this case. Then check whether the change affects any other document, and re-present the functional design for approval."
+**AI Response**: Recorded Question 18 as answered in the plan file: "A: apply the component-methods.md edits (I-1 to I-5) now, with this design. It's the interface source of truth, and the next owners (Uday for U5/U6, Sai for U4) will read it when they start. Fixing it now is a few lines, and it avoids a later mismatch with U1's real signatures. The requirements and stories edits (I-6 to I-8) go into the carry-back plan, to be reviewed with the other changes." Applied I-1 to I-5 to aidlc-docs/inception/application-design/component-methods.md (C2 authenticate source_ip, check_rate_limit tool, require_plan_owner records activity, revoke_key NotFound; C3 PlanLimitReached, VersionConflict, delete_idle minimum, InMemoryPlanRepository; C11 register_error and request_context). Added I-6 to I-8 as rows 12 to 14 of inception-carry-back-plan.md. Change request: business-logic-model.md section 3.2 and BR-RL-4 now insert each missing counter row (count 0) first, then lock and read it, in a fixed bucket order to avoid deadlocks; BR-RL-6 now says the limit holds under concurrency. P2 runs calls one after another and so did not cover the fresh-window race; added property P2c (concurrent calls against Postgres, including the no-row case) and a fixed regression example (100 concurrent calls in a new minute accept exactly 60). Impact check: the same pattern was checked in the failed-login counter; BR-AF-1 now specifies a single insert-or-increment statement so no failure is lost, and BR-AF-3 documents that the block check is a soft threshold (a burst can pass a few failures over 20; the alarm uses the metric). component-methods.md, requirements.md, and stories.md are not affected by the rate-limit change.
+**Context**: CONSTRUCTION - U1 Platform - Functional Design, changes applied, re-presented for approval
+
+---
+
+## U1 Platform - Functional Design Approval
+**Timestamp**: 2026-12-12T22:18:09Z
+**User Input**: "Approve & Continue. The rate-limit fix (insert-first locking, P2c) addresses my concern. I noticed the extra BR-AF-3 \"soft threshold\" note and I'm fine with it, because it describes what the design does. Please proceed to NFR Requirements for U1, and tell the next stage to pass Aditya the database needs: pooling, latency budget, encryption at rest and TLS."
+**AI Response**: Recorded approval of U1 Functional Design (reason: the insert-first locking and P2c address the rate-limit race; the BR-AF-3 soft-threshold note is accepted because it describes the design). Marked FD complete in aidlc-state.md. Started NFR Requirements for U1. The NFR plan includes a step to write a database handoff document for Aditya (U6 Infrastructure Design) covering connection pooling, the latency budget, encryption at rest, and TLS, plus the Postgres version, connection count, migrations, and secrets.
+**Context**: CONSTRUCTION - U1 Platform - Functional Design approved; NFR Requirements started
+
+---
+
+## U1 Platform - NFR Requirements Plan Created
+**Timestamp**: 2026-12-12T22:18:56Z
+**User Input**: (none; continues from the approval above)
+**AI Response**: Created aidlc-docs/construction/plans/u1-platform-nfr-requirements-plan.md with 8 steps and 15 questions: load, pooling (RDS Proxy or not), latency budget, database timeouts, TLS to RDS, KMS key, database roles and credentials, when migrations run, Postgres driver, migration tool, Postgres version, logging and metrics, test database, Hypothesis example counts for database-backed properties, and backup retention. Step 6 writes database-handoff.md for Aditya covering pooling, the latency budget, encryption at rest, and TLS, as requested, plus version, roles and secrets, migrations, backups, and network access.
+**Context**: CONSTRUCTION - U1 Platform - NFR Requirements, Step 2 (awaiting answers)
+
+---
+
+## U1 Platform - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-12T22:31:43Z
+**User Input**: "I have filled in the answers"
+**AI Response**: Read the 15 answers in aidlc-docs/construction/plans/u1-platform-nfr-requirements-plan.md. All are recorded as a letter plus a reason: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A, Q11 A, Q12 A, Q13 A, Q14 A, Q15 A (full reasons in the plan file). No contradictions or ambiguities, so no clarification file. Wrote aidlc-docs/construction/u1-platform/nfr-requirements/nfr-requirements.md (requirement IDs U1-NFR-L, P, T, A, S, M, Q), tech-stack-decisions.md, and database-handoff.md for Aditya (pooling and connection count, latency budget, encryption at rest, TLS, engine, network, roles and secrets, migrations, monitoring, bundle; open items: operator commands reaching the private database, and creating the two roles). Note: Q1 counted 12 connections; the migrate Lambda from Q8 adds one, so the cap is 13. Standing Rules 1 and 2 check: proposed I-10 (FR-1.4 and US-6.4 backup note) and I-11 (migrate_handler in component-methods.md and components.md C12), with Question 16 on when to apply them. Marked plan steps 4 to 8 complete.
+**Context**: CONSTRUCTION - U1 Platform - NFR Requirements complete, awaiting Q16 and approval
+
+---
+
+## U1 Platform - Question 16 Answer and NFR Requirements Change Request
+**Timestamp**: 2026-12-12T22:35:22Z
+**User Input**: "I answered Question 16 in the plan file: A, apply I-11 now and put I-10 in the carry-back plan. Please record that in audit.md.
+
+Request Changes, one item: U1-NFR-T2 sets the 2 s statement timeout on the coursefit_app role for every session, but the roster-refresh and plan-cleanup Lambdas also use that role, and a bulk roster write may take longer than 2 s. Please apply the 2 s timeout to the request path only, let job sessions set their own explicit longer timeout, and check what U2's design expects for roster refresh time. Update nfr-requirements.md and the handoff, check whether any other document is affected, and re-present for approval.
+
+Also, NFR Design should cover how the async pool behaves when Lambda freezes between invocations and how the event loop is handled."
+**AI Response**: Recorded Question 16 as answered in the plan file: "A: apply the interface edit (I-11, the migrate_handler entry in component-methods.md and components.md) now, because Uday writes the job entry points and Aditya wires the deploy around it. Put the requirement and story note (I-10, deleted plans remaining in backups up to 7 days) into the carry-back plan, to be reviewed with the other changes." Applied I-11 to component-methods.md and components.md (C12 migrate_handler). Added I-10 as row 15 of inception-carry-back-plan.md. Change request: rewrote nfr-requirements.md section 3 with three session profiles. The request path sets statement 2 s, lock 1 s, idle-in-transaction 5 s when its connection opens (T2). The coursefit_app role keeps the same short values only as a fail-safe default (T4). Job sessions must set explicit limits through a job profile that refuses unlimited values and values at or above the job Lambda timeout (T7). Plan cleanup: statement 30 s (T8). U2 check: U2 has no Construction design yet; services.md S5 says only "fetch at 1 request per second, map the fields, then swap the snapshot atomically", with no refresh time. Recorded U1's expectations of U2 as T9 (all Cornell fetches finish before the write transaction opens; one write transaction with its own timeout; a brief swap) with a placeholder of statement 120 s in a 15-minute Lambda until U2's NFR Requirements decides. Updated database-handoff.md: timeouts paragraph, Lambda timeouts table for Aditya, and a new section 11 note for Aryan (U2 C5). Added a rejected alternative to tech-stack-decisions.md. Added section 8, Items for NFR Design: D1 async pool behavior across Lambda freezes, D2 event-loop handling (per instance or per invocation, agreed with Uday for FastMCP), D3 the session-profiles API. Impact check: requirements.md and stories.md are not affected (US-7.4's failed-refresh criterion is consistent with T5). The session-profiles API will be added to component-methods.md in NFR Design (Standing Rule 2).
+**Context**: CONSTRUCTION - U1 Platform - NFR Requirements, changes applied, re-presented for approval
+
+---
+
+## U1 Platform - NFR Requirements Approval
+**Timestamp**: 2026-12-12T22:36:26Z
+**User Input**: "Approve & Continue. The statement-timeout change fixes my concern, and the D1–D3 items cover what I raised. Please proceed to NFR Design for U1. Please make sure that Aryan's roster-refresh expectations (T9) and Uday's FastMCP and session-profile questions (D2, D3) are called out as items for them to confirm."
+**AI Response**: Recorded approval of U1 NFR Requirements (reason: the statement-timeout change fixes the concern, and D1 to D3 cover the async pool, event loop, and session profiles). Marked NFR-R complete in aidlc-state.md. Started NFR Design for U1. The plan includes a section of items for teammates to confirm: Aryan (U2 C5) on the roster-refresh expectations in U1-NFR-T9, and Uday (U5, U6 tools and handler) on FastMCP and the event loop (D2) and the session-profiles API (D3).
+**Context**: CONSTRUCTION - U1 Platform - NFR Requirements approved; NFR Design started
+
+---
+
+## U1 Platform - NFR Design Plan Created
+**Timestamp**: 2026-12-12T22:38:15Z
+**User Input**: (none; continues from the approval above)
+**AI Response**: Created aidlc-docs/construction/plans/u1-platform-nfr-design-plan.md with 8 steps, a category check (resilience, scalability, performance, security, logical components; no queue, cache, or circuit breaker, with the reason), 10 questions (connection holder across Lambda freezes, event loop handling, dead-connection detection, session-profiles API, autocommit, isolation level, secret reading and rotation, pinning boto3, third-party logs, how services obtain U1 objects), and a table of items for teammates to confirm: T-1 Aryan, roster-refresh expectations (U1-NFR-T9); T-2 Aryan, the job transaction API; T-3 Uday, event loop and FastMCP (D2); T-4 Uday, session-profiles API and wiring (D3). Next stage after NFR Design is Code Generation (Infrastructure Design is skipped for U1).
+**Context**: CONSTRUCTION - U1 Platform - NFR Design, Step 2 (awaiting answers)
+
+---
+
+## U1 Platform - NFR Design Answers and Artifacts
+**Timestamp**: 2026-12-12T22:44:38Z
+**User Input**: "I have filled in the answers"
+**AI Response**: Read the 10 answers in aidlc-docs/construction/plans/u1-platform-nfr-design-plan.md. All are recorded as a letter plus a reason: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 A, Q10 A (full reasons in the plan file). No contradictions or ambiguities. Wrote aidlc-docs/construction/u1-platform/nfr-design/nfr-design-patterns.md (connection lifecycle across freezes, event loop, transactions and session profiles with set_config for SET LOCAL, latency budget of about 12 round trips, failure handling, secrets, root-level log filter removing the Lambda runtime's root handler, EMF metrics, security, scalability path, tests including property P9 for JobTimeouts) and logical-components.md (Platform, PlatformSettings, SecretsProvider, Database, MigrationRunner, Access, PlanRepository, Observability, wiring and per-invocation diagrams, what each unit needs). Updated U1's own approved NFR documents as a direct result of Q1, Q7, and Q10: nfr-requirements.md (P3 first-invocation open, S10 dependencies, D1 and D2 resolutions), tech-stack-decisions.md (psycopg_pool replaced by U1's Database holder; boto3 added), database-handoff.md (first-invocation open; boto3 bundled). Standing Rules 1 and 2: proposed I-12 (Platform object, C2 methods) and I-13 (shared database section) for component-methods.md, with Question 11 on when to apply; requirements.md and stories.md not affected. Teammate confirmation items T-1 to T-4 remain open. Marked plan steps 4 to 8 complete.
+**Context**: CONSTRUCTION - U1 Platform - NFR Design complete, awaiting Q11 and approval
+
+---
+
+## U1 Platform - Question 11 Answer and NFR Design Approval
+**Timestamp**: 2026-12-12T22:49:14Z
+**User Input**: "I answered Question 11 in the plan file: A, apply I-12 and I-13 now, marked \"pending confirmation (T-2, T-4)\", and remove the marker once Uday and Aryan confirm. Please record that in audit.md.
+
+Approve & Continue to Code Generation for U1. Please also add a note that the T-1 to T-4 confirmations must be recorded before Code Generation starts, and consider the Ruff print-statement rule for the code generation plan."
+**AI Response**: Recorded Question 11 as answered in the plan file: "A: apply them now, marked \"pending confirmation (T-2, T-4)\", so Uday and Aryan review the actual text, and remove the marker once they confirm. Nobody is coding against U1 yet, so a marked interface in the document is low risk." Applied I-12 and I-13 to aidlc-docs/inception/application-design/component-methods.md: a new "Platform and shared database (U1)" section (Platform, Database, JobTimeouts, run_migrations) and notes on C2 (methods of platform.access) and C3 (platform.plans), all marked pending confirmation (T-2, T-4). Recorded approval of U1 NFR Design (approval given without a separate reason; the user's stated concerns were addressed in the change requests and Q11). Marked NFR-D complete in aidlc-state.md. Added the gate note to u1-platform-nfr-design-plan.md and aidlc-state.md: T-1 to T-4 must be confirmed and recorded in audit.md before U1 Code Generation generates code; interpreted as allowing the Part 1 plan to be written meanwhile, with the gate as the plan's first step. Started Code Generation Part 1 (planning), including the Ruff print rule as a plan question.
+**Context**: CONSTRUCTION - U1 Platform - NFR Design approved; Code Generation Part 1 started
+
+---
+
+## U1 Platform - Code Generation Plan Created (approval prompt)
+**Timestamp**: 2026-12-12T22:50:03Z
+**User Input**: (none; continues from the approval above)
+**AI Response**: Created aidlc-docs/construction/plans/u1-platform-code-generation-plan.md: unit context, story traceability (US-6.1 to US-6.5, US-7.1, contributing US-1.1, US-2.3, US-5.2), 3 questions (Ruff T20 print rule workspace-wide, how the RDS certificate bundle enters the package, where the test doubles live), and 11 steps plus a Step 0 gate: T-1 to T-4 must be recorded in audit.md before any code is generated. Approval prompt: the user is asked to answer Questions 1 to 3 with a letter plus a reason and approve the plan. Part 2 does not start until the plan is approved and the gate passes.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation Part 1, awaiting answers and plan approval
+
+---
+
+## U1 Platform - Code Generation Plan Approval and Teammate Confirmations
+**Timestamp**: 2026-12-12T22:55:52Z
+**User Input**: "Q1: A, because a stray print in Lambda would write busy blocks past the log filter, and U0 and U3 have no prints, so nothing breaks. Tell the team in the PR description.
+Q2: A, because a committed bundle with a hash test makes any change a reviewed diff.
+Q3: A, because it mirrors coursefit_contracts.testing and needs no extra install.
+I have put my answers in also
+I approve the code generation plan. Aryan Patel and Uday Tyagi have both reviewed the U1 NFR Design items and said they're OK with them. This covers T-1 and T-2 for Aryan, and T-3 and T-4 for Uday. Please record all four confirmations in audit.md. Then remove the \"pending confirmation (T-2, T-4)\" markers from component-methods.md, and continue with Code Generation Step 0."
+**AI Response**: Recorded Code Generation Questions 1 to 3 as answered in u1-platform-code-generation-plan.md (Q1 A: enable Ruff T20 workspace-wide, tell the team in the PR description; Q2 A: commit the RDS bundle with a hash test; Q3 A: test doubles in coursefit_platform.testing; full reasons in the plan file). Recorded approval of the U1 code generation plan. Recorded four teammate confirmations, as relayed by Saksham Diwan on 2026-12-12 after Aryan and Uday reviewed the U1 NFR Design items:
+- T-1 (Aryan Patel, U2 C5): roster-refresh expectations in U1-NFR-T9 confirmed (fetch before the write transaction, one write transaction with explicit timeouts, brief swap; placeholder values stand until U2's NFR Requirements).
+- T-2 (Aryan Patel, U2 C5): the job transaction API, db.transaction(timeouts=JobTimeouts(...), deadline=...), confirmed.
+- T-3 (Uday Tyagi, U6 handler): event loop and FastMCP confirmed: one event loop per Lambda instance, with platform.begin_invocation() first in each invocation.
+- T-4 (Uday Tyagi, U5 and U6): the Platform object and session-profiles API confirmed, with C2 called as methods of platform.access and C3 as platform.plans.
+Updated the confirmation table in u1-platform-nfr-design-plan.md. No confirmation changed an interface, so removed the "pending confirmation (T-2, T-4)" markers from component-methods.md (the section now records the confirmations). Completed Code Generation Step 0 (0.1 gate passed, 0.2 markers removed, 0.3 answers recorded). Updated aidlc-state.md: plan approved, gate passed, Part 2 at Step 1.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation, Step 0 complete
+
+---
+
+## U1 Platform - Code Generation Part 2 Start
+**Timestamp**: 2026-12-12T22:58:00Z
+**User Input**: "go ahead"
+**AI Response**: Started Code Generation Part 2 at Step 1. uv was not installed; asked how to install it.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation Part 2
+
+---
+
+## U1 Platform - Code Generation: uv Installation
+**Timestamp**: 2026-12-12T23:00:00Z
+**User Input**: "brew install uv (Recommended)" (selected in the question dialog)
+**AI Response**: Installed uv with Homebrew (0.13.15). Because CI pins uv 0.11.32, every project command, including `uv lock`, is run as `uvx --from uv==0.11.32 uv ...`, so uv.lock stays readable by CI.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation Step 1 (tooling decision; no reason requested because this was a tool choice, not a gate answer)
+
+---
+
+## U1 Platform - Code Generation Part 2 Complete (approval prompt)
+**Timestamp**: 2026-12-12T23:23:30Z
+**User Input**: (none; continues from "go ahead")
+**AI Response**: Completed Code Generation Steps 1 to 11 for U1. Package packages/coursefit-platform (errors, tools, settings, observability, db, access, plans, testing, platform), 4 migrations, bootstrap, the RDS CA bundle, and 108 tests (34 against a disposable postgres:17). Verification: ruff check and format passed; strict mypy found no issues in 54 files; pytest with HYPOTHESIS_PROFILE=ci passed 275 tests (U0 167, U1 108); pip-audit found no known vulnerabilities. Mutation check: removing FOR UPDATE from the rate limiter made P2c and the 100-call test fail, so they catch the race; the code was restored.
+Design decisions made during code generation (Team Standing Rule 2), each written into the design documents before the stage was presented:
+- Module names observability/logs.py and db/migrate.py (name clashes with the standard library logging module and the migrations folder): logical-components.md, plan Steps 3.1 and 4.7.
+- PlatformSettings(db_secret_arn, aws_region, migrator); the CA bundle is the packaged constant RDS_CA_BUNDLE: logical-components.md.
+- Interface additions: Platform.for_database(db); the Database constructor (profile, sslmode, ca_file); Database.execute returns the row count; Database.execute_script for packaged SQL; FakeAccess(tokens, *, plans, max_calls); InMemoryPlanRepository(clock=...): logical-components.md and component-methods.md (update note added).
+- Log fields applied_count and sqlstate; bucket value auth_failures for the failed-login block: domain-entities.md LogEvent.
+- Logs to standard error, standard output only EMF: nfr-design-patterns.md section 7.
+- Validation messages at most 300 characters in all (U0 LineText): business-rules.md BR-ERR-3.
+- Schema coursefit with search_path, bootstrap command and COURSEFIT_MASTER_SECRET_ARN: database-handoff.md (section 7 and open item B).
+- JobTimeouts.check_deadline: the first draft also compared the lock limit with the deadline; the code was changed to match the approved design (statement and idle only, P9), and nfr-design-patterns.md wording clarified.
+Team Standing Rule 1 check: none of these decisions changes requirements.md or stories.md. Two items raised with the user for a decision: (1) NFR-2.7 says log lines carry a "message", but the approved FD (BR-LOG-1, BR-LOG-3) logs a fixed event identifier and never free text; proposed edit to NFR-2.7: replace "message" with "event name (a fixed identifier; no free-text message)". (2) US-7.1 says the CLI "prints" the key once; with Ruff T20 on workspace-wide (CG Q1), U7 must write it with sys.stdout.write or a reviewed noqa: T201; no story edit proposed.
+Wrote aidlc-docs/construction/u1-platform/code/code-summary.md. Marked all plan steps and the U1 parts of the traced stories done. Updated aidlc-state.md. Presented the standardized 2-option Code Generation completion message.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation complete, awaiting approval
+
+---
+
+## U1 Platform - Code Generation Approval and Commit Request
+**Timestamp**: 2026-12-12T23:29:19Z
+**User Input**: "Approve & Continue. I ran ruff, mypy and the full U1 test suite myself (108 passed with Docker). The rate-limit race fix and the redaction tests are covered, and the coding-time decisions are recorded in the design documents. Please commit and push all current changes on u1_platform. Include aidlc-docs/ (including audit.md and aidlc-state.md), the package, the root pyproject.toml, uv.lock and the CI workflow. Don't include .env, .venv or anything ignored."
+**AI Response**: Recorded approval of U1 Code Generation (reason given: the user's own ruff, mypy and 108-test run, rate-limit race fix and redaction tests covered, decisions recorded in the design documents). Marked CG complete for U1 in aidlc-state.md. Committed the named paths only (aidlc-docs/, packages/coursefit-platform/, pyproject.toml, uv.lock, .github/workflows/ci.yml) on u1_platform and pushed to origin. Ignored files (.env, .venv, caches) were not staged. The Rule 1 item on NFR-2.7 ("message" vs fixed event name) is still open, awaiting the user's letter and reason.
+**Context**: CONSTRUCTION - U1 Platform - Code Generation approved; commit and push
+
+---
+
+## U1 Platform - Rule 1 Decision: NFR-2.7 Wording
+**Timestamp**: 2026-12-12T23:32:12Z
+**User Input**: "B: add the NFR-2.7 wording change (\"message\" to \"event name\") to inception-carry-back-plan.md. U1 deliberately logs fixed event names and never free text, which is stricter than the requirement, and nothing depends on the old wording. Requirements edits go through the carry-back plan, so it's reviewed with the others. Please record this in audit.md."
+**AI Response**: Recorded answer B with the user's reason (U1 logs fixed event names and never free text, which is stricter than the requirement; nothing depends on the old wording; requirements edits go through the carry-back plan so they are reviewed together). Added row 16 to aidlc-docs/construction/plans/inception-carry-back-plan.md: NFR-2.7, change "timestamp, request ID, level, and message" to "timestamp, request ID, level, and event name (a fixed identifier; no free-text message)"; no story change. requirements.md was not edited.
+**Context**: CONSTRUCTION - U1 Platform - Team Standing Rule 1 follow-up after Code Generation approval
+
 ## U3 Schedule - NFR Requirements Reasons, Approval, and Code Generation Plan
 **Timestamp**: 2026-12-12T23:05:00Z
 **User Input**: "ok this was merged, for U3  give the reasons, and contineu with U3 nfr requriemts"
@@ -494,6 +672,16 @@ Recorded NFR Requirements approval ("continue with U3 nfr requirements", reason:
 
 ---
 
+## U1 Platform - Merge origin/master (after U3) into u1_platform
+**Timestamp**: 2026-12-12T23:50:12Z
+**User Input**: "PR #8 has merge conflicts with master after U3 merged, in ci.yml, pyproject.toml, uv.lock and audit.md. Please merge origin/master into u1_platform. Keep both sides in ci.yml and pyproject.toml, keep every entry from both sides in audit.md, and regenerate uv.lock with uv 0.11.32. Then re-run ruff, mypy and the tests, log this in audit.md, and push. Don't change any U1 or U3 code."
+**AI Response**: Merged origin/master into u1_platform and resolved the four conflicts:
+- .github/workflows/ci.yml: one mypy step covering U0, U1 and U3 (packages/coursefit-contracts, coursefit-platform, coursefit-schedule), keeping U1's Docker comment.
+- pyproject.toml: both workspace sources (coursefit-platform, coursefit-schedule); mypy_path with all three src folders; master's addopts with --import-mode=importlib plus U1's asyncio settings and db marker. One addition was needed beyond the two sides: pythonpath = ["packages/coursefit-platform/tests"], because importlib mode doesn't put test folders on sys.path and U1's tests import their helper module u1_support by name (all four U1 database and observability test modules failed to collect without it). This is shared test configuration; no U1 or U3 file was changed.
+- aidlc-docs/audit.md: both sides only appended entries, so every entry is kept verbatim, with each side's entries left in their own order: the 19 U1 entries, then the 9 U3 entries (37 shared + 19 + 9 = 65 entries before this one).
+- uv.lock: started from master's lock and regenerated with uv 0.11.32 (uvx); it holds coursefit-contracts, coursefit-platform and coursefit-schedule.
+Verification after the merge: ruff check passed; ruff format --check passed (79 files); strict mypy on U0, U1 and U3 found no issues in 78 files; pytest with HYPOTHESIS_PROFILE=ci and CI=1 passed 355 tests (U0 167, U1 108 including the Docker tests, U3 80); pip-audit found no known vulnerabilities. git diff confirmed packages/coursefit-platform matches the U1 side and packages/coursefit-schedule matches master.
+**Context**: CONSTRUCTION - U1 Platform - merge for PR #8
 ## U3 Schedule - CI Failure on Master (Speed Test) and Fix
 **Timestamp**: 2026-12-13T02:00:00Z
 **User Input**: "why is our merge failing CI" / "best of 3 with a 2x CI allowance, keeps regression check"
