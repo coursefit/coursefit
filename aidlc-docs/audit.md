@@ -949,3 +949,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 17 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 18
+**Timestamp**: 2026-12-13T23:08:29Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 18 done. Wrote packages/coursefit-cornell/README.md and aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md. Per the user's 2026-12-14 instruction, both record the known limitation (bulleted required courses are not scraped, so no Interactive Technologies rule should be verified), and the summary lists the verification-PR shortlist: business-minor.financial-accounting, business-minor.finance, business-minor.introduction-to-management, is-ba.programming-courses, is-ba.statistics-courses, is-ba.behavioral-science-social-data-analytics (all have courses and no unmapped notes; three per program meets LD-9). Rule 2: every design decision made during coding is listed with the document that records it. Rule 1: no requirement or story is affected. Also added the golden-file writer test named in NFR Design §3, which was missing. 206 C4 tests pass; ruff and format clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 18 of 19 complete
+
+---

@@ -80,3 +80,68 @@ def test_round_trip_and_byte_stability() -> None:
 
 def test_file_data_helper_round_trips() -> None:
     assert parse_rule_file(dump_rule_file(rule_file(*file_data()["rules"])).encode()).rules == ()
+
+
+GOLDEN = """\
+# CourseFit requirement rules for the 2026-27 catalog (C4).
+# Written by the C4 scraper. Reviewers edit only `review`, `status`, `verification`,
+# an unverified rule's `id`, and `source_heading` (BR-C4-SC-8). Review notes go in the PR.
+schema_version: 1
+catalog_year: 2026-27
+programs:
+  - id: business-minor
+    name: Business (Minor)
+    source_url: https://catalog.cornell.edu/programs/business-minor/
+  - id: is-ba
+    name: Information Science (BA)
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/
+rules:
+  - id: business-minor.financial-accounting
+    program: business-minor
+    category: Financial Accounting
+    source_heading: Core Requirements | Financial Accounting
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    status: verified
+    verification:
+      verified_by: teammate
+      verified_on: 2026-12-15
+    courses_required: 1
+    courses:
+      - key: AEM 2210
+      - key: HADM 2230
+      - key: NCC 5500
+        conditions:
+          - kind: taken_at_cornell
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: Overview tab, unique credit paragraph
+"""
+
+
+def test_golden_file() -> None:
+    """A small fixed file, byte for byte (NFR Design §3)."""
+    fixed = rule_file(
+        rule_data(
+            category="Financial Accounting",
+            source_heading="Core Requirements | Financial Accounting",
+            courses_required=1,
+            courses=[
+                "AEM 2210",
+                "HADM 2230",
+                {"key": "NCC 5500", "conditions": [{"kind": "taken_at_cornell"}]},
+            ],
+            review={
+                "conditions": [
+                    {
+                        "condition": {"kind": "unique_credit"},
+                        "basis": "Overview tab, unique credit paragraph",
+                    }
+                ]
+            },
+        )
+    )
+    assert dump_rule_file(fixed) == GOLDEN
+    assert parse_rule_file(GOLDEN.encode()) == fixed
