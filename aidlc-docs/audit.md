@@ -724,3 +724,15 @@ saksham started working on other part of U2" (with two screenshots of notes from
 **Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design approved; NFR Requirements Steps 1-4
 
 ---
+
+## U2 C5 Roster Data - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-13T04:30:00Z
+**User Input**: "1 A: a refresh takes about 2 min (about 5 with retries), so 10 min leaves headroom; stopping new fetches at 7 min fails cleanly instead of timing out mid-swap, and the short swap limits meet U1's lock rule
+2 A: retries ride out brief Cornell errors without losing a day's freshness, and they count toward 1 req/s; TLS always on; a generic User-Agent leaks no personal details
+3 A: parsing about 4,000 courses on every request would eat the 60 s budget; snapshot rows never change, so a cache keyed by snapshot ID can't go stale or mix snapshots
+4 A: a missed daily refresh should be noticed before the demo; 36 h allows one missed run, and counts-only metrics keep logs free of course text and student data
+5 A: real SP27 shapes catch mapping bugs that synthetic data misses; it's public data, respx keeps tests offline, and generated data still covers the property tests"
+**AI Response**: Recorded all 5 answers with reasons. Wrote aidlc-docs/construction/u2-cornell/c5-roster/nfr-requirements/nfr-requirements.md (job limits replacing U1's placeholders, HTTP rules, read cache and targets, reliability, monitoring and alarms for Aditya, security mapping, testability) and tech-stack-decisions.md. Rule 1 check: no requirement or story changes. Handoffs: Aditya (U6 infrastructure) sets the 10-minute Lambda timeout and the two alarms; Saksham (U1) reviews 0005_roster.sql. Presented the NFR Requirements completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements Steps 2-6 (awaiting approval)
+
+---

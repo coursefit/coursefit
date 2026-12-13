@@ -12,11 +12,11 @@
 
 ## Plan Steps
 - [x] 1. Analyze the functional design for NFR impact
-- [ ] 2. Collect answers (letter plus reason)
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `nfr-requirements.md`: performance, reliability, security, maintainability, testability, monitoring
-- [ ] 5. Write `tech-stack-decisions.md`
-- [ ] 6. Check against SECURITY and PBT rules, then present the completion message
+- [x] 2. Collect answers (letter plus reason)
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `nfr-requirements.md`: performance, reliability, security, maintainability, testability, monitoring
+- [x] 5. Write `tech-stack-decisions.md`
+- [x] 6. Check against SECURITY and PBT rules, then present the completion message
 
 ## Already decided (inherited; no question)
 - PBT-09: Hypothesis with the shared profiles. Strict mypy and ruff. CI runs the new package's tests automatically.
@@ -35,7 +35,7 @@ B) Keep U1's placeholders: a 15-minute Lambda and a 120 s statement timeout
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a refresh takes about 2 min (about 5 with retries), so 10 min leaves headroom; stopping new fetches at 7 min fails cleanly instead of timing out mid-swap, and the short swap limits meet U1's lock rule
 
 ## Question 2
 How should C5 make HTTP requests to Cornell?
@@ -46,7 +46,7 @@ B) The same, but with no retries: a failed subject is carried forward and retrie
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: retries ride out brief Cornell errors without losing a day's freshness, and they count toward 1 req/s; TLS always on; a generic User-Agent leaks no personal details
 
 ## Question 3
 How fast must reads be? U4 calls `all_courses` on every recommendation. At about 4,000 SP27 courses, parsing JSONB through U0 on every request could take seconds.
@@ -57,7 +57,7 @@ B) No cache: query and parse on every request
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: parsing about 4,000 courses on every request would eat the 60 s budget; snapshot rows never change, so a cache keyed by snapshot ID can't go stale or mix snapshots
 
 ## Question 4
 How should a stale or failing roster be noticed?
@@ -68,7 +68,7 @@ B) Logs only, with no alarm
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a missed daily refresh should be noticed before the demo; 36 h allows one missed run, and counts-only metrics keep logs free of course text and student data
 
 ## Question 5
 What should C5's tests run against?
@@ -79,4 +79,4 @@ B) Synthetic data only, with no real roster JSON in the repository
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: real SP27 shapes catch mapping bugs that synthetic data misses; it's public data, respx keeps tests offline, and generated data still covers the property tests
