@@ -813,3 +813,19 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 2 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Instruction for Remaining Code Generation Steps
+**Timestamp**: 2026-12-14T01:00:00Z
+**User Input**: "Yes, continue. The three design changes are fine. For the remaining steps, go on through the plan without asking between steps, and stop only if a decision changes an interface, a requirement or a story, or if a check fails and you can't fix it from the plan. Commit after each step. Report once at the end of Step 10 (when rules/2026-27.yaml exists, so I can check it against the published pages) and once at the end of Step 19."
+**AI Response**: Recorded approval of the three Step 2 design changes (review.own_listing_only, empty courses for unverified rules, 500-character notes). Continuing Steps 3 onward without stopping between steps, committing after each, reporting at the end of Steps 10 and 19, and stopping early only for an interface, requirement, or story change or an unfixable failed check.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Part 2
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 3
+**Timestamp**: 2026-12-13T22:25:29Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Wrote catalog/loader.py: read_capped (1 MiB + 1 byte cap), strict UTF-8, StrictSafeLoader (pure-Python SafeLoader subclass rejecting anchors/aliases, merge keys, explicit tags including !!python/ and !!str, duplicate keys, non-string keys), RuleFile validation, and safe RuleFileError reports (codes, paths from model field names and list indexes only, unknown keys as unknown_field, valid rule IDs, line/column). Added load_rule_file_with_hash (internal helper for the startup log hash; load_rule_file's interface unchanged). Smoke-tested 14 hostile inputs; each rejected with a message containing no file value. ruff, format, strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 3 of 19 complete
+
+---

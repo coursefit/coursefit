@@ -79,7 +79,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - the size limits (C4-NFR-L2 to L4, counting review conditions);
   - validators for BR-C4-LD-2 to LD-7 and LD-10, BR-ID-5, and course-key formats;
   - the fixed condition kinds, templates, and key slugs (BR-C4-AS-2, AS-3).
-- [ ] **Step 3: Strict loader.** Write `loader.py`:
+- [x] **Step 3: *(Done 2026-12-14: `loader.py` with `StrictSafeLoader` (rejects anchors, aliases, merge keys, explicit tags, duplicate and non-string keys), 1 MiB cap, strict UTF-8, safe `RuleFileError` reports (field paths from model field names and indexes only; unknown keys reported as `unknown_field`). Also `load_rule_file_with_hash` for the startup log.)*Step 3: Strict loader.** Write `loader.py`:
   - read with the size cap, then decode as strict UTF-8;
   - `StrictSafeLoader` rejects aliases, duplicate keys, non-string keys, and unknown tags;
   - `RuleFileError` messages built from rule ID, field path, and error type only (NFR Design §3, §5).
