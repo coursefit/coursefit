@@ -901,3 +901,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 11 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 12
+**Timestamp**: 2026-12-13T22:46:43Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 12 done. Unit tests, one file per module: hostile YAML (alias, anchor, duplicate key, python and custom tags, merge key, non-string key, 1 MiB + 1 byte, invalid UTF-8) with no file values in messages; every model validation code; canonical writer output, including a check that rules/2026-27.yaml is exactly the writer's output; FileRuleCatalog verified-only, sorting, matching, overrides, own_listing_only, the startup and error log events; scraper output on both fixtures, the challenge page and synthetic blocks; every merge case and scrape_into_file (atomic write, size and UTF-8 limits). One code fix found by the tests: the course-code pattern now rejects 'INFO 3000-level' (no effect on the generated file). C4 tests capture logs with their own helper on U1's configure_logging rather than importing U1's test helper, to keep mypy's module paths unchanged. 148 passed; ruff, format and strict mypy clean. No impact on requirements or stories.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 12 of 19 complete
+
+---
