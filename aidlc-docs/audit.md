@@ -941,3 +941,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 16 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 17
+**Timestamp**: 2026-12-13T23:06:00Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 17 done. Full verification as in CI: lock unchanged, sync OK, ruff and format clean, strict mypy (U0 to U3, clean cache) no issues in 107 files, 568 tests pass with the CI profile and perf factor 2 (238 s), pip-audit finds no known vulnerabilities. Nothing needed fixing in this step.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 17 of 19 complete
+
+---
