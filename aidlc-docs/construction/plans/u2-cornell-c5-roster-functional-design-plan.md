@@ -132,3 +132,6 @@ B) Rely on reserved concurrency of 1 for the job Lambda, which doesn't cover the
 C) Other (please describe after [Answer]: tag below)
 
 [Answer]: A: only option that also covers the admin CLI, so 1 req/s holds everywhere
+
+## Approval
+**Functional Design approved 2026-12-13**: A: the field mapping comes from 361 real SP27 classes, and every answer is reflected in the design.

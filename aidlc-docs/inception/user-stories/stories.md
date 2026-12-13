@@ -261,7 +261,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - [ ] The SP27 field mapping is inspected and recorded before use.
 - [ ] A snapshot job loads offerings into the cache: sections, meetings, class numbers, credits, descriptions, prerequisite and restriction text.
 - [ ] A scheduled job refreshes the cache daily.
-- [ ] Live lookups fill gaps when an item isn't cached.
+- [ ] When a subject fails to refresh, its previous data stays available and the next refresh retries it. Requests never call Cornell directly. *(Changed 2026-12-13 with FR-7.3, U2 C5 FD Q6.)*
 - [ ] All Cornell requests stay at or below one per second.
 - [ ] A failed refresh leaves the previous snapshot in place and is logged.
 

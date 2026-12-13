@@ -716,3 +716,11 @@ saksham started working on other part of U2" (with two screenshots of notes from
 **Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 2-8 (awaiting approval)
 
 ---
+
+## U2 C5 Roster Data - US-7.4 Edit and Functional Design Approval
+**Timestamp**: 2026-12-13T04:00:00Z
+**User Input**: "approve the US-7.4 edit and continue to NFR Requirements" / "yes"
+**AI Response**: Asked for reasons per Team Standing Rule 3 and offered them; the user confirmed with "yes". Recorded: (1) US-7.4 edit, A: "keeps the story consistent with the approved FR-7.3 change, and matches its goal of demos that don't depend on live Cornell calls"; (2) Functional Design approval, A: "the field mapping comes from 361 real SP27 classes, and every answer is reflected in the design". Changed the US-7.4 criterion in stories.md to: "When a subject fails to refresh, its previous data stays available and the next refresh retries it. Requests never call Cornell directly." Updated carry-back row 18. Started C5 NFR Requirements: created aidlc-docs/construction/plans/u2-cornell-c5-roster-nfr-requirements-plan.md with 5 questions.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design approved; NFR Requirements Steps 1-4
+
+---
