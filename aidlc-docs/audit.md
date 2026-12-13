@@ -689,3 +689,81 @@ Verification after the merge: ruff check passed; ruff format --check passed (79 
 **Context**: CONSTRUCTION - U3 Schedule - post-merge CI fix
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Functional Design Start
+**Timestamp**: 2026-12-13T21:19:26Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item for U2 Cornell (C4 Catalog Rules), then go to the corresponding plan file and resume from that point."
+**AI Response**: The first unchecked U2 item in aidlc-state.md is FD. No U2 plan file existed, so FD for C4 started from Step 1 rather than resuming. Analyzed the unit context (unit-of-work.md U2, components.md and component-methods.md C4, stories US-1.2, US-1.3, US-4.4, US-4.5, US-7.2, US-7.3, FR-2.2 to FR-2.4, FR-5.2, FR-5.7, FR-7.1, FR-7.2, U0 entities and the U2 C4 note). An automated fetch of the IS BA and Business minor catalog pages was refused (HTTP 403), so the questions use only the docs/vision.md examples; exact lists are confirmed at the verification PR. Created aidlc-docs/construction/plans/u2-cornell-c4-catalog-functional-design-plan.md with 7 steps (step 1 done) and 12 questions: rule kinds, choose-N handling, cross-listing matching, conditions as assumptions, override scope, eligible_course_ids signature, verification fields, rescrape merge, load failure handling, demo categories, requirement ID format, and the artifact layout shared with Aryan (C5). Waiting for answers (letter plus reason, Team Standing Rule 3). Impact check (Rule 1): no change to requirements.md or stories.md yet.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Functional Design, Step 2 (awaiting answers)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Functional Design Answers Reviewed
+**Timestamp**: 2026-12-13T21:40:00Z
+**User Input**: "I filled in the answers, check them"
+**AI Response**: Read all 12 answers in u2-cornell-c4-catalog-functional-design-plan.md; each has a letter and a reason (Team Standing Rule 3). Answers recorded: Q1 "B if the pages show only lists, otherwise A : The demo verifies only 2 to 3 categories per program, and Q10 already favors explicit lists. Patterns add matching code, extra tests, and a signature change that U4 (Sai) would have to follow. Take A only if you find a category that really needs one."; Q2 A; Q3 A; Q4 A; Q5 A; Q6 "A if Q1 is A. If Q1 is B: Other, keep the signature as is, since there are no patterns"; Q7 A; Q8 A; Q9 A; Q10 A; Q11 A; Q12 "B: separate subfolders to allow working in parallel". Marked plan step 2 complete. Found one ambiguity: Q1 and Q6 are conditional on catalog page content that couldn't be fetched (HTTP 403), and they determine the rule schema and the eligible_course_ids interface U4 depends on. Created u2-cornell-c4-catalog-functional-design-clarification-questions.md with Clarification Question 1 (recommended: lists only now, reopen by change request if needed), plus a note that Q12 B moves Aryan's C5 design to u2-cornell/c5-roster/ and needs his agreement. Rule 1 check: no requirement or story impact.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Functional Design, Step 3 (awaiting clarification)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Clarification Answered, Functional Design Artifacts Written
+**Timestamp**: 2026-12-13T22:05:00Z
+**User Input**: "I answered the clarification question, also 
+
+I checked both catalog pages in a browser. Every category I'd use is an explicit list: Business minor Financial Accounting (AEM 2210, HADM 2230, NCC 5500) and its other core and foundation categories, and IS BA Introductory Programming (CS 1110, CS 1112), Statistics (ENGRD 2700, STSCI 2200, STSCI 3110), the core courses, and the concentration lists. The only range rule is IS BA Electives ("INFO 3000-level or higher, except INFO 4910, 4997, 4998"), which we won't use in the demo. Decision: lists only. Clarification Q1 = A (Q1 = B, Q6 = keep the current signature).
+
+One finding that changes Q4: most IS BA concentration lists include INFO 4940 Special Topics with the footnote "specific topics approved by advisor". Please add advisor_approval to the fixed condition set as a reminder-type condition that isn't overridable, so those courses keep a stated caveat. Then continue with the design documents."
+**AI Response**: The clarification file's [Answer] read "B: I'll open the two catalog pages in a browser and report ... (catalog.cornell.edu answers automated requests with an AWS bot challenge: HTTP 202, empty body, x-amzn-waf-action: challenge)"; the user's message gives the outcome and final answer. Recorded below it: "Final answer: A: lists only (Q1 = B, Q6 = keep the current signature)", with the browser findings as the reason. Recorded the Q4 amendment (advisor_approval, reminder-type, not overridable) in the plan. Marked plan steps 3 to 7 complete. Wrote aidlc-docs/construction/u2-cornell/c4-catalog/functional-design/ (Q12 B): domain-entities.md, business-rules.md, business-logic-model.md.
+Design decisions made in this stage:
+- The scraper reads browser-saved HTML and never fetches (BR-C4-SC-1), because of the bot challenge; nothing in the design gets past it. Interface change recorded in component-methods.md C4 (Team Standing Rule 2): scrape_program(html, source_url, program); added merge_candidates, dump_rule_file, FileRuleCatalog.from_file; verified-only filtering moved from load_rule_file to FileRuleCatalog. RuleCatalog unchanged (Q6).
+- Conditions can be category-wide or per course entry (advisor_approval on INFO 4940 is per entry).
+- Override and reminder keys use the matched rule entry: {kind}__{subject}_{number}, e.g. unique_credit__aem_2210.
+- Rescrape merge matches rules by source_heading and compares source_hash only (a refinement of Q8 A so reviewer edits survive an unchanged page); IDs are assigned once.
+- "Choose N" (Q2) and cross-listing matches are delivered as non-overridable reminder assumptions, so no U0 model change is needed.
+Flagged for review: the Q3 reason ("blocks accidental matches through co-meeting pairs like BIOG 4150/6150") holds fully only for patterns; with lists only, a co-meeting partner of a listed course (for example a 5000-level twin of a listed 4000-level course) still matches through its cross-listing, labeled by the cross_listing reminder.
+Rule 1 impact check: proposed (not applied) wording edits to FR-7.1 in requirements.md and US-7.2 in stories.md to say the script reads saved copies of the pages. No other requirement or story affected.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Functional Design complete, awaiting approval
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Functional Design Approval; NFR Requirements Start
+**Timestamp**: 2026-12-13T22:20:00Z
+**User Input**: "Continue to NFR Requirements: the design matches the lists-only decision and the published pages, and covers INFO 4940 with advisor_approval. Yes, apply the FR-7.1 and US-7.2 wording edits: the scraper now reads saved copies of the pages, so the requirement and story should say so. Please note in NFR Requirements that Beautiful Soup replaces httpx for catalog HTML, and that the saved catalog pages need to be committed as test fixtures before Code Generation."
+**AI Response**: Recorded C4 Functional Design approval with reason: "Continue: the design matches the lists-only decision and the published pages, and covers INFO 4940 with advisor_approval." Applied the approved Rule 1 edits: requirements.md FR-7.1 now reads "An offline script extracts rules from saved copies of the 2026–27 Information Science BA and Business minor pages (the catalog site blocks automated requests) into a version-controlled data file."; stories.md US-7.2 first criterion now reads "Running the script on saved copies of the IS BA and Business minor pages writes ...". Updated aidlc-state.md U2 line: FD shown as "C4 approved 2026-12-13; C5 pending" (box left unchecked because U2's FD also covers Aryan's C5), NFR-R "C4 in progress". Started NFR Requirements for C4: created aidlc-docs/construction/plans/u2-cornell-c4-catalog-nfr-requirements-plan.md with the two user notes recorded under "Already decided" (Beautiful Soup replaces httpx for catalog HTML; saved catalog pages committed as test fixtures before Code Generation) and 7 questions: YAML library, HTML parser backend, speed and size targets, fixture storage, rule file location, CI guard before U7, logging.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Functional Design approved; NFR Requirements Step 2 (awaiting answers)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - NFR Requirements Answers Reviewed
+**Timestamp**: 2026-12-13T22:40:00Z
+**User Input**: "1: A, safe_load with a dumper we control gives byte-stable output. 2: A, html.parser adds no compiled dependency for an offline tool. 3: A, small targets in U3's best-of-3 style, with size caps against bad files. 4: A, full saved pages test the real structure. 5: A, keeps the documented location, with a path setting and an image smoke test. 6: A, a pytest on the real file blocks a bad merge before U7 exists. 7: A, one startup event plus an error event, nothing per request. For Q7, please check the field names against U1's log allow-list and tell me if any aren't on it, rather than changing U1 silently."
+**AI Response**: Confirmed the plan file's [Answer] lines match (Q1–Q7 all A, each with a reason). Marked plan step 2 complete. Checked the Q7 fields against U1's allow-list (FIELD_VALIDATORS in coursefit_platform/observability/logs.py; LogEvent in U1 domain-entities.md). On the list: component (coursefit.catalog), event names, exception_type and exception_frames. Not on the list (6): verified_count, unverified_count, removed_count, rules_sha256, requirement_id, rule_field; the filter would drop them (BR-LOG-1). U1 not changed. Created u2-cornell-c4-catalog-nfr-requirements-clarification-questions.md with the finding table and Clarification Question 1 (A: add 4 fixed-format fields in a reviewed U1 change with U2 C4 Code Generation, error event uses exception type and frames only; B: add all 6; C: add none).
+**Context**: CONSTRUCTION - U2 Cornell (C4) - NFR Requirements Step 3 (awaiting clarification)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - NFR Clarification Answered, NFR Requirements Artifacts Written
+**Timestamp**: 2026-12-13T22:55:00Z
+**User Input**: "A: the three counts and the hash are what trace a deploy to a file version, and they're the smallest change to U1's allow-list. Rule IDs and field names in production add little, because the CI test (Q6) and catalog check stop a bad file before it deploys. Please list the U1 doc edit and a U1 test for the four new fields in the Code Generation plan."
+**AI Response**: Recorded CQ1 = A with the user's reason in the clarification file. Marked plan steps 3 to 6 complete. Wrote aidlc-docs/construction/u2-cornell/c4-catalog/nfr-requirements/nfr-requirements.md (performance P1–P4, size limits L1–L5, reliability R1–R5 including the CI guard and the U6 image smoke-test handoff to Aditya, security S1–S4, logging with C4-NFR-O1 requiring the U1 allow-list doc edit and U1 test to be listed in the C4 Code Generation plan, testability T1–T5 including fixtures committed before Code Generation, maintainability, extension compliance) and tech-stack-decisions.md (PyYAML safe_load plus a controlled SafeDumper, types-PyYAML, Beautiful Soup 4 with html.parser replacing httpx for catalog HTML, no HTTP in C4, hashlib/unicodedata, U1 logging, rejected alternatives). Updated FD business-logic-model.md startup step 2 to name the agreed log fields (consistency with CQ1). U1 not changed (the allow-list change is deferred to Code Generation as agreed). Rule 1 impact check: no requirement or story affected; NFR-4.1 still lists httpx and Beautiful Soup, which remains correct for U2 as a whole.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - NFR Requirements complete, awaiting approval
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - NFR Requirements Approval; NFR Design Start
+**Timestamp**: 2026-12-13T23:05:00Z
+**User Input**: "Continue to NFR Design: the NFR requirements and tech stack match my answers Q1–Q7 and the log-field decision, and the U1 change is tracked in C4-NFR-O1 for the Code Generation plan."
+**AI Response**: Recorded C4 NFR Requirements approval with that reason. Updated aidlc-state.md U2 line: NFR-R "C4 approved 2026-12-13; C5 pending" (box left unchecked, U2 also covers C5), NFR-D "C4 in progress". Started NFR Design for C4: created aidlc-docs/construction/plans/u2-cornell-c4-catalog-nfr-design-plan.md with a category check (resilience partly, scalability no design needed with rationale, performance, security, logical components; no queue, cache, or circuit breaker), already-decided items (canonical SafeDumper writer, startup and error log events, no retries or reload), teammate items T-1 (Uday: U6 startup wiring, U5 use), T-2 (Sai: U4 use of match), T-3 (Aditya: image copies rules/, COURSEFIT_RULES_PATH, smoke test), and 7 questions: load timing and wiring, compiled match index, strict YAML loader (aliases, duplicate keys), RuleFileError message content, scraper input handling, fixture gate, teammate confirmation gate.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - NFR Design Step 2 (awaiting answers)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Catalog Fixtures Added; NFR Design Artifacts Written
+**Timestamp**: 2026-12-13T23:30:00Z
+**User Input**: "The two catalog pages are saved at packages/coursefit-cornell/tests/fixtures/catalog/ as is-ba-2026-27.html and business-minor-2026-27.html. Please add the README.md there (URL of each page, save date 2026-12-13, saved by Saksham Diwan, "HTML only" from a browser, catalog year 2026-2027) and the handwritten challenge-page.html. Then continue with the pending NFR Design answers.
+Check that the README gives the real page URLs: https://catalog.cornell.edu/programs/information-science-ba/ and https://catalog.cornell.edu/programs/business-minor/ (from the "Download Page (PDF)" links in the files)."
+**AI Response**: Checked the saved pages: UTF-8, titles "Information Science (BA) | Cornell University" and "Business (Minor) | Cornell University", "2026-2027 Edition", sc_courselist tables present (real pages, not challenge pages). Their "Download Page (PDF)" links are /programs/information-science-ba/information-science-ba.pdf and /programs/business-minor/business-minor.pdf, matching the given URLs. Wrote tests/fixtures/catalog/README.md (URLs, catalog year 2026-2027, saved 2026-12-13 by Saksham Diwan, browser "Save Page As" HTML only, file rules) and a handwritten challenge-page.html with no requirement tables. Files are in the working tree, not committed (the Q6 scraper gate requires them committed).
+NFR Design answers (plan file): Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, each with a reason; Q7 "C, The interfaces are already written in component-methods.md, with eligible_course_ids and match unchanged. Record confirmations as they arrive. If one changes an interface, update the design docs first (standing rule 2)." No ambiguity. Marked plan steps 2 to 7 complete. Wrote aidlc-docs/construction/u2-cornell/c4-catalog/nfr-design/nfr-design-patterns.md (startup and wiring, compiled match index, StrictSafeLoader rejecting aliases/duplicate keys/non-string keys/unknown tags, canonical writer, error messages built from rule ID + field path + error type only, scraper input handling, gates, logging, testing, compliance) and logical-components.md (FileRuleCatalog, CompiledRule, loader, writer, scraper, merge; Mermaid with text alternative; T-1 to T-3 pending, no gate). Standing Rule 2: added FileRuleCatalog.from_rules to component-methods.md C4; aligned the approved FD domain-entities.md RuleFileError description with Q4. Rule 1 check: no requirement or story affected.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - NFR Design complete, awaiting approval
+
+---
