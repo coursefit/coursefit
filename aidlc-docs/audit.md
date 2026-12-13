@@ -877,3 +877,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 9 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 10
+**Timestamp**: 2026-12-13T22:36:35Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 10 done. Generated rules/2026-27.yaml with scrape_into_file (IS BA then Business minor). 35 rules, all unverified, 0 verified; load_rule_file accepts it. Inspection: only Curriculum-tab tables (29 of 29 IS BA tables, Overview #textcontainer not read); INFO 4940 and COMM 4940 entries carry advisor_approval; Approved Electives has the 'INFO 3000-level or higher' and exception notes (plus its 9 listed courses, so it stays unverifiable); Interactive Technologies' 'Required Course' list is a <ul> and isn't extracted (reported to the user). Reporting to the user per their instruction before continuing.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 10 of 19 complete
+
+---
