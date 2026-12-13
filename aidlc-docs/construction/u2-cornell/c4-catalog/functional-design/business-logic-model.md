@@ -45,7 +45,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 
 ### `match(rule, course, overrides)`
 1. Own key: `CourseKey(course.subject, course.catalog_number)`. If it is in the rule's entries, `entry` is that entry and `via = False`.
-2. Otherwise, the cross-listing keys of `course` that appear in the rule's entries, smallest first. If there is one, use it and set `via = True` (BR-C4-MT-2).
+2. Otherwise, the cross-listing keys of `course` that appear in the rule's entries and aren't in `review.own_listing_only`, smallest first. If there is one, use it and set `via = True` (BR-C4-MT-2).
 3. No entry: return `RuleMatch(matched=False)` (MT-3).
 4. Effective conditions = scraped rule conditions, `review.conditions`, scraped entry conditions, and `review.entry_conditions` for the entry (AS-1).
 5. If `unique_credit` is effective and `overrides.get(key) is False` for `key = unique_credit__{entry}`: return `matched=False`, `excluded_by=key`, and the `unique_credit` assumption only (AS-4).
@@ -70,6 +70,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Advisor reminder | IS BA concentration rule listing INFO 4940 with entry condition `advisor_approval` | `matched=True`, reminder `advisor_approval__info_4940`, `overridable=False`. Other listed courses have no such reminder. |
 | Cross-listing (synthetic data) | Rule lists AEM 2210. A test listing XYZ 2210 with `cross_listings=(AEM 2210,)`. | `matched=True`, `via_cross_listing=True`, `matched_key=AEM 2210`, reminder `cross_listing__aem_2210`. The override key is still `unique_credit__aem_2210`. |
 | Not listed | Course CS 2110 against Introductory Programming | `matched=False`, no assumptions |
+| Own listing only | Rule lists INFO 3152 with `review.own_listing_only: [INFO 3152]`. Course CS 3152 with `cross_listings=(INFO 3152,)`; course INFO 3152. | CS 3152: `matched=False`. INFO 3152: `matched=True`. |
 | Choose N | Rule with `courses_required: 2` | The match includes reminder `courses_required__…` |
 | Fail closed | A file with an unknown condition kind, a duplicate ID, a verified rule without `verification`, an `http://` URL, or a verified rule with `unmapped_notes` | `RuleFileError` naming the rule and field |
 | Unverified dropped | A valid file with 3 verified and 2 unverified rules | 3 summaries. The log reports 2 dropped. |
@@ -94,7 +95,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Invariant (verified only) | Every ID in `list_supported` has `get(id) is not None`, and that rule is verified in the file. No unverified ID is ever returned. | **PBT-03** |
 | Invariant (merge safety) | After a merge, no rule is `verified` if its `source_hash` differs from its value before the merge. IDs that existed before still exist. | **PBT-03** |
 | Invariant (review preserved) | After any merge, every rule's `review` equals its value before the merge, minus only entry conditions whose course left the list, and those are exactly the ones reported as orphaned | **PBT-03** |
-| Oracle | `match(r, c, {}).matched == (own key ∈ keys(r) or any(x ∈ keys(r) for x in c.cross_listings))`, against a one-line reference | PBT-05 (advisory, included) |
+| Oracle | `match(r, c, {}).matched == (own key ∈ keys(r) or any(x ∈ keys(r) − own_listing_only(r) for x in c.cross_listings))`, against a one-line reference | PBT-05 (advisory, included) |
 | Metamorphic | Adding overrides never turns `matched` from False to True. Only `unique_credit` keys set to False change the result. | **PBT-03** |
 | Invariant (keys) | Every produced assumption key matches U0 BR-PL-5, and the keys of one result are unique | **PBT-03** |
 | Invariant (hash) | `source_hash` is unchanged by whitespace, attribute, or script changes to the block, and changes when any course key changes | **PBT-03** |

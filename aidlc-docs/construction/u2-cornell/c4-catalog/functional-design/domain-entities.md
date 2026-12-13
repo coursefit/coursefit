@@ -70,7 +70,7 @@ RuleFile
 | `status` | `RuleStatus` | `verified`, `unverified`, or `removed_from_source` (Q8) |
 | `verification` | `Verification \| None` | Required when `status` is `verified`, and must be absent otherwise (BR-C4-LD-6) |
 | `courses_required` | `int \| None` | "Choose N" quantity, 1–20, shown as information only (Q2, BR-C4-AS-5) |
-| `courses` | `tuple[CourseEntry, ...]` | At least one; unique keys; **explicit list only** (CQ1, Q1 = B) |
+| `courses` | `tuple[CourseEntry, ...]` | Unique keys; **explicit list only** (CQ1, Q1 = B). At least one when `verified`; may be empty while unverified, for a range category such as IS BA Electives (BR-C4-LD-7). *(Changed in Code Generation Step 2, 2026-12-13, Team Standing Rule 2.)* |
 | `conditions` | `tuple[RuleCondition, ...]` | Category-wide conditions; unique `kind`s |
 | `unmapped_notes` | `tuple[str, ...]` | Footnote text the scraper couldn't map to a condition kind, minus any in `review.dismissed_notes`. A rule with any unmapped note can't be verified (BR-C4-LD-7). |
 | `review` | `Review` | Reviewer additions (below). Defaults to empty, and is omitted from the file when empty. |
@@ -81,6 +81,7 @@ RuleFile
 | `conditions` | `tuple[ReviewCondition, ...]` | Category-wide conditions the scraper can't see, for example `unique_credit` from Overview prose |
 | `entry_conditions` | `tuple[ReviewEntryCondition, ...]` | Conditions on one listed course |
 | `dismissed_notes` | `tuple[str, ...]` | Exact normalized footnote texts the reviewer decided don't affect matching. The merge removes them from `unmapped_notes`, so the decision survives a rescrape. |
+| `own_listing_only` | `tuple[CourseKey, ...]` | Listed courses that count **only under their own listing**, never through a cross-listing. Example: the IS BA footnote "Students must take the INFO version of INFO 3152. CS 3152 does not count towards the major." Each key must be one of the rule's `courses` (BR-C4-LD-10, MT-2). *(Changed in Code Generation Step 2, 2026-12-13, Team Standing Rule 2.)* |
 
 `ReviewCondition`: `condition: RuleCondition`, `basis: str`. `ReviewEntryCondition`: `key: CourseKey`, `condition: RuleCondition`, `basis: str`. `basis` says where on the published page the reviewer found the condition, for example `Overview tab, unique credit paragraph` (1–120 printable characters, BR-C4-LD-5). It is for reviewers only and is never shown to students. An entry condition's `key` must be one of the rule's `courses` (BR-C4-LD-10).
 

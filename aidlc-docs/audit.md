@@ -786,3 +786,30 @@ Code Generation Part 1: created aidlc-docs/construction/plans/u2-cornell-c4-cata
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Part 1 (plan awaiting approval and Question 1)
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Plan Approved; Step 1 Done
+**Timestamp**: 2026-12-14T00:20:00Z
+**User Input**: "Approve the plan. Question 1: A, the demo categories get verified in their own pull request by a teammate other than me, so the verification has a separate reviewable diff. Until then every rule is unverified and the service offers no requirements, which is the safe default. Please start Step 1. In Step 1, also confirm that no format or whitespace check in CI or pre-commit touches the saved HTML fixtures."
+**AI Response**: Recorded plan approval and Question 1 = A with the user's reason in the plan; Step 16 now checks BR-C4-LD-1 to LD-8 and LD-10 only, LD-9 added by the verification PR. Step 1 executed:
+- Created packages/coursefit-cornell (pyproject.toml with coursefit-contracts, coursefit-platform, pyyaml>=6.0.2,<7, beautifulsoup4>=4.13,<5, testing extra; README.md; src/coursefit_cornell/__init__.py, catalog/__init__.py, py.typed). Root pyproject: coursefit-cornell[testing] and types-PyYAML in the dev group, workspace source, mypy_path. CI mypy step now covers packages/coursefit-cornell. uv lock with uv 0.11.32 (via uvx; local uv is 0.13.15) added coursefit-cornell, pyyaml 6.0.4, beautifulsoup4 4.15.0, soupsieve 4.1.5, types-pyyaml 6.0.12.20261206.
+- Verified: uv sync --locked --all-packages; ruff check passed; ruff format --check passed (81 files); strict mypy on U0, U1, U2, U3 no issues (80 files); pytest with HYPOTHESIS_PROFILE=ci, COURSEFIT_PERF_FACTOR=2, CI=1: 355 passed; pip-audit: no known vulnerabilities.
+- Fixture check: no .pre-commit-config.yaml, .editorconfig or .gitattributes existed, core.autocrlf unset; CI runs ruff (Python files only), mypy, pytest, pip-audit, so nothing formats or strips the HTML. Fixtures are LF with trailing whitespace on 2 lines each, preserved. Added .gitattributes marking the saved pages -text (no line-ending conversion; diffs stay visible).
+- Saksham had already committed the design docs (3a6a645). Commit A 0feb9f9: docs since then (FD review block, CG plan, audit, state). Commit B 67eb472: skeleton, wiring, uv.lock, .gitattributes, and the fixtures; this meets the scraper fixture gate. Nothing pushed.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Part 2, Step 1 of 19 complete
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 2 (Models and Conditions)
+**Timestamp**: 2026-12-14T00:50:00Z
+**User Input**: "Yes, continue with Step 2."
+**AI Response**: Wrote packages/coursefit-cornell/src/coursefit_cornell/catalog/conditions.py (ConditionKind, overridable kinds, letter grades, assumption order, fixed statement templates, course slugs and assumption keys), errors.py (RuleFileError, NotACatalogPageError, CatalogYearMismatchError, ScrapeConflictError; messages built only from validated codes, paths, IDs), and models.py (CatalogModel base, RuleFile, Program, RequirementRule, CourseEntry, RuleCondition, Review, ReviewCondition, ReviewEntryCondition, Verification, RuleMatch; limits; BR-C4-LD-2 to LD-7 and LD-10 as PydanticCustomError codes with ctx limited to path and rule_id). ruff, format, strict mypy clean; smoke check of every validator passed. Unit tests follow in Step 12 as planned.
+Design decisions during coding (Team Standing Rule 2; FD and NFR docs updated before the code):
+- Real IS BA footnotes say "Students must take the INFO version of INFO 3152. CS 3152 does not count towards the major." Under BR-C4-MT-2, CS 3152 would have matched through its cross-listing. Added reviewer-owned `review.own_listing_only` (domain-entities Review, BR-C4-MT-2, LD-10, SC-8, logic-model match step 2, new example case, oracle property). 21 example cases now (NFR T2, NFR Design §9, CG plan).
+- A range category (IS BA Electives) as an invalid candidate would have broken every rescrape; unverified rules may now have no courses and a verified rule needs at least one (LD-7, SC-2, domain-entities courses).
+- Footnotes reach 116 characters; note texts (unmapped_notes, dismissed_notes) allow 1–500 characters, other short texts stay 1–120 (LD-5).
+- C4-NFR-L4 made precise (20 category-wide conditions, scraped plus review; 20 per entry; 300 review entry conditions).
+- NFR Design §5: the loader may read two ctx keys C4 sets (path from indexes; rule_id re-checked), never msg or input.
+Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not changed, by own_listing_only; no requirement or story affected.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 2 of 19 complete
+
+---

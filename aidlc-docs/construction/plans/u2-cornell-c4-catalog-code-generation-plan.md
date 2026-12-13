@@ -57,7 +57,7 @@ packages/coursefit-cornell/
     test_catalog_match.py
     test_catalog_scraper.py
     test_catalog_merge.py
-    test_catalog_examples.py                # the 20 example cases (FD business-logic-model §3)
+    test_catalog_examples.py                # the 21 example cases (FD business-logic-model §3)
     test_catalog_properties.py              # FD §4 properties
     test_catalog_performance.py             # C4-NFR-P1 to P3
     test_catalog_rule_file.py               # CI guard on rules/2026-27.yaml (C4-NFR-R2)
@@ -69,12 +69,12 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
 ```
 
 ## Steps
-- [ ] **Step 1: Package skeleton, workspace wiring, and fixture commit.**
+- [x] **Step 1: Package skeleton, workspace wiring, and fixture commit.** *(Done 2026-12-13: Commit A `0feb9f9` (docs since `3a6a645`, which Saksham had already committed), Commit B `67eb472` (skeleton, wiring, uv.lock, fixtures, `.gitattributes`). Fixture check: no pre-commit config exists; CI runs only ruff (Python files only), mypy, pytest and pip-audit, so nothing reformats the HTML. Added `.gitattributes` with `-text` on the saved pages so git never converts their line endings.)*
   - Create `packages/coursefit-cornell/pyproject.toml` (name `coursefit-cornell`; deps `coursefit-contracts`, `coursefit-platform`, `pyyaml`, `beautifulsoup4`; `testing` extra with `coursefit-contracts[testing]`), `README.md` (stub), `src/coursefit_cornell/__init__.py`, `py.typed`, and `src/coursefit_cornell/catalog/__init__.py`. This fixes the current `uv` failure: `packages/*` matches the folder, which has no `pyproject.toml`.
   - Root `pyproject.toml`: add `coursefit-cornell[testing]` to the dev group and workspace sources, `types-PyYAML` to the dev group, and its `src` to `mypy_path`. Extend the CI mypy step to `packages/coursefit-cornell`.
   - `uv lock` (uv 0.11.32), `uv sync --locked --all-packages`, then confirm that ruff, mypy, and the existing tests still pass.
   - **Commit A**: the design documents so far (`aidlc-docs/`). **Commit B**: the skeleton, the workspace wiring, `uv.lock`, and the fixtures (`tests/fixtures/catalog/`: both saved pages, `README.md`, `challenge-page.html`). Commit B **meets the scraper fixture gate**.
-- [ ] **Step 2: Models and conditions.** Write `models.py`, `conditions.py`, and `errors.py`:
+- [x] **Step 2: Models and conditions.** *(Done 2026-12-13. Design changes from the real footnotes, applied to the FD and NFR docs first (Rule 2): `review.own_listing_only` (BR-C4-MT-2, LD-10) for footnotes such as "CS 3152 does not count towards the major"; unverified rules may have no courses, so range categories don't break the file (LD-7, SC-2); note texts up to 500 characters (LD-5); L4 made precise; 21 example cases; validators report only `path` and `rule_id` through `ctx` (NFR Design §5).)* Write `models.py`, `conditions.py`, and `errors.py`:
   - every FD entity, including the `review` block, frozen with `extra="forbid"`;
   - the size limits (C4-NFR-L2 to L4, counting review conditions);
   - validators for BR-C4-LD-2 to LD-7 and LD-10, BR-ID-5, and course-key formats;
@@ -112,7 +112,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
 - [ ] **Step 10: Generate `rules/2026-27.yaml`.** Run `scrape_into_file` once for each fixture with `uv run python -c …`, creating the file from an empty `RuleFile`. Every rule comes out `unverified`. Inspect the output against the published pages: the IS BA Overview tables must be absent, Electives must have no course list and an unmapped note, and INFO 4940 entries must have `advisor_approval`. Fix the extraction and re-run until the output is correct. No rule is verified here (FR-7.2: a teammate verifies in review; see Question 1).
 - [ ] **Step 11: Test generators (PBT-07).** Write `testing/strategies.py`: course keys, conditions, review blocks, rules (verified and not), whole rule files that honor every BR-C4-LD rule (no aliases, unique keys), and courses whose cross-listings come from a rule's keys about half the time. Reuse the U0 strategies.
 - [ ] **Step 12: Unit tests.** One file per module: the loader's hostile inputs (an alias, a duplicate key, a `!!python/object` tag, 1 MiB + 1 byte, invalid UTF-8), error messages with no file values, writer output, match edge cases, scraper output on both fixtures and the challenge page, and the merge cases.
-- [ ] **Step 13: Example tests.** `test_catalog_examples.py` covers all 20 cases in FD business-logic-model §3 (S4, S8, and the review, Curriculum-tab, and catalog-year cases).
+- [ ] **Step 13: Example tests.** `test_catalog_examples.py` covers all 21 cases in FD business-logic-model §3 (S4, S8, own-listing-only, and the review, Curriculum-tab, and catalog-year cases).
 - [ ] **Step 14: Property tests.** `test_catalog_properties.py` covers every FD §4 property: the PBT-02 round trip, idempotence, commutativity, verified-only, merge safety, review preserved, the match oracle, override monotonicity, key format, and hash stability.
 - [ ] **Step 15: Performance tests.** `test_catalog_performance.py` checks C4-NFR-P1 to P3, using best of 3 runs and `COURSEFIT_PERF_FACTOR`.
 - [ ] **Step 16: CI guard.** `test_catalog_rule_file.py` loads `rules/2026-27.yaml` from the repository root with `load_rule_file`, checking BR-C4-LD-1 to LD-8 and LD-10 only. LD-9 (2–3 verified per program) is added by the verification PR (Question 1 A).

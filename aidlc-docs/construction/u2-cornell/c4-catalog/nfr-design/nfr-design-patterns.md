@@ -63,7 +63,7 @@ Tests cover each case: an alias, a duplicate key, a `!!python/object` tag, a fil
   - the field path, from Pydantic's `loc` joined with dots, for example `rules.3.courses.0.key`;
   - the error type, Pydantic's `type` or one of the loader codes in §3, for example `string_pattern_mismatch`, `duplicate_key`.
 
-  It never uses Pydantic's `msg` text, `input`, or `ctx`, and never any value from the file. The same applies to YAML parser errors: only the error code and the line and column are reported.
+  It never uses Pydantic's `msg` text or `input`, and never any value from the file. The only `ctx` keys read are two that C4's own validators set: `path` (built from list indexes) and `rule_id` (re-checked against BR-ID-5 before use). *(Code Generation Step 2.)* The same applies to YAML parser errors: only the error code and the line and column are reported.
 - Example: `rule file invalid: rule business-minor.financial-accounting, field rules.3.conditions.0.kind, error literal_error`.
 - This message is safe when the Lambda runtime prints it outside U1's filter at an init failure, and it is what the CI guard test (C4-NFR-R2) and `catalog check` print.
 - `from_file` logs `catalog_rule_file_invalid` (exception type and frames only, U1 BR-LOG-4) and re-raises.
@@ -89,7 +89,7 @@ Tests cover each case: an alias, a duplicate key, a `!!python/object` tag, a fil
 
 ## 9. Testing patterns
 - **Property tests (PBT-02, 03, 07, 08, 09)**: as listed in FD business-logic-model.md §4, using the shared Hypothesis profiles. The rule-file strategy always produces files the strict loader accepts (no aliases, unique keys). Hostile inputs are covered by the example tests in §3.
-- **Example tests**: the 20 cases in FD business-logic-model.md §3, plus the loader cases in §3 and the error-message format in §5 (asserting no file value appears in the message).
+- **Example tests**: the 21 cases in FD business-logic-model.md §3, plus the loader cases in §3 and the error-message format in §5 (asserting no file value appears in the message).
 - **CI guard** (C4-NFR-R2): `test_real_rule_file_is_valid` loads `rules/2026-27.yaml` from the repository root with `load_rule_file`, then checks BR-C4-LD-9.
 
 ## 10. Extension compliance
