@@ -1054,3 +1054,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation approved; PR opened; Build and Test gating question
 
 ---
+
+## U2 C5 Roster Data - NFR Design Approval and Code Generation Plan
+**Timestamp**: 2026-12-13T05:45:00Z
+**User Input**: "approve NFR design and continue to Code Generation" / "yes"
+**AI Response**: Asked for the approval reason per Team Standing Rule 3 and offered one; the user confirmed with "yes". Recorded NFR Design approval: "A: every answer is reflected with its reason, and the only cross-unit change (copy_rows) has a documented fallback if Saksham declines." Found that Saksham had created the shared package packages/coursefit-cornell in open PR #10 (u2_catalog); merged u2_catalog into u2-c5-roster so C5 builds on it (audit.md conflict resolved by keeping both sides; three missing entry separators added, one from this merge and two pre-existing). Saksham's C4 speed tests fail at factor 1 in this environment (1.38 s and 6.1 ms against 1.0 s and 5 ms) but pass at the CI factor 2, and PR #10's CI is green. Created aidlc-docs/construction/plans/u2-cornell-c5-roster-code-generation-plan.md (18 steps) following Saksham's C4 conventions, and asked for approval with a reason.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Design approved; Code Generation Part 1 (plan awaiting approval)
+
+---
