@@ -94,7 +94,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - **U1 doc edit**: add the four fields to the LogEvent table in `aidlc-docs/construction/u1-platform/functional-design/domain-entities.md`, noting they were added in U2 C4 Code Generation.
   - **U1 test**: the four fields pass with valid values, and are dropped into `dropped_fields` with invalid ones (negative count, boolean, a hash without the prefix, uppercase hex).
   - Name the change in the PR description.
-- [ ] **Step 7: Public API.** Fill in `catalog/__init__.py`'s `__all__`, and update `component-methods.md` if any signature differs from the design (Rule 2).
+- [x] **Step 7: *(Done 2026-12-14: `catalog/__init__.py` exports 26 names with `__all__`. Runtime signatures match `component-methods.md` C4 exactly; no update needed (the scraper exports come with Steps 8–9).)*Step 7: Public API.** Fill in `catalog/__init__.py`'s `__all__`, and update `component-methods.md` if any signature differs from the design (Rule 2).
 - [ ] **Step 8: Scraper extraction.** First confirm that Commit B from Step 1 contains the fixtures (gate). Then write `scraper/normalize.py` (NFC, whitespace, hash per BR-C4-SC-3, slugs per BR-C4-ID-1, `2026-2027` → `2026-27` with the second year checked) and `scraper/extract.py`:
   - read only `#curriculumtextcontainer`, and the edition text for the catalog year;
   - extract blocks, headings, course keys, "choose N", and footnotes;

@@ -853,3 +853,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 6 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 7
+**Timestamp**: 2026-12-13T22:27:59Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Wrote catalog/__init__.py with an explicit __all__ (26 names: FileRuleCatalog, RuleCatalog, load_rule_file, dump_rule_file, the rule-file and result models, ConditionKind, LetterGrade, the errors, constants). Compared with component-methods.md C4: RuleCatalog, load_rule_file, dump_rule_file, FileRuleCatalog.from_file and from_rules match exactly; no Rule 2 update needed. ruff, format, strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 7 of 19 complete
+
+---
