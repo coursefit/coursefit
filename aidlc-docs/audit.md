@@ -869,3 +869,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 8 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 9
+**Timestamp**: 2026-12-13T22:36:10Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 9 done. merge_candidates and scrape_into_file implemented. Rule 2 docs updated before proceeding: BR-C4-SC-4 (own_listing_only orphans, dismissed notes in the unchanged case, reappearing removed rules), SC-6 (programs sorted, atomic write), domain-entities MergeReport (OrphanedReviewItem, kind may be own_listing_only), business-logic-model review-preserved invariant, component-methods (scrape_into_file, already named in the plan). No interface in component-methods changed signature. Requirements/stories impact (Rule 1): none. Smoke: create, rescrape (byte-identical), either scrape order gives the same file, changed hash resets and keeps review minus orphans, removal, ID clash raises ScrapeConflictError. ruff and strict mypy clean.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 9 of 19 complete
+
+---

@@ -103,7 +103,7 @@ aidlc-docs/construction/u2-cornell/c4-catalog/code/code-summary.md
   - read only visible text (BR-C4-SC-1, SC-2; NFR Design §6).
 
   The HTML selectors are fixed by reading the committed fixtures.
-- [ ] **Step 9: Merge.** Write `scraper/merge.py` and `scraper/run.py`:
+- [x] **Step 9: *(Done 2026-12-14: scraper/merge.py (merge_candidates, MergeReport, OrphanedReviewItem) and scraper/run.py (scrape_into_file, read_saved_page, PROGRAMS). Decisions documented: own_listing_only orphans dropped and reported (SC-4, domain-entities, PBT-03 invariant), dismissed notes applied in the unchanged case, a reappearing removed rule comes back unverified, programs sorted by ID and atomic write (SC-6), scrape_program rejects unsupported years itself because CatalogYear is a Literal; scrape_into_file added to component-methods)*Step 9: Merge.** Write `scraper/merge.py` and `scraper/run.py`:
   - match by `source_heading`; the unchanged, changed, new, removed, and reworded cases;
   - **`review` preserved**, orphaned entry conditions dropped and reported, and dismissed notes removed (BR-C4-SC-4, SC-5, SC-8);
   - check that the catalog year matches;

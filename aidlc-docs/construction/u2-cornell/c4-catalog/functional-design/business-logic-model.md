@@ -94,7 +94,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Commutativity | Shuffling the candidate list doesn't change the merge result | Commutativity (advisory, included) |
 | Invariant (verified only) | Every ID in `list_supported` has `get(id) is not None`, and that rule is verified in the file. No unverified ID is ever returned. | **PBT-03** |
 | Invariant (merge safety) | After a merge, no rule is `verified` if its `source_hash` differs from its value before the merge. IDs that existed before still exist. | **PBT-03** |
-| Invariant (review preserved) | After any merge, every rule's `review` equals its value before the merge, minus only entry conditions whose course left the list, and those are exactly the ones reported as orphaned | **PBT-03** |
+| Invariant (review preserved) | After any merge, every rule's `review` equals its value before the merge, minus only entry conditions and `own_listing_only` keys whose course left the list, and those are exactly the ones reported as orphaned | **PBT-03** |
 | Oracle | `match(r, c, {}).matched == (own key ∈ keys(r) or any(x ∈ keys(r) − own_listing_only(r) for x in c.cross_listings))`, against a one-line reference | PBT-05 (advisory, included) |
 | Metamorphic | Adding overrides never turns `matched` from False to True. Only `unique_credit` keys set to False change the result. | **PBT-03** |
 | Invariant (keys) | Every produced assumption key matches U0 BR-PL-5, and the keys of one result are unique | **PBT-03** |

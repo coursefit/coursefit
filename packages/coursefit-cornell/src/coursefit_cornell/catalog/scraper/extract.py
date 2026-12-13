@@ -20,13 +20,14 @@ Page structure (fixed from the committed fixtures, 2026-12-14):
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Final
+from typing import Final, get_args
 
 from bs4 import BeautifulSoup, Comment, Tag
 from pydantic import ValidationError
 
+from coursefit_contracts import CatalogYear
 from coursefit_cornell.catalog.conditions import ConditionKind
-from coursefit_cornell.catalog.errors import NotACatalogPageError
+from coursefit_cornell.catalog.errors import CatalogYearMismatchError, NotACatalogPageError
 from coursefit_cornell.catalog.models import ProgramId, RuleCondition, page_url
 from coursefit_cornell.catalog.scraper.candidate import CandidateRule
 from coursefit_cornell.catalog.scraper.normalize import (
@@ -38,6 +39,7 @@ from coursefit_cornell.catalog.scraper.normalize import (
 
 CURRICULUM_ID: Final = "curriculumtextcontainer"
 HEADING_SEPARATOR: Final = " | "
+SUPPORTED_YEARS: Final[tuple[str, ...]] = get_args(CatalogYear)
 
 # Footnotes map to a condition only when the WHOLE sentence matches; anything else
 # stays an unmapped note for the reviewer (BR-C4-SC-2, LD-7).
@@ -346,6 +348,8 @@ def scrape_program(html: str, source_url: str, program: ProgramId) -> list[Candi
             raise NotACatalogPageError("no_curriculum_tab")
         edition = soup.find(string=re.compile(r"\b[0-9]{4}-[0-9]{4}\s+Edition\b"))
         year = catalog_year(str(edition) if edition is not None else "")
+        if year not in SUPPORTED_YEARS:
+            raise CatalogYearMismatchError(expected=SUPPORTED_YEARS[0], found=year)
         for unwanted in container.find_all(["script", "style", "noscript", "template"]):
             unwanted.decompose()
         for comment in container.find_all(string=lambda s: isinstance(s, Comment)):

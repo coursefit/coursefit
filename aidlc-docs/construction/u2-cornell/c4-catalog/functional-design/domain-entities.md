@@ -133,7 +133,7 @@ The verified content is pinned by the rule's own `source_hash`. Verification is 
 What `scrape_program` extracts for one category before the merge. It has the scraped content fields of `RequirementRule` (`program`, `category`, `source_heading`, `source_url`, `source_hash`, `courses_required`, `courses`, `conditions`, `unmapped_notes`), plus `catalog_year` (normalized from the page, BR-C4-SC-2). It has no `id`, `status`, `verification`, or `review`. The merge assigns or keeps those (BR-C4-SC-4).
 
 ### MergeReport
-What a rescrape changed, printed by U7's `catalog scrape`: `added`, `unchanged`, `reset_to_unverified`, `removed_from_source` (each a tuple of `RequirementId`, sorted), and `orphaned_review_conditions`: `(RequirementId, CourseKey, kind)` for each review entry condition dropped because its course left the list (BR-C4-SC-4).
+What a rescrape changed, printed by U7's `catalog scrape`: `added`, `unchanged`, `reset_to_unverified`, `removed_from_source` (each a tuple of `RequirementId`, sorted), and `orphaned_review_conditions`: an `OrphanedReviewItem` `(rule_id, key, kind)` for each review entry condition or `own_listing_only` key dropped because its course left the list. `kind` is the condition kind, or `own_listing_only` (BR-C4-SC-4; Code Generation Step 9).
 
 ---
 
