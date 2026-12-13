@@ -59,7 +59,7 @@ Size: about 1,320 lines of source (including the test helpers) and 1,120 lines o
 | pytest `importlib` mode can't import a helper file from `tests/` | U3 test helpers ship in `coursefit_schedule.testing`, as U0's do | Code generation plan, Step 10 |
 | `TimeWindowRule.time` shadowed the `time` type inside the class (caught by mypy) | `ClockTime` alias | — |
 
-All of these are rows 10 and 12 in `aidlc-docs/construction/plans/inception-carry-back-plan.md`. **Rule 1 check:** none of them changes a requirement or story. The open FR-6.2 / US-4.3 question about the 50-combination cap is unchanged.
+All of these are rows 10 and 17 in `aidlc-docs/construction/plans/inception-carry-back-plan.md`. **Rule 1 check:** none of them changes a requirement or story. The open FR-6.2 / US-4.3 question about the 50-combination cap is unchanged.
 
 ## Notes for other units
 - **U4 (Sai Vamsi)**: build `blocked_time` once per request and call `feasible_options(limit=1)` per candidate. Use `total - 1` for "other feasible". Call `explain_infeasibility` only when nothing fits. `credit_fit` takes the combination's group.
