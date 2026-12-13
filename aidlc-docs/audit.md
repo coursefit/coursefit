@@ -973,3 +973,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation approved; Build and Test next
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Pull request
+**Timestamp**: 2026-12-13T23:14:30Z
+**User Input**: (see the Code Generation approval entry above)
+**AI Response**: Pushed u2_catalog and opened PR #10 against master (https://github.com/coursefit/coursefit/pull/10). The description covers the U1 log allow-list change (four fields, doc edit, test), the libyaml loader change with its parity test, and the verification-PR plan (reviewer must be a teammate other than Saksham; 6-rule shortlist; LD-9 check added there), plus the Interactive Technologies limitation. aidlc-state.md U2 CG line updated. Build and Test is listed in aidlc-state.md as a whole-team stage after all units (U4 to U8 not built yet), so asked the user how to proceed before generating its instruction files.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation approved; PR opened; Build and Test gating question
+
+---
