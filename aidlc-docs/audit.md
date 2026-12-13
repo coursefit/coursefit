@@ -767,3 +767,22 @@ NFR Design answers (plan file): Q1 A, Q2 A, Q3 A, Q4 A, Q5 A, Q6 A, each with a 
 **Context**: CONSTRUCTION - U2 Cornell (C4) - NFR Design complete, awaiting approval
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - NFR Design Approval; FD Update (Review Block, Curriculum Tab, Catalog Year); Code Generation Plan
+**Timestamp**: 2026-12-13T23:55:00Z
+**User Input**: "Continue to Code Generation: the NFR design matches my answers Q1–Q7.
+
+One condition before the plan is written. BR-C4-SC-4 replaces a rule's content when its source hash changes, which would erase conditions a reviewer added by hand. For example, unique_credit on Financial Accounting comes from prose on the Business minor Overview tab, not from a table footnote. Please decide how reviewer-added conditions survive a rescrape. Update the functional design first (business-rules.md BR-C4-SC-2 and SC-4, and domain-entities.md if the schema changes). Then check the requirements and stories impact, and log it.
+
+For the scraper: read only the Curriculum tab of the IS BA page, because its Overview tab repeats the affiliation tables with different lists. Normalize the catalog year "2026-2027" to "2026-27".
+
+The fixtures are in the working tree but not committed. packages/coursefit-cornell/ has no pyproject.toml yet, and the workspace glob packages/* makes uv fail on it. Please make the first Code Generation step create the package skeleton (pyproject.toml, src/coursefit_cornell/), and commit the fixtures together with it. Treat "committed with the skeleton" as meeting the scraper gate."
+**AI Response**: Recorded C4 NFR Design approval with reason "the NFR design matches my answers Q1–Q7". aidlc-state.md U2 line: NFR-D "C4 approved 2026-12-13; C5 pending", CG "C4 planning".
+Design decision (reviewer-added conditions survive a rescrape): each rule gets a reviewer-owned `review` block (conditions with a `basis`, entry_conditions with a `basis`, dismissed_notes). The scraper never writes it; on a changed source hash the merge replaces only scraped fields, keeps `review`, resets to unverified, drops review entry conditions whose course left the list and reports them (MergeReport.orphaned_review_conditions), and removes dismissed notes from unmapped_notes. Reviewers edit only review, status/verification, an unverified rule's id, and source_heading (new BR-C4-SC-8). Effective conditions = scraped + review (BR-C4-AS-1). New BR-C4-LD-10 (entry keys must be listed; review conditions count toward the 20 limit; conflicting minimum_grade is an error). BR-C4-LD-7 now handles notes through the review block.
+Scraper: BR-C4-SC-2 reads only #curriculumtextcontainer (checked in both fixtures: IS BA Overview has 3 course-list tables and Curriculum 29; Business minor Overview 0 and Curriculum 5), and reads the edition text ("2026-2027 Edition"), normalizing YYYY-YYYY to YYYY-YY ("2026-27"); missing or different year raises new CatalogYearMismatchError. CandidateRule gains catalog_year.
+Files changed: functional-design/domain-entities.md, business-rules.md (LD-7, LD-10, AS-1, SC-2, SC-4, SC-8), business-logic-model.md (match step 4, scrape step 2, reviewer step, 5 new example cases now 20 total, new "review preserved" PBT-03 property); nfr-design/nfr-design-patterns.md (writer representers for Review; 20 cases); nfr-requirements/nfr-requirements.md (C4-NFR-T2 now 20 cases). component-methods.md: no signature change (scrape_program and merge_candidates signatures unchanged).
+Rule 1 impact check: FR-7.1 (candidate rule records program, catalog year, category, permitted courses or conditions, source URL), FR-7.2 (teammate verifies, only verified loaded), US-7.2 (new or changed rules unverified; unchanged pages give the same file), US-7.3, FR-5.7 and US-4.5 remain satisfied. No requirement or story edit needed.
+Code Generation Part 1: created aidlc-docs/construction/plans/u2-cornell-c4-catalog-code-generation-plan.md with 19 steps. Step 1 creates the package skeleton and workspace wiring and commits the fixtures with it (meets the scraper gate as instructed). Step 6 lists the U1 allow-list change, the U1 doc edit, and the U1 test (C4-NFR-O1). One question for approval: Question 1, how demo-category verification and the BR-C4-LD-9 CI guard fit together (A: separate verification PR, recommended).
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Part 1 (plan awaiting approval and Question 1)
+
+---

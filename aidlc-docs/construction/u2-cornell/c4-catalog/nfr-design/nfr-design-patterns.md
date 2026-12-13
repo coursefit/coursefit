@@ -52,7 +52,7 @@ CompiledEntry
 Tests cover each case: an alias, a duplicate key, a `!!python/object` tag, a file of 1 MiB + 1 byte, and invalid UTF-8.
 
 ## 4. Canonical writing (already decided; C4-NFR-M2, BR-C4-SC-6)
-- `CanonicalDumper`, a `SafeDumper` subclass with explicit representers for `RuleFile`, `Program`, `RequirementRule`, `CourseEntry`, `RuleCondition`, and `Verification`. Field order is fixed per model, and `None` and empty optional fields are left out.
+- `CanonicalDumper`, a `SafeDumper` subclass with explicit representers for `RuleFile`, `Program`, `RequirementRule`, `CourseEntry`, `RuleCondition`, `Review` (and its condition items), and `Verification`. The `review` block is written last in each rule and left out when empty. Field order is fixed per model, and `None` and empty optional fields are left out.
 - Options: block style, `sort_keys=False`, `allow_unicode=True`, `width` large enough that lines never wrap, `ignore_aliases` set so the writer never emits anchors (and the strict loader stays able to read its own output). Course keys are written as `"AEM 2210"` and dates as ISO strings.
 - The output ends with one LF. The first line is a header comment naming the scraper as the writer and pointing reviewers to the PR for review notes. It is fixed text with no timestamp, so the output stays byte-stable.
 - Checks: the PBT-02 round-trip `load(dump(f)) == f`, a golden-file test on a small fixed `RuleFile`, and the rescrape-unchanged test (byte-identical output).
@@ -89,7 +89,7 @@ Tests cover each case: an alias, a duplicate key, a `!!python/object` tag, a fil
 
 ## 9. Testing patterns
 - **Property tests (PBT-02, 03, 07, 08, 09)**: as listed in FD business-logic-model.md §4, using the shared Hypothesis profiles. The rule-file strategy always produces files the strict loader accepts (no aliases, unique keys). Hostile inputs are covered by the example tests in §3.
-- **Example tests**: the 15 cases in FD business-logic-model.md §3, plus the loader cases in §3 and the error-message format in §5 (asserting no file value appears in the message).
+- **Example tests**: the 20 cases in FD business-logic-model.md §3, plus the loader cases in §3 and the error-message format in §5 (asserting no file value appears in the message).
 - **CI guard** (C4-NFR-R2): `test_real_rule_file_is_valid` loads `rules/2026-27.yaml` from the repository root with `load_rule_file`, then checks BR-C4-LD-9.
 
 ## 10. Extension compliance

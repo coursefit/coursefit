@@ -59,7 +59,7 @@ C4 logs through U1's `get_logger("coursefit.catalog")` (U2 already depends on U1
 | ID | Requirement | Source |
 |---|---|---|
 | C4-NFR-T1 | Hypothesis property tests for the properties in FD business-logic-model.md §4. The blocking ones are PBT-02 (rule file round-trip) and PBT-03 (verified only, merge safety, override monotonicity, key format, hash stability). Shared `dev` and `ci` profiles (PBT-08, PBT-09). Generators as described there (PBT-07). | NFR-4.3 |
-| C4-NFR-T2 | All 15 example cases in FD business-logic-model.md §3 are tests. | NFR-4.4 |
+| C4-NFR-T2 | All 20 example cases in FD business-logic-model.md §3 are tests. | NFR-4.4 |
 | C4-NFR-T3 | **Fixtures before Code Generation** (user, 2026-12-13): the full pages, exactly as saved from a browser ("HTML only"), are committed in `packages/coursefit-cornell/tests/fixtures/catalog/` as `is-ba-2026-27.html` and `business-minor-2026-27.html`. A `README.md` there records each page's URL, the save date, and who saved it. One small handwritten `challenge-page.html` covers the bot-challenge case. Ruff and other format checks skip the folder. Code Generation can't fix the HTML selectors (BR-C4-SC-2) until these files are in the repository. | Q4 |
 | C4-NFR-T4 | When a published page changes, its fixture is replaced in the same PR as the rescraped rule file. | Q4 |
 | C4-NFR-T5 | The speed tests for P1 to P3 follow U3's best-of-3 and `COURSEFIT_PERF_FACTOR` convention. | Q3 |

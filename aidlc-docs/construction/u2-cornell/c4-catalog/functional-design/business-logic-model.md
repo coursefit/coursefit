@@ -47,7 +47,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 1. Own key: `CourseKey(course.subject, course.catalog_number)`. If it is in the rule's entries, `entry` is that entry and `via = False`.
 2. Otherwise, the cross-listing keys of `course` that appear in the rule's entries, smallest first. If there is one, use it and set `via = True` (BR-C4-MT-2).
 3. No entry: return `RuleMatch(matched=False)` (MT-3).
-4. Effective conditions = rule conditions plus entry conditions (AS-1).
+4. Effective conditions = scraped rule conditions, `review.conditions`, scraped entry conditions, and `review.entry_conditions` for the entry (AS-1).
 5. If `unique_credit` is effective and `overrides.get(key) is False` for `key = unique_credit__{entry}`: return `matched=False`, `excluded_by=key`, and the `unique_credit` assumption only (AS-4).
 6. Otherwise, build the assumptions from the templates in the order of AS-6, adding `cross_listing` if `via` and `courses_required` if set. Return `matched=True`.
 
@@ -55,9 +55,9 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 
 ### Offline: `catalog scrape` (U7) → `scrape_program` → `merge_candidates`
 1. The operator opens the program page in a browser and saves it (HTML only). U7 reads the file as UTF-8.
-2. `scrape_program` parses it with Beautiful Soup, finds the requirement-list blocks (`NotACatalogPageError` if there are none), and extracts each candidate (BR-C4-SC-2) with its normalized-text hash (SC-3).
+2. `scrape_program` parses it with Beautiful Soup, reads the edition and normalizes it to `2026-27` (`CatalogYearMismatchError` if it is missing or different), takes only the Curriculum tab, finds its requirement-list blocks (`NotACatalogPageError` if there are none), and extracts each candidate (BR-C4-SC-2) with its normalized-text hash (SC-3).
 3. `merge_candidates` applies SC-4 per program and returns the new file and the report.
-4. U7 writes `dump_rule_file(new)` to `rules/2026-27.yaml` and prints the report. The operator opens a PR. A reviewer compares each changed rule with the published page, maps or removes `unmapped_notes`, and sets `status: verified` with `verified_by` and `verified_on` (FR-7.2).
+4. U7 writes `dump_rule_file(new)` to `rules/2026-27.yaml` and prints the report. The operator opens a PR. A reviewer compares each changed rule with the published page, records any condition the scraper can't see (or a mapped footnote) in the rule's `review` block with its `basis`, lists handled footnotes in `review.dismissed_notes`, and sets `status: verified` with `verified_by` and `verified_on` (FR-7.2, BR-C4-SC-8).
 
 ## 3. Example cases (required tests)
 
@@ -78,6 +78,11 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Category removed | Saved HTML without a category that is in the file | That rule becomes `removed_from_source`, and `get` returns `None` |
 | Challenge page | HTML of the bot-challenge response (empty body or no list tables) | `NotACatalogPageError` |
 | Range category | IS BA Electives block ("INFO 3000-level or higher, except …") | A candidate with no courses and an unmapped note. It can't be verified. |
+| Review condition survives a rescrape | Verified Financial Accounting with `review.conditions: unique_credit` (basis "Overview tab, unique credit paragraph"); saved HTML adds a course to the table | Rule `unverified`, new course list, `review` unchanged; `match` on AEM 2210 still gives the `unique_credit` assumption |
+| Orphaned review entry condition | `review.entry_conditions` on a course that the changed page no longer lists | That item is dropped and listed in `MergeReport.orphaned_review_conditions`; the rest of `review` is kept |
+| Dismissed note | `review.dismissed_notes` holds a footnote's text; rescrape of a changed page | The footnote isn't in the new `unmapped_notes` |
+| Curriculum tab only | The IS BA fixture | No candidate comes from the Overview tab's affiliation tables; every candidate's block is inside `#curriculumtextcontainer` |
+| Catalog year | The fixtures ("2026-2027 Edition") | Candidates carry `2026-27`. The same HTML with "2027-2028 Edition" raises `CatalogYearMismatchError`. |
 
 ## 4. Testable properties (PBT-01 analysis)
 
@@ -88,6 +93,7 @@ Look up the verified index. Return `None` if the ID is absent (BR-C4-VF-2). An I
 | Commutativity | Shuffling the candidate list doesn't change the merge result | Commutativity (advisory, included) |
 | Invariant (verified only) | Every ID in `list_supported` has `get(id) is not None`, and that rule is verified in the file. No unverified ID is ever returned. | **PBT-03** |
 | Invariant (merge safety) | After a merge, no rule is `verified` if its `source_hash` differs from its value before the merge. IDs that existed before still exist. | **PBT-03** |
+| Invariant (review preserved) | After any merge, every rule's `review` equals its value before the merge, minus only entry conditions whose course left the list, and those are exactly the ones reported as orphaned | **PBT-03** |
 | Oracle | `match(r, c, {}).matched == (own key ∈ keys(r) or any(x ∈ keys(r) for x in c.cross_listings))`, against a one-line reference | PBT-05 (advisory, included) |
 | Metamorphic | Adding overrides never turns `matched` from False to True. Only `unique_credit` keys set to False change the result. | **PBT-03** |
 | Invariant (keys) | Every produced assumption key matches U0 BR-PL-5, and the keys of one result are unique | **PBT-03** |

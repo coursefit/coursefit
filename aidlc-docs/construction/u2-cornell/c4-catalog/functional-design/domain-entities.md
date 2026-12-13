@@ -32,10 +32,16 @@ The rule file is `rules/2026-27.yaml` at the repository root. It is version-cont
 RuleFile
   programs: Program (one per supported program page)
   rules: RequirementRule (one per category)
-    courses: CourseEntry
-      conditions: RuleCondition (footnotes on that course)
-    conditions: RuleCondition (apply to every course in the category)
+    courses: CourseEntry                (scraped)
+      conditions: RuleCondition         (scraped footnotes on that course)
+    conditions: RuleCondition           (scraped, apply to every course in the category)
+    review: Review                      (written only by reviewers; the scraper never changes it)
+      conditions: ReviewCondition       (category-wide, with where the reviewer found it)
+      entry_conditions: ReviewEntryCondition (one course, with where the reviewer found it)
+      dismissed_notes: str              (footnote text the reviewer decided needs no condition)
 ```
+
+**Scraped fields versus the review block** (decided 2026-12-13 at the start of Code Generation; BR-C4-SC-8). Everything outside `review` is owned by the scraper and is replaced when the page changes. Reviewer additions live only in `review`, so a rescrape never erases them. For example, `unique_credit` on Business minor Financial Accounting comes from prose on the Overview tab, not from a table footnote, so the reviewer records it in `review.conditions`.
 
 ### RuleFile
 | Field | Type | Notes |
@@ -66,7 +72,17 @@ RuleFile
 | `courses_required` | `int \| None` | "Choose N" quantity, 1–20, shown as information only (Q2, BR-C4-AS-5) |
 | `courses` | `tuple[CourseEntry, ...]` | At least one; unique keys; **explicit list only** (CQ1, Q1 = B) |
 | `conditions` | `tuple[RuleCondition, ...]` | Category-wide conditions; unique `kind`s |
-| `unmapped_notes` | `tuple[str, ...]` | Footnote text the scraper couldn't map to a condition kind. A rule with any unmapped note can't be verified (BR-C4-LD-7). |
+| `unmapped_notes` | `tuple[str, ...]` | Footnote text the scraper couldn't map to a condition kind, minus any in `review.dismissed_notes`. A rule with any unmapped note can't be verified (BR-C4-LD-7). |
+| `review` | `Review` | Reviewer additions (below). Defaults to empty, and is omitted from the file when empty. |
+
+### Review (reviewer-owned; BR-C4-SC-8)
+| Field | Type | Notes |
+|---|---|---|
+| `conditions` | `tuple[ReviewCondition, ...]` | Category-wide conditions the scraper can't see, for example `unique_credit` from Overview prose |
+| `entry_conditions` | `tuple[ReviewEntryCondition, ...]` | Conditions on one listed course |
+| `dismissed_notes` | `tuple[str, ...]` | Exact normalized footnote texts the reviewer decided don't affect matching. The merge removes them from `unmapped_notes`, so the decision survives a rescrape. |
+
+`ReviewCondition`: `condition: RuleCondition`, `basis: str`. `ReviewEntryCondition`: `key: CourseKey`, `condition: RuleCondition`, `basis: str`. `basis` says where on the published page the reviewer found the condition, for example `Overview tab, unique credit paragraph` (1–120 printable characters, BR-C4-LD-5). It is for reviewers only and is never shown to students. An entry condition's `key` must be one of the rule's `courses` (BR-C4-LD-10).
 
 ### CourseEntry
 | Field | Type | Notes |
@@ -113,10 +129,10 @@ The verified content is pinned by the rule's own `source_hash`. Verification is 
 ## 4. Offline scraper models (`coursefit_cornell.catalog.scraper`)
 
 ### CandidateRule
-What `scrape_program` extracts for one category before the merge. It has the same content fields as `RequirementRule` (`program`, `category`, `source_heading`, `source_url`, `source_hash`, `courses_required`, `courses`, `conditions`, `unmapped_notes`), with no `id`, `status`, or `verification`. The merge assigns those (BR-C4-SC-4).
+What `scrape_program` extracts for one category before the merge. It has the scraped content fields of `RequirementRule` (`program`, `category`, `source_heading`, `source_url`, `source_hash`, `courses_required`, `courses`, `conditions`, `unmapped_notes`), plus `catalog_year` (normalized from the page, BR-C4-SC-2). It has no `id`, `status`, `verification`, or `review`. The merge assigns or keeps those (BR-C4-SC-4).
 
 ### MergeReport
-What a rescrape changed, printed by U7's `catalog scrape`: `added`, `unchanged`, `reset_to_unverified`, `removed_from_source` (each a tuple of `RequirementId`, sorted).
+What a rescrape changed, printed by U7's `catalog scrape`: `added`, `unchanged`, `reset_to_unverified`, `removed_from_source` (each a tuple of `RequirementId`, sorted), and `orphaned_review_conditions`: `(RequirementId, CourseKey, kind)` for each review entry condition dropped because its course left the list (BR-C4-SC-4).
 
 ---
 
@@ -125,7 +141,8 @@ What a rescrape changed, printed by U7's `catalog scrape`: `added`, `unchanged`,
 | Exception | Raised by | Meaning |
 |---|---|---|
 | `RuleFileError` | `load_rule_file` | The file can't be read or fails validation. The message holds only the rule ID (when known), the field path, and the error type, never a value from the file (NFR Design Q4, `nfr-design-patterns.md` §5). The service doesn't start (Q9). |
-| `NotACatalogPageError` | `scrape_program` | The HTML has no recognizable requirement-list tables, for example a saved bot-challenge page or the wrong page (BR-C4-SC-1) |
+| `NotACatalogPageError` | `scrape_program` | The HTML has no Curriculum tab or no requirement-list tables in it, for example a saved bot-challenge page or the wrong page (BR-C4-SC-1, SC-2) |
+| `CatalogYearMismatchError` | `scrape_program`, `merge_candidates` | The page's edition isn't the rule file's catalog year (for example a saved 2027-2028 page merged into `2026-27`), or the edition text is missing (BR-C4-SC-2) |
 | `ScrapeConflictError` | `merge_candidates` | Two candidates in one program would get the same ID or the same `source_heading`. The reviewer resolves it by hand. |
 
 `get` and `match` raise nothing for normal input: an unknown or unverified ID gives `None`, and an unlisted course gives `matched=False`.
