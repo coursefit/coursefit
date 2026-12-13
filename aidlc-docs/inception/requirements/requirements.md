@@ -122,7 +122,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 1.7 Cornell data
 
-- **FR-7.1 Catalog scraper.** An offline script scrapes the 2026–27 Information Science BA and Business minor pages into a version-controlled data file. Each candidate rule records program, catalog year, category, permitted courses or conditions, and source URL.
+- **FR-7.1 Catalog scraper.** An offline script extracts rules from saved copies of the 2026–27 Information Science BA and Business minor pages (the catalog site blocks automated requests) into a version-controlled data file. Each candidate rule records program, catalog year, category, permitted courses or conditions, and source URL.
 - **FR-7.2 Rule verification.** A teammate reviews each rule against the published page and marks it `verified` through a pull request. The service loads only verified rules.
 - **FR-7.3 Roster data.** A snapshot job fetches SP27 offerings from the Class Roster API v2.0 into the shared Postgres cache:
   - sections

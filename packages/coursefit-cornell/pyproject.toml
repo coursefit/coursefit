@@ -1,0 +1,26 @@
+[project]
+name = "coursefit-cornell"
+version = "0.1.0"
+description = "CourseFit U2: Cornell data. C4 catalog rules (verified requirement rules, matching, offline scraper) and C5 roster data"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "coursefit-contracts",
+    # U1 logging only (get_logger and the allow-list filter); C5 also uses U1's database.
+    "coursefit-platform",
+    # C4: rule file (safe_load only) and the offline scraper's HTML parsing (html.parser backend).
+    "pyyaml>=6.0.2,<7",
+    "beautifulsoup4>=4.13,<5",
+]
+
+[project.optional-dependencies]
+# Hypothesis strategies for U2 property tests (PBT-07). Never installed in production.
+testing = ["coursefit-contracts[testing]"]
+
+[tool.uv.sources]
+coursefit-contracts = { workspace = true }
+coursefit-platform = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"

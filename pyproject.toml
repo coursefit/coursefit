@@ -27,12 +27,16 @@ dev = [
     "testcontainers[postgres]>=4.8,<5",
     "pytest-asyncio>=1.0,<2",
     "boto3-stubs[secretsmanager]>=1.35,<2",
+    # U2 Cornell (C4 catalog rules): package, test strategies, and PyYAML types for strict mypy.
+    "coursefit-cornell[testing]",
+    "types-PyYAML>=6.0.12,<7",
 ]
 
 [tool.uv.sources]
 coursefit-contracts = { workspace = true }
 coursefit-platform = { workspace = true }
 coursefit-schedule = { workspace = true }
+coursefit-cornell = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
@@ -54,7 +58,7 @@ ignore = ["E501"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src"
+mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src"
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -64,9 +68,9 @@ warn_required_dynamic_aliases = true
 [tool.pytest.ini_options]
 testpaths = ["packages", "apps", "tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
-# importlib mode doesn't put test folders on sys.path; U1's tests import their helper
-# module (u1_support) and conftest types by name.
-pythonpath = ["packages/coursefit-platform/tests"]
+# importlib mode doesn't put test folders on sys.path; U1's and C4's tests import their
+# helper modules (u1_support, c4_support) and conftest types by name.
+pythonpath = ["packages/coursefit-platform/tests", "packages/coursefit-cornell/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"

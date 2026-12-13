@@ -1,0 +1,636 @@
+# CourseFit requirement rules for the 2026-27 catalog (C4).
+# Written by the C4 scraper. Reviewers edit only `review`, `status`, `verification`,
+# an unverified rule's `id`, and `source_heading` (BR-C4-SC-8). Review notes go in the PR.
+schema_version: 1
+catalog_year: 2026-27
+programs:
+  - id: business-minor
+    name: Business (Minor)
+    source_url: https://catalog.cornell.edu/programs/business-minor/
+  - id: is-ba
+    name: Information Science (BA)
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/
+rules:
+  - id: business-minor.finance
+    program: business-minor
+    category: Finance
+    source_heading: Core Requirements | Finance
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:2793e18e737aef31b932a73c591260882f0f25e34e1ec6c9533b28ed8aba59db
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 2241
+      - key: AEM 5241
+      - key: HADM 2250
+      - key: NCC 5560
+  - id: business-minor.financial-accounting
+    program: business-minor
+    category: Financial Accounting
+    source_heading: Core Requirements | Financial Accounting
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:89d970c1b62300d6c2759eeb482f4499984a4dd31bf35a264e9a3c94620b14f6
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 2210
+      - key: HADM 2230
+      - key: NCC 5500
+  - id: business-minor.introduction-to-management
+    program: business-minor
+    category: Introduction to Management
+    source_heading: Core Requirements | Introduction to Management
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:8d42709428e8d5ed8cc75a35730fca1e3245413641bde3a53bec00c90c612a77
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 1200
+      - key: HADM 1810
+      - key: ILRID 1700
+      - key: NCC 5540
+  - id: business-minor.introduction-to-marketing
+    program: business-minor
+    category: Introduction to Marketing
+    source_heading: Core Requirements | Introduction to Marketing
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:8009fa832aa79fa6ce8e02ee1a7cc5f03cb102d3540895f6ef6f1c76e8b438f7
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 2400
+      - key: HADM 2410
+      - key: NCC 4530
+      - key: NCC 5530
+  - id: business-minor.microeconomics
+    program: business-minor
+    category: Microeconomics
+    source_heading: Foundation Courses | Microeconomics
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:de3d8665e3f4f3dbdd9201f75004b70cad9aba6a484ab2a8748eefa874c7abc4
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: ECON 1110
+      - key: ECON 3030
+      - key: PUBPOL 2000
+  - id: business-minor.statistics
+    program: business-minor
+    category: Statistics
+    source_heading: Foundation Courses | Statistics
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:4f7e94fa07595c339f8964493b4a96864d1b1788f93b30ae851f0d161fb62603
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 2100
+      - key: CEE 3040
+      - key: CRP 1200
+      - key: ECON 3110
+      - key: ECON 3120
+      - key: ECON 3130
+      - key: ENGRD 2700
+      - key: ILRST 2100
+      - key: ILRST 3080
+      - key: ILRST 3110
+      - key: MATH 4710
+      - key: MATH 4720
+      - key: PUBPOL 2100
+      - key: PUBPOL 2101
+      - key: PSYCH 2500
+      - key: SOC 3010
+      - key: STSCI 2100
+      - key: STSCI 2150
+      - key: STSCI 2200
+      - key: STSCI 3080
+      - key: STSCI 3110
+  - id: is-ba.approved-electives
+    program: is-ba
+    category: Approved Electives
+    source_heading: Approved Electives
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:df50667875009e757956afada0c7ea204881076c6ce8b48541f680de6cbdd8bc
+    status: unverified
+    courses:
+      - key: CS 2110
+      - key: CS 3110
+      - key: CS 3410
+      - key: INFO 2300
+      - key: INFO 2310
+      - key: INFO 2770
+      - key: INFO 2921
+      - key: MATH 2310
+      - key: MATH 2940
+    unmapped_notes:
+      - Except for INFO 4910, INFO 4997, and INFO 4998.
+      - INFO 3000-level or higher
+  - id: is-ba.behavioral-science-behavior-in-context
+    program: is-ba
+    category: 'Behavioral Science: Behavior in Context'
+    source_heading: 'Behavioral Science | C. Behavior in Context: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:aa34fb94f0b3b58b92a917390399a23736de1bd3ef1b2b90e555d278e416441d
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3200
+      - key: INFO 4140
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: INFO 4360
+      - key: COMM 4940
+        conditions:
+          - kind: advisor_approval
+      - key: INFO 3450
+      - key: INFO 4240
+      - key: INFO 4400
+  - id: is-ba.behavioral-science-social-data-analytics
+    program: is-ba
+    category: 'Behavioral Science: Social Data Analytics'
+    source_heading: 'Behavioral Science | B. Social Data Analytics: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:150325e019844bf0e6296e84153d473ec307f4f60921908c2839ae595f6c97e3
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: CS 3780
+      - key: CS 4740
+      - key: INFO 3300
+      - key: INFO 3720
+      - key: INFO 3950
+      - key: INFO 4100
+      - key: INFO 4300
+      - key: INFO 4350
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+  - id: is-ba.behavioral-science-understanding-social-behavior
+    program: is-ba
+    category: 'Behavioral Science: Understanding Social Behavior'
+    source_heading: 'Behavioral Science | A. Understanding Social Behavior: Choose Two Courses'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:d7db67283a6abb54554a08b8cff68982d0d50d20a5d052bbceacba521b52324e
+    status: unverified
+    courses_required: 2
+    courses:
+      - key: INFO 3170
+      - key: INFO 4430
+      - key: INFO 4450
+      - key: INFO 4490
+      - key: INFO 4500
+      - key: INFO 4505
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: COMM 4380
+      - key: PSYCH 3800
+  - id: is-ba.core
+    program: is-ba
+    category: Core
+    source_heading: 'Introductory Courses | Core (5 required courses):'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:532ceef4ea4146926b7a3ea5a708637d988342e845a0cb012d477ba3410ee46d
+    status: unverified
+    courses_required: 5
+    courses:
+      - key: INFO 1200
+      - key: INFO 1260
+      - key: INFO 1300
+      - key: INFO 2450
+      - key: INFO 2850
+      - key: INFO 2950
+      - key: INFO 2951
+    unmapped_notes:
+      - Due to an overlap in content, students may only receive academic credit for INFO 2950 or INFO 2951, not both.
+  - id: is-ba.data-science-big-data-ethics-policy-and-society
+    program: is-ba
+    category: 'Data Science: Big Data Ethics, Policy and Society'
+    source_heading: 'Data Science | C. Big Data Ethics, Policy and Society: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:ab3aaafbbb648a24294c6f47bb4572ae58c4dbe4e79e968ebfec56d29a1375fe
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: COMM 4010
+      - key: INFO 3200
+      - key: INFO 4140
+      - key: INFO 4145
+      - key: INFO 4200
+      - key: INFO 4240
+      - key: INFO 4250
+      - key: INFO 4260
+      - key: INFO 4270
+      - key: INFO 4390
+      - key: INFO 4561
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: ENGL 3778
+      - key: PUBPOL 3460
+  - id: is-ba.data-science-data-analysis
+    program: is-ba
+    category: 'Data Science: Data Analysis'
+    source_heading: 'Data Science | A. Data Analysis: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:aa1a495de1da1689d0d353f075d166384e8b78b6196a165a605c52578b98255a
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3300
+      - key: INFO 3900
+      - key: INFO 3950
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: CS 3780
+      - key: ORIE 3120
+      - key: ORIE 3741
+      - key: ORIE 4740
+      - key: STSCI 3740
+  - id: is-ba.data-science-data-communication
+    program: is-ba
+    category: 'Data Science: Data Communication'
+    source_heading: 'Data Science | D. Data Communication: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:5cc8476d4c79f7e9602768d1fd4d4fd5b5930896db6f5486ac7e15489877d317
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3312
+      - key: INFO 4310
+      - key: COMM 3150
+      - key: COMM 3189
+      - key: COMM 4860
+      - key: COMM 4940
+        conditions:
+          - kind: advisor_approval
+      - key: SOC 3580
+  - id: is-ba.data-science-domain-expertise
+    program: is-ba
+    category: 'Data Science: Domain Expertise'
+    source_heading: 'Data Science | B. Domain Expertise: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:78110e9bd44c9bf9dcee4ed44ac7d46515caea32a3764a9a6c7d3978c3d22fe8
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: CS 4740
+      - key: INFO 2770
+      - key: INFO 3130
+      - key: INFO 3350
+      - key: INFO 3370
+      - key: INFO 3720
+      - key: INFO 4100
+      - key: INFO 4120
+      - key: INFO 4300
+      - key: INFO 4350
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+  - id: is-ba.digital-culture-and-production-digital-culture-and-history
+    program: is-ba
+    category: 'Digital Culture and Production: Digital Culture and History'
+    source_heading: 'Digital Culture and Production | A. Digital Culture and History: Choose One Course for Option 1, Choose 3 Courses for Option 2'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:7e9e57d2c41ce554a65fe3dc3225a5c62e11ee4e3447fe0ec6dda0fbaf0adf09
+    status: unverified
+    courses:
+      - key: INFO 2921
+      - key: INFO 3200
+      - key: INFO 4140
+      - key: INFO 4260
+      - key: INFO 4270
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: STS 4040
+  - id: is-ba.digital-culture-and-production-digital-production
+    program: is-ba
+    category: 'Digital Culture and Production: Digital Production'
+    source_heading: 'Digital Culture and Production | B. Digital Production: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:1b3a10201f11136ec78af94b66f684d94302c354a81c31441ec9df9a1e70974c
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 2300
+      - key: INFO 2310
+      - key: INFO 3152
+      - key: INFO 3300
+      - key: INFO 4320
+      - key: CS 4620
+      - key: CS 4758
+    unmapped_notes:
+      - Students must take the INFO version of INFO 3152. CS 3152 does not count towards the major.
+  - id: is-ba.digital-culture-and-production-media-art-design-students
+    program: is-ba
+    category: 'Digital Culture and Production: Media, Art, Design: Students Pursuing Option 1 for This Concentration'
+    source_heading: 'Digital Culture and Production | C. Media, Art, Design: Students Pursuing Option 1 for This Concentration: Choose Two Courses'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:c17974bcd0032b089363795dd581d33f8add00bb423798ca510c377b447bf89a
+    status: unverified
+    courses_required: 2
+    courses:
+      - key: INFO 3450
+      - key: INFO 3660
+      - key: INFO 4152
+      - key: INFO 4240
+      - key: INFO 4400
+      - key: INFO 4420
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: ART 3705
+      - key: ARTH 4151
+        conditions:
+          - kind: advisor_approval
+    unmapped_notes:
+      - Students must take the INFO version of INFO 4152. CS 4152 does not count towards the major.
+  - id: is-ba.information-ethics-law-and-policy-cases-topics
+    program: is-ba
+    category: 'Information Ethics, Law, and Policy: Cases/Topics'
+    source_heading: 'Information Ethics, Law, and Policy | C. Cases/Topics: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:a8a03163ae2e432b66d91921c7a5d31614072d4163689dc338d68bcc2fa1f84e
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: COMM 3190
+      - key: COMM 4940
+        conditions:
+          - kind: advisor_approval
+      - key: ENGRG 3605
+      - key: INFO 3170
+      - key: INFO 3200
+      - key: INFO 4145
+      - key: INFO 4210
+      - key: INFO 4260
+      - key: INFO 4390
+      - key: INFO 4561
+      - key: STS 4040
+  - id: is-ba.information-ethics-law-and-policy-frameworks-and
+    program: is-ba
+    category: 'Information Ethics, Law, and Policy: Frameworks and Institutions'
+    source_heading: 'Information Ethics, Law, and Policy | A. Frameworks and Institutions: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:a4436aed017f263328e51de3b0cfc51e0e446ee081857052d9e62b9b90927f45
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: COMM 4010
+      - key: INFO 3210
+      - key: INFO 4113
+      - key: INFO 4140
+      - key: INFO 4200
+      - key: INFO 4250
+      - key: INFO 4270
+      - key: INFO 4301
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: HADM 4890
+      - key: PUBPOL 3460
+  - id: is-ba.information-ethics-law-and-policy-methods-and-analysis
+    program: is-ba
+    category: 'Information Ethics, Law, and Policy: Methods and Analysis'
+    source_heading: 'Information Ethics, Law, and Policy | B. Methods and Analysis: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:84647109ad9427c6d1940fac34c785379f8df2800593aca81345b39a1a578e30
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 2921
+      - key: INFO 4240
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: PUBPOL 2300
+      - key: PUBPOL 2301
+  - id: is-ba.information-ethics-law-and-policy-tools-and-technical
+    program: is-ba
+    category: 'Information Ethics, Law, and Policy: Tools and Technical Domains'
+    source_heading: 'Information Ethics, Law, and Policy | D. Tools and Technical Domains: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:4b2e97dd02c85c849e1b2b103cb86b21766da2f17c8a15c54fd1bac57c1bb384
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3300
+      - key: INFO 3350
+      - key: INFO 3370
+      - key: INFO 4100
+      - key: INFO 4120
+      - key: INFO 4300
+      - key: INFO 4350
+  - id: is-ba.interactive-technologies-building-with-hardware
+    program: is-ba
+    category: 'Interactive Technologies: Building (with Hardware)'
+    source_heading: 'Interactive Technologies | A. Building (with Hardware): Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:0093bcb68766c60a54e14b99b3eec235f0022bbc64c1fde32271a21314797605
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 4120
+      - key: INFO 4320
+      - key: CS 4758
+  - id: is-ba.interactive-technologies-context-application-domains
+    program: is-ba
+    category: 'Interactive Technologies: Context/Application Domains'
+    source_heading: 'Interactive Technologies | C. Context/Application Domains: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:053f6b7df61b016031c71055ba92579a9437f83d94ad73262dde5b37ad989b3b
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 4152
+      - key: INFO 4310
+      - key: INFO 4410
+      - key: INFO 4430
+      - key: INFO 4505
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+    unmapped_notes:
+      - Students must take the INFO version of INFO 3152 and INFO 4152. CS 3152 and CS 4152 do not count towards the major.
+  - id: is-ba.interactive-technologies-working-with-data-software
+    program: is-ba
+    category: 'Interactive Technologies: Working with Data/Software'
+    source_heading: 'Interactive Technologies | B. Working with Data/Software: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:8a3647591b2b72ab804883a3d0475c093fcab93a34883d387ee681176fa6bc78
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3300
+      - key: INFO 4340
+      - key: INFO 4555
+      - key: CS 3780
+      - key: CS 4620
+      - key: CS 5150
+      - key: ORIE 3120
+      - key: ORIE 3741
+      - key: ORIE 4740
+      - key: STSCI 3740
+  - id: is-ba.math-courses
+    program: is-ba
+    category: Math Courses
+    source_heading: Programming and Math Requirements | Math Courses
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:f97ee2ce35570ec16a7ceae7956a1aca66bedce4e6d3a92727c84b31fa2e1a8a
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: MATH 1106
+      - key: MATH 1110
+      - key: MATH 1910
+  - id: is-ba.networks-crowds-and-markets-data
+    program: is-ba
+    category: 'Networks, Crowds, and Markets: Data'
+    source_heading: 'Networks, Crowds, and Markets | B. Data: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:8dce57c7f72dbe065c7a9e6e397e5cb25fac6d03c5d9e0d48fe426caa47295f3
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3300
+      - key: INFO 3950
+      - key: INFO 4300
+      - key: INFO 4350
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: CS 3780
+      - key: CS 4740
+      - key: ECON 3120
+      - key: ECON 3140
+  - id: is-ba.networks-crowds-and-markets-models
+    program: is-ba
+    category: 'Networks, Crowds, and Markets: Models'
+    source_heading: 'Networks, Crowds, and Markets | A. Models: Choose Two Courses'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:2862768cfe9f2c1acbe2d02a345ee40d0769c5cc5cc55463effaec25e01915ee
+    status: unverified
+    courses_required: 2
+    courses:
+      - key: INFO 4220
+      - key: INFO 4360
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: COMM 3150
+      - key: ECON 3810
+      - key: ECON 4020
+      - key: ECON 4610
+      - key: ECON 4620
+      - key: ECON 4660
+      - key: ORIE 4350
+      - key: SOC 3080
+  - id: is-ba.networks-crowds-and-markets-policy-values
+    program: is-ba
+    category: 'Networks, Crowds, and Markets: Policy/Values'
+    source_heading: 'Networks, Crowds, and Markets | C. Policy/Values: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:1d1b41b3dd1c86ef184133e2b7106d119741cc7d382f2358a8191d98541d78cb
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: COMM 4940
+        conditions:
+          - kind: advisor_approval
+      - key: INFO 4140
+      - key: INFO 4145
+      - key: INFO 4200
+      - key: INFO 4240
+      - key: INFO 4250
+      - key: INFO 4270
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+      - key: PUBPOL 3460
+      - key: SOC 3490
+  - id: is-ba.programming-courses
+    program: is-ba
+    category: Programming Courses
+    source_heading: Programming and Math Requirements | Programming Courses
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:071ca24cac7e530960bda8d744200a3d799c48b55cde3be4a262e91488ffcf2e
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: CS 1110
+      - key: CS 1112
+  - id: is-ba.statistics-courses
+    program: is-ba
+    category: Statistics Courses
+    source_heading: Programming and Math Requirements | Statistics Courses
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:b5033e29345533cc710529c4a7b22f6a1ccfdf7edb631958379d927f3486d4f2
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: ENGRD 2700
+      - key: STSCI 2200
+      - key: STSCI 3110
+  - id: is-ba.ux-user-experience-core-principles-of-design
+    program: is-ba
+    category: 'UX (User Experience): Core Principles of Design'
+    source_heading: 'UX (User Experience) | A. Core Principles of Design: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:b1221355c5e4fbc1096b10419526264bbf855abae0a10e7444c1c9f7489c1853
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3450
+      - key: INFO 4400
+      - key: INFO 4410
+      - key: INFO 4470
+  - id: is-ba.ux-user-experience-design-in-context
+    program: is-ba
+    category: 'UX (User Experience): Design in Context'
+    source_heading: 'UX (User Experience) | B. Design in Context: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:1a7d32a991fb59bacaf0e8e35b8e580de89bafe4e584aff7f4930c295d2ee4f4
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 2921
+      - key: INFO 4240
+      - key: INFO 4420
+      - key: INFO 4505
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+  - id: is-ba.ux-user-experience-knowing-the-technology
+    program: is-ba
+    category: 'UX (User Experience): Knowing the Technology'
+    source_heading: 'UX (User Experience) | D. Knowing the Technology: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:330463913c4da644b1fb90989833ff191345e706b6b56d7001b826b5e97ad68f
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 3152
+      - key: INFO 4152
+      - key: INFO 4310
+      - key: INFO 4320
+      - key: INFO 4340
+      - key: CS 5150
+    unmapped_notes:
+      - Students must take the INFO version of INFO 3152 and INFO 4152. CS 3152 and CS 4152 do not count towards the major.
+  - id: is-ba.ux-user-experience-knowing-the-user
+    program: is-ba
+    category: 'UX (User Experience): Knowing the User'
+    source_heading: 'UX (User Experience) | C. Knowing the User: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:084d442fe2d431141c51b8207815159f5a40bdbc7a1d80a9dd3953d0b53d8868
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: INFO 4125
+      - key: INFO 4430
+      - key: INFO 4450
+      - key: INFO 4490
+      - key: COMM 4380
+      - key: PSYCH 3420

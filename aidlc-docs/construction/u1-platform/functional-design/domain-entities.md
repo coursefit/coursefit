@@ -98,6 +98,8 @@ One JSON object per line. Only the allow-listed fields below can appear (Q14, BR
 | `latency_ms` | number | |
 | `deleted_count`, `result_count`, `question_count`, `weekly_count`, `dated_count`, `selection_count`, `applied_count` | `int` | Counts only. `applied_count` (migrations applied) was added in Code Generation. |
 | `sqlstate` | five-character Postgres error code | Added in Code Generation, for database errors. A code, never the error's text. |
+| `verified_count`, `unverified_count`, `removed_count` | `int` | Counts only. Added in U2 C4 Code Generation (2026-12-14) for the `catalog_rules_loaded` event (C4-NFR-O1). |
+| `rules_sha256` | `sha256:` plus 64 lowercase hex characters | The SHA-256 of the rule file's bytes, so a deploy can be traced to a rule file version. Added in U2 C4 Code Generation (2026-12-14, C4-NFR-O1). |
 | `model_id` | `str`, up to 100 characters | |
 | `cost_usd` | number | |
 | `used_fallback` | `bool` | |

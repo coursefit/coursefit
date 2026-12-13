@@ -1,0 +1,3 @@
+# Saved catalog pages are byte-exact test fixtures for the C4 scraper (source hashes and
+# selectors depend on them). Never convert line endings or treat them as text to normalize.
+packages/coursefit-cornell/tests/fixtures/catalog/*.html -text
