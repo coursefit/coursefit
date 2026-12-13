@@ -1,8 +1,8 @@
 """Unit tests: canonical, byte-stable rule-file output (BR-C4-SC-6; NFR Design §3)."""
 
-from c4_support import RULES_FILE, file_data, rule_data, rule_file
+from c4_support import file_data, rule_data, rule_file
 
-from coursefit_cornell.catalog.loader import load_rule_file, parse_rule_file
+from coursefit_cornell.catalog.loader import parse_rule_file
 from coursefit_cornell.catalog.writer import HEADER, dump_rule_file
 
 REVIEWED = rule_data(
@@ -76,12 +76,6 @@ def test_round_trip_and_byte_stability() -> None:
     assert reparsed == parsed
     assert dump_rule_file(reparsed) == once
     assert "É café – “quoted”" in once  # Unicode written as is
-
-
-def test_repository_rule_file_is_canonical() -> None:
-    """rules/2026-27.yaml is exactly what the writer produces (no hand formatting drift)."""
-    parsed = load_rule_file(RULES_FILE)
-    assert dump_rule_file(parsed).encode() == RULES_FILE.read_bytes()
 
 
 def test_file_data_helper_round_trips() -> None:

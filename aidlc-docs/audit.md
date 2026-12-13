@@ -933,3 +933,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 15 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 16
+**Timestamp**: 2026-12-13T23:01:30Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 16 done. CI guard test on the real rule file: strict load within the size cap, uniqueness, URL ownership, LD-6/LD-7/LD-10 completeness, the service would start, and the file is byte-identical to the writer's output. LD-9 is not checked here, per Question 1 A. Added a guard for the user's 2026-12-14 decision that no Interactive Technologies rule is verified, because its bulleted Required Course isn't scraped. 6 guard tests pass; ruff, format and strict mypy clean. No impact on requirements or stories.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 16 of 19 complete
+
+---
