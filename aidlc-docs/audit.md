@@ -744,3 +744,16 @@ saksham started working on other part of U2" (with two screenshots of notes from
 **Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements approved; NFR Design Steps 1-4
 
 ---
+
+## U2 C5 Roster Data - NFR Design Answers and Artifacts
+**Timestamp**: 2026-12-13T05:15:00Z
+**User Input**: "1 A: past 5 subjects in a row failing, Cornell is clearly down and the refresh would fail the 10% threshold anyway; stopping early keeps the previous snapshot and avoids hammering a struggling server
+2 A: twice a day means a failed run is retried 12 h later, still inside the 36 h alarm; Lambda's instant retries would only add load during a Cornell outage
+3 A: lazy loading keeps every cold start fast, and tools like list_plans never pay for the roster; only the first roster read on a new instance pays the ≤ 3 s load
+4 A: COPY writes about 4,000 rows in one fast statement, well inside the 60 s swap limit; batched INSERTs are slower and need many statements
+5 A: caps stop an oversized or corrupt response from exhausting Lambda memory; 20 MB and 2,000 classes are far above the real maximum (about 100 classes per subject), so only bad data trips them
+6 A: a session advisory lock frees itself if the Lambda dies, so there's never a stale lock; the connection sits idle during fetching, so U1's idle-in-transaction limit doesn't apply"
+**AI Response**: Recorded all 6 answers with reasons. Found that U1's Database has no COPY helper; designed a small new U1 method Database.copy_rows(table, columns, rows), pending Saksham's confirmation, with batched inserts as the documented fallback (Team Standing Rule 2; carry-back row 19). Wrote aidlc-docs/construction/u2-cornell/c5-roster/nfr-design/nfr-design-patterns.md (retries within the rate limit, early stop, fetch cutoff, schedule and job retries, fail closed, per-instance cache with lazy load and the request-path 2 s budget note, COPY swap order, response caps, egress, advisory lock, metrics, testing patterns) and logical-components.md (Mermaid diagram with text alternative, components, U6 wiring, teammate confirmations for Aditya, Saksham, Uday, Sai Vamsi). Rule 1 check: no requirement or story changes.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Design Steps 2-7 (awaiting approval)
+
+---

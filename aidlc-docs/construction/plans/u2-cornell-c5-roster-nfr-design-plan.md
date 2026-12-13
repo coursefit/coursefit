@@ -22,12 +22,12 @@
 
 ## Plan Steps
 - [x] 1. Analyze the approved functional design and NFR requirements
-- [ ] 2. Collect answers (letter plus reason, Team Standing Rule 3)
-- [ ] 3. Resolve any ambiguous answers
-- [ ] 4. Write `u2-cornell/c5-roster/nfr-design/nfr-design-patterns.md`
-- [ ] 5. Write `u2-cornell/c5-roster/nfr-design/logical-components.md`
-- [ ] 6. Record the items for teammates to confirm
-- [ ] 7. Check for changes to requirements, stories, `component-methods.md`, or the approved C5 design (Team Standing Rules 1 and 2)
+- [x] 2. Collect answers (letter plus reason, Team Standing Rule 3)
+- [x] 3. Resolve any ambiguous answers
+- [x] 4. Write `u2-cornell/c5-roster/nfr-design/nfr-design-patterns.md`
+- [x] 5. Write `u2-cornell/c5-roster/nfr-design/logical-components.md`
+- [x] 6. Record the items for teammates to confirm
+- [x] 7. Check for changes to requirements, stories, `component-methods.md`, or the approved C5 design (Team Standing Rules 1 and 2)
 
 ---
 
@@ -42,7 +42,7 @@ B) No. Always try every subject until the 7-minute cutoff.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: past 5 subjects in a row failing, Cornell is clearly down and the refresh would fail the 10% threshold anyway; stopping early keeps the previous snapshot and avoids hammering a struggling server
 
 ## Question 2
 When should the refresh run, and what happens after a failure?
@@ -53,7 +53,7 @@ B) Once a day, with Lambda's automatic retries left on
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: twice a day means a failed run is retried 12 h later, still inside the 36 h alarm; Lambda's instant retries would only add load during a Cornell outage
 
 ## Question 3
 When does a Lambda instance load the roster cache?
@@ -64,7 +64,7 @@ B) Eagerly at instance startup (U6 init), so no student request pays the load, a
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: lazy loading keeps every cold start fast, and tools like list_plans never pay for the roster; only the first roster read on a new instance pays the ≤ 3 s load
 
 ## Question 4
 How should the swap write about 4,000 course rows within the 60 s statement limit?
@@ -75,7 +75,7 @@ B) `executemany` in batches of 500 `INSERT`s, which is simpler but slower and ne
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: COPY writes about 4,000 rows in one fast statement, well inside the 60 s swap limit; batched INSERTs are slower and need many statements
 
 ## Question 5
 What limits should guard against an oversized or corrupted roster response?
@@ -86,7 +86,7 @@ B) No caps: trust the source
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: caps stop an oversized or corrupt response from exhausting Lambda memory; 20 MB and 2,000 classes are far above the real maximum (about 100 classes per subject), so only bad data trips them
 
 ## Question 6
 How is the "one refresh at a time" lock held?
@@ -97,4 +97,4 @@ B) A lease row in a table, with an expiry time. It survives connection drops but
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: a session advisory lock frees itself if the Lambda dies, so there's never a stale lock; the connection sits idle during fetching, so U1's idle-in-transaction limit doesn't apply
