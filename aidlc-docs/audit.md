@@ -885,3 +885,19 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 10 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 10 review
+**Timestamp**: 2026-12-13T22:41:31Z
+**User Input**: "Go on with Steps 11–19 with the file as it is. Don't add reading of bulleted course lists: the missing Interactive Technologies "Required Course" is not a demo category. Instead, record it as a known limitation in the code summary and the package README: bulleted required courses are not scraped, so no Interactive Technologies rule should be verified. Also add to the code summary a shortlist for the verification PR: business-minor.financial-accounting, business-minor.finance, business-minor.introduction-to-management, is-ba.programming-courses, is-ba.statistics-courses, is-ba.behavioral-science-social-data-analytics. Keep going without stopping between steps, and report at the end of Step 19."
+**AI Response**: Recorded the decision: keep rules/2026-27.yaml as generated and do not scrape bulleted lists. The known limitation (no Interactive Technologies rule may be verified) goes in code-summary.md and the package README in Step 18, together with the verification-PR shortlist of 6 rule IDs. Continuing with Steps 11–19 without stopping; the next report is at the end of Step 19.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation, user decision after the Step 10 report (A: keep the file as it is, because the missing list isn't a demo category)
+
+---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 11
+**Timestamp**: 2026-12-13T22:42:35Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 11 done. Wrote the C4 Hypothesis strategies (PBT-07), reusing U0's course_keys and courses. A trial run of 150 generated files (414 rules, 166 verified) round-tripped through dump_rule_file and parse_rule_file exactly. ruff and strict mypy are clean. No design decision affects requirements or stories.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 11 of 19 complete
+
+---
