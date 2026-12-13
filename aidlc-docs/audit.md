@@ -861,3 +861,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 7 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 8
+**Timestamp**: 2026-12-13T22:33:57Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 8 done. Implemented scrape_program (offline, Curriculum tab only, whole-sentence footnote phrase table). Design decisions documented before proceeding (Rule 2): HeadingText 1-200 for source_heading (LD-5, domain-entities), block detection, quantity, comment-row and footnote rules (BR-C4-SC-2), hash includes referenced footnote texts (SC-3), CandidateRule module location (to note in code-summary). No interface change: scrape_program(html, source_url, program) as in component-methods.md. Requirements/stories impact check (Rule 1): none. ruff, format and strict mypy are clean. Smoke: IS BA 29 rules (INFO 4940 entries carry advisor_approval; Electives carries the range note), Business minor 6, challenge page and empty input -> no_curriculum_tab, script content ignored.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 8 of 19 complete
+
+---

@@ -64,7 +64,7 @@ RuleFile
 | `id` | `RequirementId` | `{program}.{category-slug}`, for example `business-minor.financial-accounting` (Q11). Assigned once, never regenerated (BR-C4-ID-2). |
 | `program` | `ProgramId` | Must name a `Program` in the file |
 | `category` | `str` | Display name from the page heading, 1–120 printable characters (BR-C4-LD-5) |
-| `source_heading` | `str` | The exact normalized heading text the scraper matched. The merge uses it to find the rule again (BR-C4-SC-4). |
+| `source_heading` | `str` | The normalized heading path the scraper matched, parts joined by ` | ` (for example `Core Requirements | Financial Accounting`), 1–200 characters. The merge uses it to find the rule again (BR-C4-SC-4). |
 | `source_url` | `HttpsUrl` | Page URL, optionally with a `#fragment` for the category |
 | `source_hash` | `SourceHash` | `sha256:` plus 64 lowercase hex characters, from the normalized category block (BR-C4-SC-3, Q7) |
 | `status` | `RuleStatus` | `verified`, `unverified`, or `removed_from_source` (Q8) |

@@ -36,6 +36,7 @@ MAX_REVIEW_ENTRY_CONDITIONS: Final = 300
 MAX_NOTES: Final = 50
 MAX_COURSES_REQUIRED: Final = 20
 SHORT_TEXT_MAX: Final = 120
+HEADING_TEXT_MAX: Final = 200
 NOTE_TEXT_MAX: Final = 500
 
 ProgramId = Literal["is-ba", "business-minor"]
@@ -83,6 +84,8 @@ def _text_check(max_length: int) -> AfterValidator:
 
 ShortRuleText = Annotated[str, Field(max_length=4 * SHORT_TEXT_MAX), _text_check(SHORT_TEXT_MAX)]
 """Headings, category and program names, review ``basis``: 1–120 printable characters."""
+HeadingText = Annotated[str, Field(max_length=4 * HEADING_TEXT_MAX), _text_check(HEADING_TEXT_MAX)]
+"""``source_heading``: the heading path, 1–200 printable characters (Code Generation Step 8)."""
 NoteRuleText = Annotated[str, Field(max_length=4 * NOTE_TEXT_MAX), _text_check(NOTE_TEXT_MAX)]
 """Footnote texts: 1–500 printable characters (real footnotes reach 116)."""
 
@@ -237,7 +240,7 @@ class RequirementRule(CatalogModel):
     id: RequirementId
     program: ProgramId
     category: ShortRuleText
-    source_heading: ShortRuleText
+    source_heading: HeadingText
     source_url: CatalogUrl
     source_hash: SourceHash
     status: RuleStatus
