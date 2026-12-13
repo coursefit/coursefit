@@ -917,3 +917,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 13 of 19 complete
 
 ---
+
+## U2 Cornell (C4 Catalog Rules) - Code Generation Step 14
+**Timestamp**: 2026-12-13T22:54:10Z
+**User Input**: (none; continuing per the user's instruction of 2026-12-14: "go on through the plan without asking between steps ... Commit after each step.")
+**AI Response**: Step 14 done. Every FD §4 property is a Hypothesis test using the Step 11 strategies and the root conftest profiles (PBT-08/09). One generator fix while writing: a 'changed' category must draw a different source hash, since the same hash means the same page. No production code changed. CI profile run: 10 passed (64 s); dev profile with all C4 tests: 185 passed. ruff, format and strict mypy clean. No impact on requirements or stories.
+**Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation Step 14 of 19 complete
+
+---
