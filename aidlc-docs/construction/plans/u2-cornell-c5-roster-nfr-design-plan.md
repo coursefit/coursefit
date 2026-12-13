@@ -98,3 +98,6 @@ B) A lease row in a table, with an expiry time. It survives connection drops but
 C) Other (please describe after [Answer]: tag below)
 
 [Answer]: A: a session advisory lock frees itself if the Lambda dies, so there's never a stale lock; the connection sits idle during fetching, so U1's idle-in-transaction limit doesn't apply
+
+## Approval
+**NFR Design approved 2026-12-13**: A: every answer is reflected with its reason, and the only cross-unit change (`copy_rows`) has a documented fallback if Saksham declines.
