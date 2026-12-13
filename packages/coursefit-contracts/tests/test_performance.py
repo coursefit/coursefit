@@ -1,5 +1,6 @@
 """NFR-U0-P1: validating and serializing a maximum-size plan stays well under 50 ms."""
 
+import os
 import time
 from datetime import timedelta
 from uuid import uuid4
@@ -37,4 +38,5 @@ def test_max_plan_validates_and_serializes_quickly() -> None:
     for _ in range(runs):
         Plan.model_validate_json(payload).model_dump_json()
     per_run = timedelta(seconds=(time.perf_counter() - start) / runs)
-    assert per_run < timedelta(milliseconds=50), per_run
+    factor = float(os.environ.get("COURSEFIT_PERF_FACTOR", "1"))  # 2 on shared CI runners
+    assert per_run < timedelta(milliseconds=50) * factor, per_run

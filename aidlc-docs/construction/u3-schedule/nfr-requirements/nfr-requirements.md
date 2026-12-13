@@ -12,7 +12,7 @@ These are measured on a developer laptop with a plan at the U0 maximum size (100
 | NFR-U3-P3 | One `apply_selection` | ≤ 50 ms |
 | NFR-U3-P4 | `feasible_options` for one course with 1 × 20 × 20 sections (400 combinations before pruning) | ≤ 50 ms |
 
-Benchmark tests enforce these targets (`tests/test_performance.py`). They leave more than 50 seconds of the 60-second budget for retrieval and model calls.
+Benchmark tests enforce these targets (`tests/test_schedule_performance.py`). Each timing is the **best of 3 runs**. The targets apply on a developer laptop. **CI runs them with `COURSEFIT_PERF_FACTOR=2`**, because shared GitHub runners measured about 1.7× slower and noisy (P1 hit 1.01–1.06 s there against 0.60 s locally). That keeps a regression check without flaking at the threshold. *(Changed 2026-12-13 after master CI failed; decision A with reason "keeps the regression check"; Team Standing Rule 2.)* They leave more than 50 seconds of the 60-second budget for retrieval and model calls.
 
 ## Determinism and reliability
 - **NFR-U3-R1**: The same inputs always give the same outputs, including the order of combinations, conflicts, and explanations (BR-CB-4). U3 reads no clock, uses no randomness, and reads no environment.
