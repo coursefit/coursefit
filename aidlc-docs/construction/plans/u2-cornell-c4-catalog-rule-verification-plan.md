@@ -7,7 +7,7 @@
 
 ## Comparison with the published pages
 
-The agent compared each rule with the browser-saved pages in `packages/coursefit-cornell/tests/fixtures/catalog/` (saved 2026-12-13), because catalog.cornell.edu blocks automated requests. **The reviewer checks each row against the live pages before approval.**
+The agent compared each rule with the browser-saved pages in `packages/coursefit-cornell/tests/fixtures/catalog/` (saved 2026-12-13), because catalog.cornell.edu blocks automated requests. **The reviewer checks each row against the live pages before approval.** *Done 2026-12-14: Aryan checked both live pages; every row and every quoted condition matched.*
 
 | Rule | Courses and count in the file | Page | Match |
 |---|---|---|---|
@@ -46,7 +46,7 @@ A) On all three verified Business rules (Financial Accounting, Finance, Introduc
 B) On Financial Accounting only, as the shortlist suggests.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: The Overview tab's 12-unique-credits rule applies to every core course in the minor, not just Financial Accounting. (User: "All three Business rules, with the 12-unique-credit qualification"; the basis quotes the 12 unique credits.)
 
 ### Question 2: Do grade conditions from the page prose go in too?
 A) Yes, add them to all six rules.
@@ -56,7 +56,7 @@ A) Yes, add them to all six rules.
 B) No. Add only `unique_credit`, as the shortlist asks.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: The page states letter-grade and minimum-grade rules for every course, and students should see them as reminders. (User: "Statistics also requires C if used to declare the major": Statistics gets minimum_grade C, with a basis noting C if used to declare, otherwise C-; Programming C; Social Data Analytics C-; Business C.)
 
 ### Question 3: Shorten any IDs before verifying?
 IDs can't change once verified, because stored plans refer to them (BR-C4-ID-2).
@@ -65,18 +65,18 @@ A) Keep all six IDs as scraped. They're readable, the longest is 45 characters (
 B) Shorten `is-ba.behavioral-science-social-data-analytics` to `is-ba.social-data-analytics`.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: The scraped IDs are readable and under the length limit, and keeping them avoids extra changes.
 
 ## Steps
-- [ ] **Step 1**: Record the answers, each with a reason (Team Standing Rule 3).
-- [ ] **Step 2**: The reviewer checks the comparison table against the live pages.
-- [ ] **Step 3**: Edit `rules/2026-27.yaml`:
+- [x] **Step 1**: Record the answers, each with a reason (Team Standing Rule 3).
+- [x] **Step 2**: The reviewer checks the comparison table against the live pages.
+- [x] **Step 3**: Edit `rules/2026-27.yaml`:
   - `review.conditions`, each with a `basis` of at most 120 characters;
   - `status: verified`;
   - `verification: {verified_by: KilroyHere, verified_on: <date>}`.
   
   Keep the writer's exact format (`test_file_is_canonical`).
-- [ ] **Step 4**: Add the BR-C4-LD-9 test to `test_catalog_rule_file.py`: each program has 2–3 verified rules.
-- [ ] **Step 5**: Verify with ruff, mypy, and the C4 tests plus the full suite. Also check that `FileRuleCatalog.from_file` lists the six rules and that a match on AEM 2210 carries the `unique_credit` assumption (S8).
-- [ ] **Step 6**: Rule 1 check against the requirements and stories. Update the C4 code summary and log in `audit.md`.
-- [ ] **Step 7**: Commit, push, and open the PR against master. Tag Saksham (the user approved the tag). CI must pass.
+- [x] **Step 4**: Add the BR-C4-LD-9 test to `test_catalog_rule_file.py`: each program has 2–3 verified rules.
+- [x] **Step 5**: Verify with ruff, mypy, and the C4 tests plus the full suite. Also check that `FileRuleCatalog.from_file` lists the six rules and that a match on AEM 2210 carries the `unique_credit` assumption (S8).
+- [x] **Step 6**: Rule 1 check against the requirements and stories. Update the C4 code summary and log in `audit.md`.
+- [x] **Step 7**: Commit, push, and open the PR against master. Tag Saksham (the user approved the tag). CI must pass.
