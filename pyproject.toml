@@ -26,12 +26,14 @@ dev = [
     "coursefit-platform",
     "testcontainers[postgres]>=4.8,<5",
     "pytest-asyncio>=1.0,<2",
-    "boto3-stubs[secretsmanager]>=1.35,<2",
     # U2 Cornell (C4 catalog rules): package, test strategies, and PyYAML types for strict mypy.
     "coursefit-cornell[testing]",
     "types-PyYAML>=6.0.12,<7",
     # U2 Cornell (C5 roster data): offline HTTP mocks for the Class Roster API.
     "respx>=0.21,<1",
+    # U7 Admin CLI: the app itself, and Lambda client types for strict mypy.
+    "coursefit-admin",
+    "boto3-stubs[lambda,secretsmanager]>=1.35,<2",
 ]
 
 [tool.uv.sources]
@@ -39,6 +41,7 @@ coursefit-contracts = { workspace = true }
 coursefit-platform = { workspace = true }
 coursefit-schedule = { workspace = true }
 coursefit-cornell = { workspace = true }
+coursefit-admin = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
@@ -60,7 +63,7 @@ ignore = ["E501"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src"
+mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src:apps/admin-cli/src"
 exclude = ["^packages/coursefit-cornell/tests/conftest\\.py$"]
 
 [tool.pydantic-mypy]
@@ -73,7 +76,7 @@ testpaths = ["packages", "apps", "tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 # importlib mode doesn't put test folders on sys.path; U1's and C4's tests import their
 # helper modules (u1_support, c4_support) and conftest types by name.
-pythonpath = ["packages/coursefit-platform/tests", "packages/coursefit-cornell/tests"]
+pythonpath = ["packages/coursefit-platform/tests", "packages/coursefit-cornell/tests", "apps/admin-cli/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"

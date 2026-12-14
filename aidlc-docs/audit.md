@@ -1433,3 +1433,44 @@ Cross-owner open items, recorded in nfr-requirements.md §7: Aditya creates the 
 **Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements approved; Code Generation Part 1 started
 
 ---
+
+## U7 Admin CLI - Code Generation Plan (Part 1) and Approval Prompt
+**Timestamp**: 2026-12-14T17:16:40Z
+**User Input**: (see the NFR approval entry above: "order the steps so local mode for keys, catalog and roster is built first, and the admin Lambda handler, AdminTransport and AWS mode come last.")
+**AI Response**: Created aidlc-docs/construction/plans/u7-admin-cli-code-generation-plan.md with 16 steps:
+- Part A (local mode), Steps 1-10: skeleton; CLI core; U1 additions (configure_metrics, list_clients); keys; C4 check_rule_file; catalog; CI catalog check; roster inspect-fields; roster snapshot (local); local-mode checkpoint.
+- Part B, Steps 11-16: admin event and handler; AdminTransport; AWS mode; README; full verification; code summary.
+
+Three questions:
+- Q1: one PR or two (two recommended: local mode after Step 10).
+- Q2: how the U1 and C4 additions are committed.
+- Q3: where the Postgres test fixture comes from.
+
+Presented the plan for approval of Part 1. Code generation does not start until the questions are answered with reasons (Rule 3) and the plan is approved.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Part 1 (Steps 1-6 of the rules), awaiting approval
+
+---
+
+## U7 Admin CLI - Code Generation Plan Approval
+**Timestamp**: 2026-12-14T17:19:21Z
+**User Input**: "Answers: Q1 A: two PRs, the first after Step 10, because local mode is the demo fallback and should reach master early while AWS work can't block it. Q2 A: separate commits in this branch, with Uday asked to look at the Access change, because it's a small addition to code I own that U6 builds on. Q3 A: U7's own Postgres fixture module like C5's c5_db.py, so no shared fixture others rely on can break. I approve the plan. Start Step 1, and commit and push to u7-admin-cli at the Step 10 checkpoint."
+**AI Response**: Recorded the three answers with their reasons on the plan's [Answer]: lines (Rule 3). Plan approved, and Part 2 (Generation) started at Step 1. Commits: the U1 and C4 additions get their own commits (Q2 A), so work is committed locally at step boundaries and pushed at the Step 10 checkpoint, as instructed.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation plan approved; Part 2 started
+
+---
+
+## U7 Admin CLI - Code Generation Steps 1-2
+**Timestamp**: 2026-12-14T17:21:56Z
+**User Input**: (none)
+**AI Response**:
+- Step 1 (skeleton): apps/admin-cli; root dev group, sources, mypy_path and pytest pythonpath; boto3-stubs gains the lambda extra; CI mypy covers apps/admin-cli; `uv lock` added only coursefit-admin and mypy-boto3-lambda.
+- Step 2 (core): errors.py (code and exit table), output.py (the only terminal writer), runner.py (run flow, Context, Deps), cli.py (argparse tree with all seven commands, stubbed bodies); 17 tests pass; ruff and strict mypy clean.
+
+Rule 2 decisions, documented before Step 3:
+1. BR-U7-ER-2 and U7-NFR-S4 now say unexpected errors are logged at ERROR with U1's exception_type and frames (module:function:line). U1's logger takes an exception only through error(exc=...); the message is still never logged.
+2. New BR-U7-ER-5: usage errors use the one-line format and scrub the value argparse would echo.
+
+Rule 1: neither change affects requirements.md or stories.md.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Steps 1-2
+
+---

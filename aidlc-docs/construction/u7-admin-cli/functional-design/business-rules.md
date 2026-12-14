@@ -51,8 +51,9 @@ Rule IDs use the prefix `BR-U7-`. "Q" numbers refer to `aidlc-docs/construction/
 - **BR-U7-RS-7**: If `snapshot` is interrupted, the previous snapshot stays: the swap is one transaction (C5), and the advisory lock is released when the connection closes.
 
 ## Errors and logging (ER), Q11, Q12
+- **BR-U7-ER-5**: Usage errors use the same one-line format (`error: usage: <argparse message>`). The value the operator typed is replaced with `'...'` where argparse would echo it (invalid choice, invalid type value, unrecognized arguments), so a mistyped secret isn't printed back (OUT-2). *(Code Generation Step 2.)*
 - **BR-U7-ER-1**: Every failure prints exactly one line to stderr, `error: <code>: <safe message>`, from the table in domain-entities §7, and exits with that code's exit status. Tracebacks are never printed.
-- **BR-U7-ER-2**: An unexpected exception is `internal` (exit 1). Its class name, and nothing else, is logged at WARNING through U1's redacted logger.
+- **BR-U7-ER-2**: An unexpected exception is `internal` (exit 1). It is logged at ERROR through U1's redacted logger, as the `admin_internal_error` event. U1 adds only `exception_type` and `exception_frames` (`module:function:line`), never the message. *(Code Generation Step 2, 2026-12-14: U1's logger takes an exception only through `error(exc=...)`. The FD said "class name at WARNING".)*
 - **BR-U7-ER-3** (Q12): Logging is U1's `configure_logging(level=WARNING, stream=stderr)`. `--verbose` sets INFO. Everything logged passes U1's redaction allow-list. U1's existing `key_issued` and `key_revoked` events log the client ID only.
 - **BR-U7-ER-4**: Ctrl-C exits 130 with `error: interrupted`. Database work in progress rolls back.
 

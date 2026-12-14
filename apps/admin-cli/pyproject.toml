@@ -1,0 +1,27 @@
+[project]
+name = "coursefit-admin"
+version = "0.1.0"
+description = "CourseFit U7: the operator command-line tool (coursefit-admin). Not published; run from a checkout."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "coursefit-contracts",
+    # keys (Access, Database), logging and metrics.
+    "coursefit-platform",
+    # catalog (C4 loader, scraper, check) and roster (C5 client, mapping, refresher).
+    "coursefit-cornell",
+    # AWS mode: invokes the admin and roster-refresh Lambdas (U1's pin, U7-NFR-S8).
+    "boto3>=1.35,<2",
+]
+
+[project.scripts]
+coursefit-admin = "coursefit_admin.cli:main"
+
+[tool.uv.sources]
+coursefit-contracts = { workspace = true }
+coursefit-platform = { workspace = true }
+coursefit-cornell = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"
