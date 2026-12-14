@@ -7,6 +7,7 @@ members = [
     "coursefit-contracts",
     "coursefit-cornell",
     "coursefit-platform",
+    "coursefit-recommend",
     "coursefit-schedule",
     "coursefit-workspace",
 ]
@@ -253,6 +254,29 @@ requires-dist = [
 ]
 
 [[package]]
+name = "coursefit-recommend"
+version = "0.1.0"
+source = { editable = "packages/coursefit-recommend" }
+dependencies = [
+    { name = "coursefit-contracts" },
+    { name = "coursefit-cornell" },
+    { name = "coursefit-platform" },
+    { name = "coursefit-schedule" },
+    { name = "httpx" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "coursefit-contracts", editable = "packages/coursefit-contracts" },
+    { name = "coursefit-cornell", editable = "packages/coursefit-cornell" },
+    { name = "coursefit-platform", editable = "packages/coursefit-platform" },
+    { name = "coursefit-schedule", editable = "packages/coursefit-schedule" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "pydantic", specifier = ">=2.9,<3" },
+]
+
+[[package]]
 name = "coursefit-schedule"
 version = "0.1.0"
 source = { editable = "packages/coursefit-schedule" }
@@ -283,6 +307,7 @@ dev = [
     { name = "coursefit-contracts", extra = ["testing"] },
     { name = "coursefit-cornell", extra = ["testing"] },
     { name = "coursefit-platform" },
+    { name = "coursefit-recommend" },
     { name = "coursefit-schedule", extra = ["testing"] },
     { name = "hypothesis" },
     { name = "mypy" },
@@ -303,6 +328,7 @@ dev = [
     { name = "coursefit-contracts", extras = ["testing"], editable = "packages/coursefit-contracts" },
     { name = "coursefit-cornell", extras = ["testing"], editable = "packages/coursefit-cornell" },
     { name = "coursefit-platform", editable = "packages/coursefit-platform" },
+    { name = "coursefit-recommend", editable = "packages/coursefit-recommend" },
     { name = "coursefit-schedule", extras = ["testing"], editable = "packages/coursefit-schedule" },
     { name = "hypothesis", specifier = ">=6.100,<7" },
     { name = "mypy", specifier = ">=1.13,<2" },

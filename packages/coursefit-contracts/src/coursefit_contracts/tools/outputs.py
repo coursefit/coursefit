@@ -2,7 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
 from pydantic import AfterValidator, AwareDatetime, Field, HttpUrl, TypeAdapter, model_validator
 
@@ -158,7 +158,8 @@ TurnResult = Annotated[
 ]
 """What ``say`` and ``get_recommendations`` return, discriminated on ``kind``."""
 
-TURN_RESULT_ADAPTER: TypeAdapter[TurnResult] = TypeAdapter(TurnResult)
+# Pydantic accepts the annotated union at runtime. Narrow its static type for mypy.
+TURN_RESULT_ADAPTER: TypeAdapter[TurnResult] = TypeAdapter(cast(type[TurnResult], TurnResult))
 """Validate or serialize a lone TurnResult."""
 
 

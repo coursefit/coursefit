@@ -103,6 +103,8 @@ One JSON object per line. Only the allow-listed fields below can appear (Q14, BR
 | `snapshot_id`, `course_count`, `subject_count`, `failed_count`, `skipped_count`, `carried_count`, `request_count` | `int` | Counts only. Added in U2 C5 Code Generation (2026-12-14). |
 | `rules_sha256` | `sha256:` plus 64 lowercase hex characters | The SHA-256 of the rule file's bytes, so a deploy can be traced to a rule file version. Added in U2 C4 Code Generation (2026-12-14, C4-NFR-O1). |
 | `model_id` | `str`, up to 100 characters | |
+| `model_task`, `model_outcome` | Fixed U4 task and attempt outcome values | Model attempt events |
+| `input_tokens`, `output_tokens` | Nonnegative integers | Included when reported by the provider |
 | `cost_usd` | number | |
 | `used_fallback` | `bool` | |
 | `bucket` | `RateLimitBucket`, or `auth_failures` | `auth_failures` is the failed-login block: `RateLimited("auth_failures")` from `authenticate` (Code Generation) |
