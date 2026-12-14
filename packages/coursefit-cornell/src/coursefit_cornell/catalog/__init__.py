@@ -4,8 +4,8 @@ Runtime (U4, U5, U6): ``FileRuleCatalog`` implements ``RuleCatalog``
 (``list_supported``, ``get``, ``eligible_course_ids``, ``match``). U6 builds it once
 per instance with ``FileRuleCatalog.from_file`` (fail closed on a bad file).
 
-Offline (U7): ``load_rule_file``, ``dump_rule_file``, and the scraper in
-``coursefit_cornell.catalog.scraper``.
+Offline (U7): ``load_rule_file``, ``dump_rule_file``, ``check_rule_file`` (BR-C4-LD-9), and the
+scraper in ``coursefit_cornell.catalog.scraper``.
 """
 
 from coursefit_cornell.catalog.catalog import (
@@ -14,6 +14,7 @@ from coursefit_cornell.catalog.catalog import (
     FileRuleCatalog,
     RuleCatalog,
 )
+from coursefit_cornell.catalog.check import ProgramCheck, RuleFileCheck, check_rule_file
 from coursefit_cornell.catalog.conditions import ConditionKind, LetterGrade
 from coursefit_cornell.catalog.errors import (
     CatalogError,
@@ -51,6 +52,7 @@ __all__ = [
     "LetterGrade",
     "NotACatalogPageError",
     "Program",
+    "ProgramCheck",
     "ProgramId",
     "RequirementRule",
     "Review",
@@ -59,11 +61,13 @@ __all__ = [
     "RuleCatalog",
     "RuleCondition",
     "RuleFile",
+    "RuleFileCheck",
     "RuleFileError",
     "RuleMatch",
     "RuleStatus",
     "ScrapeConflictError",
     "Verification",
+    "check_rule_file",
     "dump_rule_file",
     "load_rule_file",
 ]

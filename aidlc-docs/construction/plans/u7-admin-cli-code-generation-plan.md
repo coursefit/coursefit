@@ -80,7 +80,7 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - `config.LocalMode` from `COURSEFIT_DB_*`, with the `sslmode` rule (FD CF-3) and `not_configured` naming the missing variables.
   - `issue`, `revoke` and `list` bodies take an `Access`, so the same bodies serve the Lambda in Step 11.
   - Tests: E1 to E7; property "stdout is exactly the key; stderr never contains it" (PBT-03); E5 on Postgres.
-- [ ] **Step 5. C4 addition** (own commit).
+- [x] **Step 5. C4 addition** (own commit).
   - `check_rule_file(rule_file) -> RuleFileCheck` in `coursefit_cornell.catalog.check`, exported.
   - Rewrite `test_ld9_each_program_has_two_to_three_verified_rules` to call it.
   - Unit tests for the 1, 2, 3 and 4 verified cases and a program with no rules.
