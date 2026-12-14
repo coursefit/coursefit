@@ -1255,3 +1255,17 @@ Committed on branch u2-complete, pushed, and opened a PR against master.
 **Context**: CONSTRUCTION - U2 Cornell complete (C4, C5 and C4 rule verification merged)
 
 ---
+
+## Requirements Change - FR-2.3 Wording
+**Timestamp**: 2026-12-14T16:42:17Z
+**User Input**: "Yes: update FR-2.3 to \"The team chooses them and records them with their source URLs before the demo.\" The current \"before construction\" is no longer true, since the categories were picked during C4 Code Generation, and the requirements should match what happened. Add it to PR #14 and log the decision with this reason in audit.md. Then I'll review and merge."
+**AI Response**: Approved requirements edit (Rule 1). In aidlc-docs/inception/requirements/requirements.md, FR-2.3's last sentence changed:
+- from: "The team chooses them before construction and records them with their source URLs."
+- to: "The team chooses them and records them with their source URLs before the demo."
+
+Reason (the user's): "before construction" is no longer true, since the categories were picked during C4 Code Generation, and the requirements should match what happened.
+
+The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged and met by the six rules verified in PR #13. No other document uses the old wording. US-7.3 does not say when the categories are chosen, so stories.md needs no change. Added to PR #14 (branch u2-complete) for the user's review.
+**Context**: CONSTRUCTION - requirements wording aligned with what happened (FR-2.3)
+
+---
