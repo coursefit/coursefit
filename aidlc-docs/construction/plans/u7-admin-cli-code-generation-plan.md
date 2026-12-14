@@ -98,10 +98,40 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - The body takes its source from `Deps.roster_client` and its repository and lock from `Deps.snapshot_store` (as built: two factories rather than one `SnapshotDeps`), so tests inject fakes. Production builds `RosterClient`, `PostgresRosterRepository(db)` and `AdvisoryLock(db)` (FD RS-4).
   - `--deadline-minutes` is 2 to 15, default 10.
   - Tests: E15 (swapped, failed, already running, with the in-memory repository and `NullLock`), E16, and one Postgres run with a fake source.
-- [ ] **Step 10. Local-mode checkpoint.**
+- [x] **Step 10. Local-mode checkpoint.**
   - Run ruff, ruff format, strict mypy (U0 to U3, U7), `pytest` (`ci` profile, with Postgres) and pip-audit.
   - Run every local command by hand against a local Postgres 17, with placeholder credentials in the shell only.
   - Record the results in the plan (Question 1 decides whether a PR opens here).
+
+#### Step 10 checkpoint results (2026-12-14, Python 3.12, uv 0.11, Docker Postgres 17)
+
+| Check | Result |
+|---|---|
+| `uv lock --check`, `uv sync --locked --all-packages` | OK. The lock adds only `coursefit-admin` and `mypy-boto3-lambda` |
+| `ruff check .`, `ruff format --check .` | Passed (149 files) |
+| Strict mypy, U0, U1, U2, U3, U7 (as CI runs it, fresh cache) | No issues in 146 files. A stale local `.mypy_cache` showed 2 false U0 errors; a fresh cache shows none. |
+| Whole-workspace `pytest` (`HYPOTHESIS_PROFILE=ci`, `CI=1`, Postgres) | **739 passed**, 0 failed. U7 has 57 tests. |
+| `pip-audit --skip-editable` | No known vulnerabilities |
+| `coursefit-admin catalog check rules/2026-27.yaml` | `ok`, exit 0 |
+
+**Manual runs** against a throwaway local Postgres 17, bootstrapped and migrated with U1's functions. The passwords were random, kept in a 0600 scratch file, never printed, and deleted afterwards along with the container.
+
+| Command | Result | Target |
+|---|---|---|
+| `keys issue --label manual-check` | Exit 0. stdout is exactly one well-formed key, which is absent from stderr. stderr has the ID, label, time and warning. 0.53 s. | P3 ≤ 5 s ✓ |
+| `keys list` / `keys revoke` ×2 / list again | The header and a row; revoke idempotent; `revoked_at` filled in | ✓ |
+| `keys revoke` with an unknown client; wrong password | Exit 1 `not_found`; exit 3 `db_unavailable` (only U1's redacted `db_auth_retry` warning) | ✓ |
+| `catalog scrape` on both saved pages, into a copy of the real file | `unchanged: 29` and `unchanged: 6`; the copy is **byte-identical** to `rules/2026-27.yaml` (US-7.2). 0.5 to 0.6 s. | P2 ≤ 5 s ✓ |
+| `catalog check rules/2026-27.yaml` | The FD example exactly; exit 0; 0.36 s including uv | P1 ≤ 1 s ✓ |
+| `catalog scrape --html https://...` | Exit 2 `html_must_be_a_saved_file` | ✓ |
+| `roster inspect-fields --term SP27` (**live** API) | 217 classes (INFO 72, CS 98, STSCI 47), all mapped; no missing or new keys; 3 requests; 2.65 s | P4 ≈ 1 s per subject ✓ |
+| `roster snapshot --term SP27` (**live** API, into the local database) | `swapped`: 173 subjects, 4,621 classes fetched, 14 skipped (`invalid_model`, 0.3%), **174 requests in 174.2 s**, 4,607 courses | FR-7.4 ✓; bounded by the 10-minute deadline ✓ |
+
+**Raised with teammates:**
+- **Aryan (C5).**
+  - `field-mapping.md` doesn't name the section keys `exploreCriteriaIds` and `instrModeDescrshort`, which real SP27 data carries. U7 ignores both; the doc is his to update.
+  - 14 of 4,621 live classes are skipped as `invalid_model`. That is within C5's 5% tolerance, but `inspect-fields` reports drift for any subject that contains one.
+- **Uday (U6).** `Access` gained `list_clients` (Q2 A). Any other `Access` implementation must add it.
 
 ### Part B: admin Lambda and AWS mode
 

@@ -1474,3 +1474,39 @@ Rule 1: neither change affects requirements.md or stories.md.
 **Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Steps 1-2
 
 ---
+
+## U7 Admin CLI - Code Generation Steps 3-10 (Part A, local mode) and Checkpoint
+**Timestamp**: 2026-12-14T17:42:01Z
+**User Input**: (none since the plan approval; the user asked to commit and push at the Step 10 checkpoint)
+**AI Response**: Steps 3-10 done, each committed locally. The U1 and C4 additions have their own commits (Q2 A).
+- Step 3 (U1): Access.list_clients and ClientInfo (PostgresAccess and FakeAccess); configure_metrics. 121 U1 tests pass on Postgres.
+- Step 4: keys issue, revoke and list in local mode; U7's own Postgres fixture (Q3 A).
+- Step 5 (C4): check_rule_file; the LD-9 test now calls it. 303 non-db U2 tests pass.
+- Steps 6-7: catalog scrape and catalog check; fixture rule files; the CI catalog check step.
+- Step 8: roster inspect-fields drift check.
+- Step 9: roster snapshot in local mode.
+- Step 10: checkpoint, with results recorded in the plan.
+  - Whole workspace: 739 passed, 0 failed (ci profile, Postgres).
+  - ruff, format, strict mypy (146 files, fresh cache) and pip-audit are clean.
+  - Every local command was run by hand against a throwaway Postgres 17, including a live inspect-fields (217 classes) and a live snapshot (174 requests in 174.2 s; 4,607 courses).
+
+Rule 2 decisions during these steps, each documented before the next step:
+- configure_metrics gained a "stdout" default (component-methods.md, FD domain-entities §5), so Lambda behavior and U1's capture-based tests are unchanged.
+- keys list prints tab-separated rows under a header (FD domain-entities §3).
+- BR-U7-SC-2 warning wording corrected: one reset verified rule doesn't always fail catalog check (3 to 2 verified still passes). Found by test E9.
+- inspect-fields baseline adds section.exploreCriteriaIds and section.instrModeDescrshort, which are present in real SP27 data but not named in field-mapping.md (FD domain-entities §4). Raised with Aryan; his doc was not edited.
+- The snapshot seam is two Deps factories (roster_client, snapshot_store) instead of one SnapshotDeps (plan Step 9 text updated).
+- A Hypothesis case showed that a label starting with "-" needs --label=VALUE (argparse). Tested; to be noted in the README (Step 14).
+
+Rule 1 check: none of these changes affects requirements.md or stories.md. US-7.1 (key printed once, hash only, revocation), US-7.2 (same file on unchanged pages: confirmed byte-identical on the real pages), US-7.3 (verified-only gate) and US-7.4 (snapshot, at most 1 request per second) are met in local mode. Their criteria will be proposed for ticking at Step 16, after AWS mode.
+
+Items raised with teammates:
+- Aryan: the two unlisted section keys, and 14 live classes skipped as invalid_model.
+- Uday: the Access protocol change (list_clients).
+
+Housekeeping: started Docker Desktop (it wasn't running) for the Postgres tests. The throwaway container and its scratch credentials were removed after the manual runs.
+
+Committed and pushed to u7-admin-cli. PR 1 (Q1 A) is not opened yet; awaiting the user's go-ahead.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Part A complete (Steps 1-10)
+
+---
