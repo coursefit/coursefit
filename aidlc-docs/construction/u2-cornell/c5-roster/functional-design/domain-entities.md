@@ -17,7 +17,7 @@ These are Pydantic models with **`extra="ignore"`**. The roster sends many field
 |---|---|---|
 | `FieldMap` | `version: str`, `async_modes: frozenset[str]` | `SP27_FIELD_MAP` = version `SP27-2026-12-12`, async modes `{"AD"}`. Passed to `map_class` (component-methods signature). |
 | `MappingError` | `reason: SkipReason` | Raised by `map_class` for a class that can't become a valid `Course` (FD Q3) |
-| `SkipReason` | enum | `bad_course_id`, `bad_catalog_number`, `bad_time`, `bad_pattern`, `bad_date`, `bad_credits`, `bad_component`, `too_long`, `invalid_model` (U0 validation failed for another reason) |
+| `SkipReason` | enum | `bad_raw` (the class object lacks fields C5 needs), `bad_course_id`, `bad_catalog_number`, `bad_time`, `bad_pattern`, `bad_date`, `bad_credits`, `bad_component`, `invalid_model` (U0 validation failed for another reason). *Code Generation: `bad_raw` added; `too_long` removed, because over-long text is truncated (BR-C5-MP-7), not skipped.* |
 
 ## Snapshot and reporting
 | Type | Fields | Notes |
@@ -41,7 +41,8 @@ Retention: the active snapshot and the one before it are kept, and older snapsho
 ```python
 class RosterClient:                                         # httpx; at most 1 request/s per process (BR-C5-RL)
     async def subjects(self, roster: str) -> list[str]
-    async def search_classes(self, roster: str, subject: str) -> list[RawClass]
+    async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]   # raw class objects
+def parse_raw_class(obj: Mapping[str, Any]) -> RawClass     # raises MappingError(BAD_RAW); one bad class skips alone
 
 def map_class(raw: RawClass, field_map: FieldMap = SP27_FIELD_MAP) -> Course   # raises MappingError
 
@@ -51,14 +52,17 @@ class RosterRepository(Protocol):
     async def resolve_cross_listing(self, term: str, key: CourseKey) -> CourseId | None
     async def linked_listings(self, term: str, course_id: CourseId) -> list[Course]   # new (FD Q8)
     async def snapshot_info(self, term: str) -> SnapshotInfo | None                    # new (monitoring)
-    async def replace_snapshot(self, term: str, courses: list[Course],
-                               carry_forward_subjects: Sequence[str] = ()) -> SnapshotInfo  # atomic swap
+    async def replace_snapshot(self, term: str, courses: Sequence[Course],
+                               carry_forward_subjects: Sequence[str] = (), *,
+                               skipped_classes: int = 0, subject_count: int | None = None,
+                               deadline: timedelta = ...) -> SnapshotInfo   # atomic swap
 
 class PostgresRosterRepository(RosterRepository)    # uses U1 Database
 class InMemoryRosterRepository(RosterRepository)    # stub and tests; built from a list[Course] (U0 fixtures)
 
-class RosterRefresher:
+class RosterRefresher:                               # RosterRefresher(client, repository, *, lock=AdvisoryLock(db))
     async def refresh(self, term: str, *, deadline: timedelta) -> RefreshReport   # advisory-locked (FD Q9)
+class AdvisoryLock(db) / NullLock                    # the RefreshLock protocol: try_acquire(), release()
 ```
 
 **Changes from `component-methods.md`**, recorded for the carry-back:
@@ -66,3 +70,4 @@ class RosterRefresher:
 - `linked_listings` and `snapshot_info` are new.
 - `replace_snapshot` takes `carry_forward_subjects` (FD Q7).
 - `refresh` takes a `deadline`, per U1's job-transaction rule.
+- *Code Generation (2026-12-14):* `search_classes` returns raw class objects and `parse_raw_class` parses each one separately, so one malformed class can't fail its whole subject. `replace_snapshot` also takes `skipped_classes`, `subject_count`, and `deadline` (keyword-only) so the snapshot row records the refresh's counts. The refresher's lock is pluggable (`AdvisoryLock` in production, `NullLock` for the in-memory repository and tests). U1 gained the C5 log fields and seven `roster_*` metrics in its allow-list and registry (U1 domain-entities.md).

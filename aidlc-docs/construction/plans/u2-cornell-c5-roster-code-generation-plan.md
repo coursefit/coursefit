@@ -52,19 +52,19 @@ aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md
   - grants that match `0004_app_grants.sql`
   - idempotent, like U1's migrations
 - [x] **Step 3: `Database.copy_rows`** (U1, for Saksham's review). It runs `COPY ... FROM STDIN` in the current transaction, with identifiers quoted by `psycopg.sql`. It's a separate commit, so it's easy to review or revert. If Saksham declines it, `postgres.py` switches to the documented batched-insert fallback.
-- [ ] **Step 4: Raw models and mapping.** Write `raw.py` and `mapping.py`, covering BR-C5-MP-1 to MP-9 and every rule in `field-mapping.md`.
-- [ ] **Step 5: Client.** Write `client.py`: `RateLimiter` with an injectable clock and sleeper, plus retries, backoff, the streaming 20 MB cap, the envelope check, and the User-Agent (BR-C5-RL-1, RL-3; NFR-C5-H1 to H4; NFR Design 1.1, 3.1).
-- [ ] **Step 6: Repository protocol and in-memory repository.** Write `repository.py`, covering BR-C5-RD-1 to RD-5 and the index helpers shared with Postgres.
-- [ ] **Step 7: Postgres repository.** Write `postgres.py`:
+- [x] **Step 4: Raw models and mapping.** Write `raw.py` and `mapping.py`, covering BR-C5-MP-1 to MP-9 and every rule in `field-mapping.md`.
+- [x] **Step 5: Client.** Write `client.py`: `RateLimiter` with an injectable clock and sleeper, plus retries, backoff, the streaming 20 MB cap, the envelope check, and the User-Agent (BR-C5-RL-1, RL-3; NFR-C5-H1 to H4; NFR Design 1.1, 3.1).
+- [x] **Step 6: Repository protocol and in-memory repository.** Write `repository.py`, covering BR-C5-RD-1 to RD-5 and the index helpers shared with Postgres.
+- [x] **Step 7: Postgres repository.** Write `postgres.py`:
   - the per-instance cache keyed by snapshot ID, loaded lazily on the first read
   - the swap transaction (in the NFR Design 2.2 order), carry-forward, and retention
   - BR-C5-SW-1 to SW-3, and the `roster_snapshot_age_hours` and `roster_cache_load_ms` metrics
-- [ ] **Step 8: Refresher.** Write `refresher.py`:
+- [x] **Step 8: Refresher.** Write `refresher.py`:
   - the advisory lock, subjects, per-subject fetch, mapping and skip counting
   - early stop after 5 subjects in a row fail, the 7-minute cutoff, and the deadline check
   - the thresholds, the swap, the counts-only report, and metrics
   - BR-C5-RF-1 to RF-7; NFR Design 1.2, 1.3, 4, 5
-- [ ] **Step 9: Public API.** Write `roster/__init__.py` with `__all__`.
+- [x] **Step 9: Public API.** Write `roster/__init__.py` with `__all__`.
 - [ ] **Step 10: Fixtures.** Trim about 12 real SP27 classes (the example cases in business-logic-model.md, section 4) and a subjects list into `tests/fixtures/roster/`, with a README giving the source URL, date, and the note that it's public data.
 - [ ] **Step 11: Strategies.** Write `testing/roster_strategies.py`: `RawClass` generators in the real SP27 shape (PBT-07).
 - [ ] **Step 12: Unit and example tests.**
