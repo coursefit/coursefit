@@ -30,7 +30,7 @@ async def _setting(db: Database, name: str) -> str:
 # ------------------------------------------------------------------ migrations (9.4)
 async def test_migrations_applied_from_empty_and_idempotent(db_env: DbEnv) -> None:
     assert db_env.applied_at_start == [m.version for m in load_migrations()]
-    assert db_env.applied_at_start == ["0001", "0002", "0003", "0004"]
+    assert db_env.applied_at_start == ["0001", "0002", "0003", "0004", "0005"]  # 0005: U2 C5 roster
     assert await run_migrations(db_env.migrator) == []
     rows = await db_env.migrator.fetch_all("SELECT version FROM schema_migrations ORDER BY 1")
     assert [r["version"] for r in rows] == db_env.applied_at_start

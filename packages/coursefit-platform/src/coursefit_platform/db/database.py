@@ -9,7 +9,7 @@ fails. A statement is never retried once it has been sent.
 
 import asyncio
 import contextlib
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Iterable, Sequence
 from datetime import timedelta
 from importlib.resources import files
 from pathlib import Path
@@ -191,6 +191,27 @@ class Database:
         async with conn.cursor(row_factory=dict_row) as cur:
             await cur.execute(sql, params)
             return await cur.fetchall()
+
+    async def copy_rows(
+        self, table: str, columns: Sequence[str], rows: Iterable[Sequence[object]]
+    ) -> int:
+        """Bulk-load ``rows`` into ``table`` with ``COPY ... FROM STDIN``; return the row count.
+
+        Added for U2 C5's roster snapshot swap (C5 NFR Design 2.2, reviewed by U1). It runs
+        on the current connection, so inside ``transaction()`` it is part of that
+        transaction. Identifiers are quoted with ``psycopg.sql``; values travel as COPY data,
+        never as SQL text (SECURITY-05).
+        """
+        conn = self._require()
+        statement = sql.SQL("COPY {} ({}) FROM STDIN").format(
+            sql.Identifier(table), sql.SQL(", ").join(sql.Identifier(c) for c in columns)
+        )
+        count = 0
+        async with conn.cursor() as cur, cur.copy(statement) as copy:
+            for row in rows:
+                await copy.write_row(row)
+                count += 1
+        return count
 
     async def execute_script(self, script: str | sql.Composed) -> None:
         """Run trusted SQL from the package (migrations, bootstrap) with no bound parameters."""
