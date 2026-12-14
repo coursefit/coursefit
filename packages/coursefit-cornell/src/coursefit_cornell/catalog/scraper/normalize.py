@@ -11,7 +11,7 @@ from coursefit_cornell.catalog.models import normalize_text
 MAX_ID_LENGTH: Final = 64
 _NOT_SLUG = re.compile(r"[^a-z0-9]+")
 _EDITION = re.compile(r"\b([0-9]{4})-([0-9]{4})\s+Edition\b")
-_COURSE_CODE = re.compile(r"\b([A-Z]{2,6})\s([0-9]{4}[A-Z]?)(?![\w-])")
+_COURSE_CODE = re.compile(r"\b([A-Z]{2,8})\s([0-9]{4}[A-Z]?)(?![\w-])")
 """A code; ``INFO 3000-level`` is a range, not INFO 3000."""
 
 

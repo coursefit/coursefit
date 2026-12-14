@@ -115,7 +115,7 @@ def page_url(url: str) -> str:
 
 
 # ---------------------------------------------------------------- course keys
-_COURSE_KEY_TEXT = re.compile(r"^([A-Z]{2,6}) ([0-9]{4}[A-Z]?)$")
+_COURSE_KEY_TEXT = re.compile(r"^([A-Z]{2,8}) ([0-9]{4}[A-Z]?)$")
 
 
 def parse_course_key(value: Any) -> Any:
