@@ -8,28 +8,35 @@ Commands are listed in build order (keys, then catalog, then roster).
 
 | Command | Arguments | Wraps | Needs | Stories |
 |---|---|---|---|---|
-| `keys issue` | `--label <text>` (1 to 64 characters, no control characters, BR-KEY-5) | U1 `Access.issue_key` | Database | US-7.1 |
-| `keys revoke` | `--client <uuid>` | U1 `Access.revoke_key` | Database | US-7.1 |
-| `keys list` | none | U1 `Access.list_clients` (**new**, §5) | Database | US-7.1 (Q5) |
+| `keys issue` | `--label <text>` (1 to 64 characters, no control characters, BR-KEY-5) | U1 `Access.issue_key` | Database (local) or admin Lambda (AWS) | US-7.1 |
+| `keys revoke` | `--client <uuid>` | U1 `Access.revoke_key` | Database (local) or admin Lambda (AWS) | US-7.1 |
+| `keys list` | none | U1 `Access.list_clients` (**new**, §5) | Database (local) or admin Lambda (AWS) | US-7.1 (Q5) |
 | `catalog scrape` | `--program is-ba\|business-minor`, `--html <saved file>`, `[--rules <path>]` (default `rules/2026-27.yaml`) | C4 `scrape_into_file`, `load_rule_file` | Files only | US-7.2 |
 | `catalog check` | `[<rules path>]` (default `rules/2026-27.yaml`) | C4 `load_rule_file`, `check_rule_file` (**new**, §5) | Files only | US-7.3 |
 | `roster inspect-fields` | `--term SP27`, `[--subject <code>]...` (repeatable; default INFO, CS, STSCI) | C5 `RosterClient.search_classes`, `parse_raw_class`, `map_class` | Network (classes.cornell.edu) | US-7.4 (FR-7.5) |
-| `roster snapshot` | `--term SP27`, `[--deadline-minutes <2..15>]` (default 10) | C5 `RosterRefresher` with `PostgresRosterRepository` and `AdvisoryLock` | Database and network | US-7.4 |
+| `roster snapshot` | `--term SP27`, `[--deadline-minutes <2..15>]` (default 10) | C5 `RosterRefresher` with `PostgresRosterRepository` and `AdvisoryLock` (local); async invoke of the roster-refresh Lambda (AWS) | Database and network (local) or the refresh Lambda (AWS) | US-7.4 |
 
 Global option: `--verbose` (Q12). There is no `--debug` option (Q11), and no option takes a secret (Q3).
 
 The `catalog` commands never touch the database or AWS (Q2). No command fetches catalog.cornell.edu (FR-7.1). Only the `roster` commands make network requests, and only to the public Class Roster API.
 
-## 2. Run configuration (`DatabaseSource`, Q3)
+## 2. Run configuration (`RunMode`, FD Q3, revised by NFR Q1 to Q3)
 
-This is read from the environment, and only by commands that need the database. Exactly one mode must be configured.
+> **Revised 2026-12-14 in U7 NFR Requirements (Rule 2).** FD Q3 A's AWS mode had the laptop read the app secret and connect to RDS. The U1 handoff rules that out: RDS is private, accepts 5432 only from the Lambda security group (§6), and only the Lambdas can read the app secret (§7). NFR Q1 A (admin Lambda), Q2 A (`coursefit_app`) and Q3 A (async invoke of the refresh job) replace the AWS mode below. Local mode is unchanged. See `../nfr-requirements/nfr-requirements.md` §1.
 
-| Mode | Environment | Credentials | TLS |
+The mode is read from the environment, and only by commands that need the database (`keys *` and `roster snapshot`). Exactly one mode must be configured.
+
+| Mode | Environment | How the command runs | Database access |
 |---|---|---|---|
-| **AWS** | `COURSEFIT_DB_SECRET_ARN` (and `AWS_REGION` or `AWS_DEFAULT_REGION`), via the existing `PlatformSettings.from_env()` | `SecretsProvider`: Secrets Manager, using the operator's own AWS credentials | `verify-full` (RDS CA bundle) |
-| **Local** | `COURSEFIT_DB_HOST`, `COURSEFIT_DB_PORT` (default 5432), `COURSEFIT_DB_NAME` (default `coursefit`), `COURSEFIT_DB_USER`, `COURSEFIT_DB_PASSWORD` | `StaticCredentials(DbCredentials(...))`, with the password held as `SecretStr` | `disable` only when the host is `localhost`, `127.0.0.1` or `::1`; otherwise `verify-full` |
+| **AWS** | `COURSEFIT_ADMIN_FUNCTION` (the admin Lambda's name or ARN); `COURSEFIT_REFRESH_FUNCTION` (the roster-refresh Lambda, for `roster snapshot`); the standard AWS region and profile variables | `keys *`: synchronous invoke of the admin Lambda, which runs the same command body inside the VPC. `roster snapshot`: asynchronous invoke of the refresh Lambda. | None from the laptop. The Lambdas use `coursefit_app` from `COURSEFIT_DB_SECRET_ARN` in their own environment. |
+| **Local** | `COURSEFIT_DB_HOST`, `COURSEFIT_DB_PORT` (default 5432), `COURSEFIT_DB_NAME` (default `coursefit`), `COURSEFIT_DB_USER`, `COURSEFIT_DB_PASSWORD` | In process | `StaticCredentials(DbCredentials(...))`, with the password held as `SecretStr`. `sslmode=disable` only when the host is `localhost`, `127.0.0.1` or `::1`; otherwise `verify-full`. |
 
-The connection uses the `request` profile (the `coursefit_app` role). That role already has the rights U7 needs: `SELECT, INSERT, UPDATE` on `clients` (0004) and the roster tables (0005). Setting both modes, or neither, is a configuration error (exit 3, BR-U7-CF-2).
+Both modes use the `request` profile (the `coursefit_app` role, NFR Q2 A). That role already has the rights U7 needs: `SELECT, INSERT, UPDATE` on `clients` (0004) and the roster tables (0005). Setting both modes, or neither, is a configuration error (exit 3, BR-U7-CF-2). The CLI never reads `COURSEFIT_DB_SECRET_ARN`.
+
+**The admin Lambda event and response** (`AdminEvent`, `AdminResponse`; Pydantic, `extra="forbid"`):
+- `{"command": "keys.issue", "label": str}`, `{"command": "keys.revoke", "client_id": UUID}`, `{"command": "keys.list"}`
+- Success: `{"ok": true, "result": {...}}`. The result is `IssuedKey` fields with the key as plain text, or `{"client_id"}`, or a list of `ClientInfo`.
+- Failure: `{"ok": false, "error": {"code": <§7 code>, "message": <safe message>}}`.
 
 ## 3. Results printed by each command
 
@@ -43,7 +50,7 @@ Every result is printed from counts, IDs, codes and labels. No course text, no b
 | `catalog scrape` | The `MergeReport`: a count and the sorted rule IDs for each of added, unchanged, reset to unverified, removed from source, and orphaned review conditions (`rule_id`, `key`, `kind`) | A warning naming every **previously verified** rule that was reset (Q8) |
 | `catalog check` | One line per program: `<program>: <v> verified, <u> unverified: ok\|<problem code>`, then `ok` or `failed` | none |
 | `roster inspect-fields` | A `DriftReport` (§4) | none |
-| `roster snapshot` | The `RefreshReport`: outcome, term, subjects total and failed (subject codes), classes fetched and skipped by reason, requests made, snapshot ID and time | none |
+| `roster snapshot` | Local: the `RefreshReport` (outcome, term, subjects total and failed (subject codes), classes fetched and skipped by reason, requests made, snapshot ID and time). AWS: `started`, the request ID and the job's log group. | none |
 
 Errors go to stderr as one line, `error: <code>: <safe message>` (Q11).
 
@@ -80,8 +87,8 @@ These additions are recorded in `component-methods.md` and built in U7 Code Gene
 | 0 | Success | Key issued; check passed; snapshot swapped; no drift |
 | 1 | The operation ran and failed | `catalog check` failed (load error or LD-9); scrape refused the page; unknown client on `revoke`; refresh failed and kept the previous snapshot; drift found |
 | 2 | Usage error | Missing or bad argument; invalid label; not a UUID; `--html` given a URL; subject code not 2 to 8 letters; deadline out of range |
-| 3 | Configuration or environment error | Database mode not set or set twice; database unreachable; a file that is missing or unreadable; Cornell API unreachable after retries |
-| 4 | Already running | `roster snapshot` found another refresh holding the lock |
+| 3 | Configuration or environment error | Mode not set or set twice; database unreachable; a file that is missing or unreadable; Cornell API unreachable after retries; AWS credentials missing or expired, access denied, function not found, or a Lambda error or timeout (NFR R1) |
+| 4 | Already running | `roster snapshot` in local mode found another refresh holding the lock. In AWS mode the outcome is in the refresh job's log. |
 | 130 | Interrupted (Ctrl-C) | Any command |
 
 ## 7. Error codes printed (`error: <code>: ...`)
@@ -91,7 +98,9 @@ These additions are recorded in `component-methods.md` and built in U7 Code Gene
 | `usage` | 2 | The argument name |
 | `invalid_label` | 2 | The rule broken (length, control character) |
 | `html_must_be_a_saved_file` | 2 | none |
-| `db_not_configured`, `db_mode_conflict` | 3 | Variable names, never values |
+| `not_configured`, `mode_conflict` | 3 | Variable names, never values |
+| `aws_unavailable`, `aws_access_denied` | 3 | The AWS error code (for example `ExpiredToken`), never the identity or ARN |
+| `admin_unavailable` | 3 | none. For `keys issue`, add "the key may have been created but was not received; run `keys list` and revoke any unknown client" (NFR R2) |
 | `db_unavailable` | 3 | none (no host, user or driver text) |
 | `file_not_found`, `file_unreadable` | 3 | The path the operator typed |
 | `roster_unavailable` | 3 | The HTTP status code, if there was one |

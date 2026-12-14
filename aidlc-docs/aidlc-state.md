@@ -60,7 +60,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
 #### U7 Admin CLI (owner: Saksham Diwan)
-- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [ ] NFR-R (in progress; plan in `plans/u7-admin-cli-nfr-requirements-plan.md`)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (Part 1 planning; plan in `plans/u7-admin-cli-code-generation-plan.md`)
 #### U8 Benchmark (owner: Uday Tyagi)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 

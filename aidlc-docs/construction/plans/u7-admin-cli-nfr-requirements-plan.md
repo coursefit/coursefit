@@ -15,12 +15,12 @@ A laptop therefore can't open a connection, and can't read the secret either. Qu
 
 ## Plan Steps
 - [x] 1. Analyze the functional design and the handoff (network, roles, secrets, open item A)
-- [ ] 2. Collect answers to the questions below (letter plus reason, Team Standing Rule 3)
-- [ ] 3. Resolve any ambiguous answers (clarification file only if needed)
-- [ ] 4. Write `u7-admin-cli/nfr-requirements/nfr-requirements.md`: security (key path, secrets, operator access, the database role), the AWS-mode access path, reliability (exit codes, interruption), performance targets, maintainability (CI gates), usability
-- [ ] 5. Write `u7-admin-cli/nfr-requirements/tech-stack-decisions.md`: CLI library, async runner, AWS client, how operators install and run it
-- [ ] 6. Apply the Q1 outcome to the FD artifacts (domain-entities §2, business-rules CF-*), and to `component-methods.md` if an interface changes (Rule 2). Add the handoff change for Aditya as an open item in `database-handoff.md`.
-- [ ] 7. Requirements and stories impact check (Rule 1), Security Baseline compliance summary, completion message
+- [x] 2. Collect answers to the questions below (letter plus reason, Team Standing Rule 3)
+- [x] 3. Resolve any ambiguous answers (none: all nine are A with reasons; no clarification file)
+- [x] 4. Write `u7-admin-cli/nfr-requirements/nfr-requirements.md`: security (key path, secrets, operator access, the database role), the AWS-mode access path, reliability (exit codes, interruption), performance targets, maintainability (CI gates), usability
+- [x] 5. Write `u7-admin-cli/nfr-requirements/tech-stack-decisions.md`: CLI library, async runner, AWS client, how operators install and run it
+- [x] 6. Apply the Q1 outcome to the FD artifacts (domain-entities §2, business-rules CF-*), and to `component-methods.md` if an interface changes (Rule 2). Add the handoff change for Aditya as an open item in `database-handoff.md`.
+- [x] 7. Requirements and stories impact check (Rule 1), Security Baseline compliance summary, completion message
 
 ---
 
@@ -47,7 +47,7 @@ C) **Public RDS with an IP allow-list.** This contradicts NFR-2.11 ("not publicl
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: an admin Lambda needs no instance to patch and no change to the RDS security group or to who reads secrets. Laptops never hold database credentials. It's the option you and Aditya both leaned toward in the handoff. Option C contradicts NFR-2.11.
 
 ## Question 2
 Which database role do the admin commands use? The handoff has two application roles, `coursefit_app` and `coursefit_migrator`, plus the RDS master user, which is for bootstrap only.
@@ -60,7 +60,7 @@ C) A new third role, `coursefit_admin`, with rights on `clients` only. Roster wo
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: coursefit_app already has exactly the rights U7 needs. The migrator can drop tables, which no admin command needs, so A is least privilege.
 
 ## Question 3
 If Question 1 is A, where does `roster snapshot` run in AWS mode? A refresh fetches at 1 request per second for about 3 minutes, then swaps.
@@ -73,7 +73,7 @@ C) Run the refresh in the admin Lambda itself, which then needs Cornell egress a
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: the existing refresh job already has the egress, the timeout, the lock and reserved concurrency 1, so there is one refresh path. A also adds no new dependency on Uday's handler returning a full report. Local mode keeps the full exit codes, and the job's log group shows the outcome.
 
 ## Question 4
 Who may run the AWS-mode commands, and how is that controlled? Anyone who can run them can mint keys, so this access is equivalent to admin access to the demo.
@@ -84,7 +84,7 @@ B) One shared "operator" IAM user whose access keys the team passes around
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: per-person identity with MFA and an invoke-only policy gives accountability, because anyone who can mint keys is effectively an admin. Option B means shared keys passed around the team.
 
 ## Question 5
 Which command-line library should the CLI use?
@@ -97,7 +97,7 @@ C) **Click**: mature, with good testing helpers (`CliRunner`). It adds one depen
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: argparse adds no dependency to audit (SECURITY-10), and seven commands don't justify one. It already exits 2 on usage errors.
 
 ## Question 6
 How do operators install and run `coursefit-admin`?
@@ -108,7 +108,7 @@ B) Also installable as a tool (`uv tool install ./apps/admin-cli`), so `coursefi
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: everyone running it is on the team and has the repo, and the versions match CI exactly through uv.lock.
 
 ## Question 7
 What response-time targets should U7 have? These are operator commands, not the student path (NFR-1.1 doesn't apply).
@@ -128,7 +128,7 @@ C) As A, plus timing tests in CI
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: light targets catch a pathological regression without flaky timing tests in CI.
 
 ## Question 8
 Should commands offer machine-readable output?
@@ -139,7 +139,7 @@ B) Add `--json` to every command (a stable schema per command, tested)
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: the sorted output and exit codes already serve scripts, nothing consumes JSON, and there are two days left.
 
 ## Question 9
 Which quality gates apply to U7 in CI?
@@ -156,4 +156,4 @@ B) As A, plus a coverage threshold for U7 (for example 90%)
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A: these are the same gates as every merged unit, plus the catalog check CI step from the FD.

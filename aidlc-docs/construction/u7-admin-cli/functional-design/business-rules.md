@@ -16,9 +16,14 @@ Rule IDs use the prefix `BR-U7-`. "Q" numbers refer to `aidlc-docs/construction/
 - **BR-U7-KEY-5** (Q5): `keys list` shows every client, revoked ones included, with `revoked_at`. It never selects or prints `key_hash`.
 - **BR-U7-KEY-6**: No key command takes a key as an argument, so a key never enters shell history from U7.
 
-## Configuration (CF), Q3
-- **BR-U7-CF-1**: Database settings come only from the environment variables in domain-entities §2. No command-line option takes a host, user, password, connection string or secret ARN.
-- **BR-U7-CF-2**: Exactly one mode may be set. `COURSEFIT_DB_SECRET_ARN` together with any `COURSEFIT_DB_HOST`/`_USER`/`_PASSWORD` is `db_mode_conflict`. Neither is `db_not_configured`. A local mode missing `HOST`, `USER` or `PASSWORD` is `db_not_configured`, naming the missing variable. All of these exit 3.
+## Configuration (CF), Q3 (revised 2026-12-14 by NFR Q1 to Q3)
+- **BR-U7-CF-1**: The run mode comes only from the environment variables in domain-entities §2. No command-line option takes a host, user, password, connection string, secret ARN or function name.
+- **BR-U7-CF-2**: Exactly one mode may be set. `COURSEFIT_ADMIN_FUNCTION` (AWS) together with any `COURSEFIT_DB_HOST`/`_USER`/`_PASSWORD` (local) is `mode_conflict`. Neither is `not_configured`. These cases are also `not_configured`, naming the missing variable:
+  - a local mode missing `HOST`, `USER` or `PASSWORD`;
+  - an AWS-mode `roster snapshot` without `COURSEFIT_REFRESH_FUNCTION`.
+
+  All of these exit 3. The CLI never reads `COURSEFIT_DB_SECRET_ARN`; only the Lambdas do.
+- **BR-U7-CF-6** (NFR Q1 A): In AWS mode, the CLI never connects to the database. The `keys` commands run the same command body inside the admin Lambda, and the CLI prints the returned result exactly as local mode would. The output rules (OUT, KEY) are the same in both modes.
 - **BR-U7-CF-3**: Local mode uses `sslmode=disable` only for `localhost`, `127.0.0.1` or `::1`. Any other host uses `verify-full`. A remote database is never reached unencrypted.
 - **BR-U7-CF-4**: Configuration is read only by commands that need the database (`keys *`, `roster snapshot`). The `catalog` commands and `roster inspect-fields` run with no database variables set (Q2).
 - **BR-U7-CF-5**: The repository holds no credentials. Tests use `FakeAccess`, `StaticCredentials` with the disposable Postgres fixture, and `respx`. Documentation examples use placeholder values only.
@@ -40,9 +45,9 @@ Rule IDs use the prefix `BR-U7-`. "Q" numbers refer to `aidlc-docs/construction/
 - **BR-U7-RS-1**: `--term` accepts only `SP27` (U0 `Term`).
 - **BR-U7-RS-2** (Q9): `inspect-fields` takes 1 to 10 subjects, each 2 to 8 uppercase letters (U0 BR-CO-6), with duplicates removed. It makes one `search_classes` request per subject through `RosterClient`, which keeps C5's limit of 1 request per second (FR-7.4), its retries and its size caps. It writes nothing: no database and no files.
 - **BR-U7-RS-3** (Q9): `inspect-fields` exits 1 if any class was skipped (`bad_raw` or any mapping `SkipReason`), or if any key in the read set was missing at its level. New keys are printed for information and never change the exit code.
-- **BR-U7-RS-4** (Q10): `snapshot` runs exactly the refresh the U6 job runs: `RosterRefresher(RosterClient(), PostgresRosterRepository(db), lock=AdvisoryLock(db)).refresh(term, deadline=...)`. U7 adds no refresh logic of its own.
+- **BR-U7-RS-4** (Q10; AWS mode revised by NFR Q3 A): in AWS mode, `snapshot` invokes the roster-refresh Lambda asynchronously, prints `started`, the request ID and the log group, and exits 0 once the invoke is accepted. In local mode, `snapshot` runs exactly the refresh the U6 job runs: `RosterRefresher(RosterClient(), PostgresRosterRepository(db), lock=AdvisoryLock(db)).refresh(term, deadline=...)`. U7 adds no refresh logic of its own.
 - **BR-U7-RS-5** (Q10): `--deadline-minutes` is 2 to 15, with a default of 10 (the job's Lambda timeout). Below 2 minutes, C5's swap reserve leaves no fetch time.
-- **BR-U7-RS-6** (Q10): `swapped` exits 0, `failed_kept_previous` exits 1, and `already_running` exits 4. The advisory lock means the CLI and the scheduled job never fetch at the same time, so Cornell sees at most 1 request per second in total.
+- **BR-U7-RS-6** (Q10, local mode): `swapped` exits 0, `failed_kept_previous` exits 1, and `already_running` exits 4. The advisory lock means the CLI and the scheduled job never fetch at the same time, so Cornell sees at most 1 request per second in total.
 - **BR-U7-RS-7**: If `snapshot` is interrupted, the previous snapshot stays: the swap is one transaction (C5), and the advisory lock is released when the connection closes.
 
 ## Errors and logging (ER), Q11, Q12

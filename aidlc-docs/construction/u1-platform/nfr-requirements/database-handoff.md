@@ -9,7 +9,7 @@ This lists what the app needs from the database and the AWS around it. "Open" it
 
 ## 1. Connection pooling and connection count
 - **No RDS Proxy for the demo.** Each Lambda instance opens **one** connection on its first invocation and reuses it. The app reconnects once if the connection was closed while the instance was frozen. (U1-NFR-L2, P3)
-- **Please set reserved concurrency**: MCP Lambda **10**; roster-refresh, plan-cleanup, and migrate Lambdas **1 each**. That caps the app at **13 connections**, plus 1–2 for operator commands.
+- **Please set reserved concurrency**: MCP Lambda **10**; roster-refresh, plan-cleanup, and migrate Lambdas **1 each**. That caps the app at **13 connections**, plus 1–2 for operator commands. *(U7 NFR, 2026-12-14: operator commands in AWS now run in a `coursefit-admin` Lambda with reserved concurrency 1, so the cap is **14**. See open item A.)*
 - **Instance size**: `db.t4g.micro` allows roughly 100 connections, which leaves plenty of headroom. Any small instance works. The load is up to 25 clients and 10 concurrent calls.
 - **Upgrade path**: if we need more load, raise reserved concurrency, or put RDS Proxy in front. The app's connection settings don't change. (U1-NFR-L3)
 
@@ -55,7 +55,7 @@ This lists what the app needs from the database and the AWS around it. "Open" it
 |---|---|---|---|
 | RDS master user | Everything | The RDS-managed master secret | Only the one-time bootstrap (Open item B) |
 | `coursefit_migrator` | Owns the schema and runs migrations | Its own secret | **The migrate Lambda only** |
-| `coursefit_app` | `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the app's tables only | Its own secret | The MCP Lambda and the job Lambdas |
+| `coursefit_app` | `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the app's tables only | Its own secret | The MCP Lambda, the job Lambdas, and the `coursefit-admin` Lambda (U7 NFR Q2 A; open item A) |
 
 - **Secret format**: the standard RDS secret JSON (`host`, `port`, `dbname`, `username`, `password`).
 - **Environment variables the app reads** (proposed names, to agree with Uday for the handler):
@@ -94,6 +94,16 @@ The roster refresh uses the `coursefit_app` role, whose default statement timeou
   2. Use an SSM port-forwarding session through a small instance.
 
   I lean toward option 1, because it adds no instance. To settle in U6 Infrastructure Design, with U7's design.
+
+  **Decided on the U7 side, 2026-12-14 (U7 NFR Requirements Q1 A, Q2 A, Q3 A); waiting for Aditya to confirm:** option 1.
+  - **The function.** A `coursefit-admin` Lambda built from the same bundle, with entry point `coursefit_admin.lambda_handler.handler`.
+  - **Network.** The same VPC, private subnets and Lambda security group as the jobs, so the RDS security group doesn't change. It needs Secrets Manager access only: no Cornell or OpenRouter egress.
+  - **Settings.** Reserved concurrency 1, a 1-minute timeout, `COURSEFIT_DB_SECRET_ARN` (the **`coursefit_app`** secret; never the migrator or master secret), and log retention of at least 90 days.
+  - **Access.** No Function URL, no API Gateway, and no resource policy for other accounts.
+  - **Operators.** Each teammate uses their own AWS identity with MFA, under one policy that allows `lambda:InvokeFunction` on `coursefit-admin` and the roster-refresh function only.
+  - **`roster snapshot`.** In AWS mode it invokes the roster-refresh Lambda asynchronously, so that function must keep 0 async retries.
+
+  Details: `aidlc-docs/construction/u7-admin-cli/nfr-requirements/nfr-requirements.md` §1 and §7.
 - **B. Creating the two roles.** The roles must be created once with the master user. Options:
   1. A one-time `bootstrap` mode of the migrate Lambda that may read the master secret. Its access is removed afterwards.
   2. You run a one-off script by hand.

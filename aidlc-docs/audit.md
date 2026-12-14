@@ -1376,3 +1376,60 @@ Rule 1 check: the plan itself changes neither requirements.md nor stories.md. Q1
 **Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 1-2
 
 ---
+
+## U7 Admin CLI - NFR Requirements Answers
+**Timestamp**: 2026-12-14T17:12:08Z
+**User Input**: "answers are in"
+**AI Response**: Read the nine answers in aidlc-docs/construction/plans/u7-admin-cli-nfr-requirements-plan.md. All nine are A, each with a reason (Rule 3); no clarification file was needed:
+- Q1 A: admin Lambda.
+- Q2 A: coursefit_app.
+- Q3 A: async invoke of the roster-refresh Lambda.
+- Q4 A: per-person identity with MFA, invoke-only policy.
+- Q5 A: argparse.
+- Q6 A: run from a checkout with uv.
+- Q7 A: light targets, measured once.
+- Q8 A: text output only.
+- Q9 A: the same CI gates as U0-U3, plus the catalog check step.
+
+The reasons are recorded on each [Answer]: line of the plan.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 2-3
+
+---
+
+## U7 Admin CLI - NFR Requirements Artifacts and Design Updates (Rule 2)
+**Timestamp**: 2026-12-14T17:12:08Z
+**User Input**: (none; documentation updates made before proceeding)
+**AI Response**: Wrote u7-admin-cli/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md.
+
+Two requirements derived from Q1 A:
+- U7-NFR-S2: no SDK retry on keys.issue, since a retried invoke could create a client whose key nobody receives.
+- U7-NFR-R2: an uncertain keys issue tells the operator to run keys list and revoke any unknown client.
+
+Rule 2 updates, because Q1 A revises the approved FD's AWS mode (laptop reading the app secret and connecting to RDS, which handoff §6 and §7 rule out):
+- FD domain-entities.md: the §1 Needs column; §2 rewritten as RunMode (AWS = COURSEFIT_ADMIN_FUNCTION and COURSEFIT_REFRESH_FUNCTION; local unchanged), adding the AdminEvent and AdminResponse shapes; exit codes in §6; new error codes in §7 (not_configured, mode_conflict, aws_unavailable, aws_access_denied, admin_unavailable).
+- FD business-rules.md: CF-1 and CF-2 revised, CF-6 added; RS-4 and RS-6 split by mode.
+- FD business-logic-model.md: run flow §0, AWS-mode snapshot in §7, examples E18-E22.
+- component-methods.md C13: the mode line, and the admin handler interface (coursefit_admin.lambda_handler.handler, AdminEvent, AdminResponse).
+- database-handoff.md: open item A decided on the U7 side and waiting for Aditya to confirm; §1 connection cap 13 -> 14; §7 coursefit_app secret readers include the admin Lambda.
+
+Rule 1 check: no change needed to requirements.md or stories.md. NFR-2.11 (RDS not public) and NFR-2.3 (secrets only in Secrets Manager) still hold, and US-7.1 ("prints a new key once") holds in both modes.
+
+Cross-owner open items, recorded in nfr-requirements.md §7: Aditya creates the admin function and the operator policy; Uday and Aditya add the bundle entry point; Aditya reconfirms 0 async retries on the refresh function.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 4-7
+
+---
+
+## U7 Admin CLI - NFR Requirements Approval Prompt
+**Timestamp**: 2026-12-14T17:12:08Z
+**AI Response**: Presented the NFR Requirements completion message with the two options: Request Changes or Continue to Next Stage.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Step 7-8 (awaiting approval)
+
+---
+
+## U7 Admin CLI - NFR Requirements Approval
+**Timestamp**: 2026-12-14T17:16:40Z
+**User Input**: "Continue to Code Generation: NFR Requirements is approved. Reason: the access path matches the handoff (RDS stays private, app role only, no new secret access), the no-retry rule on keys.issue protects against orphaned keys, and the open items for Aditya and Uday are recorded and not assumed. In the Code Generation plan, order the steps so local mode for keys, catalog and roster is built first, and the admin Lambda handler, AdminTransport and AWS mode come last. Commit and push to u7-admin-cli at this gate."
+**AI Response**: Recorded the approval with the user's reason (Rule 3). Marked U7 NFR-R complete in aidlc-state.md. NFR Design and Infrastructure Design stay SKIP, as planned. Committed and pushed to u7-admin-cli. Started Code Generation Part 1, with the build order the user gave: local mode for keys, catalog and roster first; the admin Lambda handler, AdminTransport and AWS mode last.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements approved; Code Generation Part 1 started
+
+---

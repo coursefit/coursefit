@@ -290,8 +290,22 @@ coursefit-admin catalog check [rules/2026-27.yaml]     # loads (schema, verified
 coursefit-admin roster inspect-fields --term SP27 [--subject CODE]...   # drift check; writes nothing
 coursefit-admin roster snapshot --term SP27 [--deadline-minutes 2..15]  # the U6 refresh, with the advisory lock
 # exit codes: 0 ok, 1 failed, 2 usage, 3 configuration/environment, 4 already running, 130 interrupted
-# database: environment only (COURSEFIT_DB_SECRET_ARN, or local COURSEFIT_DB_HOST/_PORT/_NAME/_USER/_PASSWORD)
+# mode: environment only. AWS: COURSEFIT_ADMIN_FUNCTION (+ COURSEFIT_REFRESH_FUNCTION for roster snapshot);
+#       local: COURSEFIT_DB_HOST/_PORT/_NAME/_USER/_PASSWORD. The CLI never reads COURSEFIT_DB_SECRET_ARN.
 ```
+
+```python
+# coursefit_admin.lambda_handler: the admin Lambda (U7 code, shipped in the U6 bundle; U7 NFR Q1 A)
+def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys.issue | keys.revoke | keys.list
+# AdminEvent (extra="forbid"): {"command": "keys.issue", "label"} | {"command": "keys.revoke", "client_id"} | {"command": "keys.list"}
+# AdminResponse: {"ok": true, "result": ...} | {"ok": false, "error": {"code", "message"}}; never logged
+```
+
+*Updated 2026-12-14 in U7 NFR Requirements (Q1 to Q3, Rule 2):*
+- *In AWS mode, the `keys` commands run in the admin Lambda, which uses `coursefit_app`; the laptop never connects to RDS.*
+- *AWS-mode `roster snapshot` invokes the roster-refresh Lambda asynchronously.*
+
+*Design: `aidlc-docs/construction/u7-admin-cli/nfr-requirements/nfr-requirements.md` §1.*
 
 *Updated 2026-12-14 in U7 Functional Design. Compared with the inception version:*
 - *`catalog scrape` takes `--html` (the saved page) and `--rules` instead of `--out`.*

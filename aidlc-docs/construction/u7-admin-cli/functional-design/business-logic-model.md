@@ -8,9 +8,12 @@ The flow of each command, in build order. Rule IDs are in [business-rules.md](bu
 parse arguments  -- bad --> exit 2 (usage)
 configure logging (WARNING, or INFO with --verbose) and metrics (off, or stderr with --verbose)
 if the command needs the database:
-    read DatabaseSource from the environment  -- bad --> exit 3
-    open Database (request profile), ensure_ready  -- fails --> exit 3 (db_unavailable)
+    read RunMode from the environment  -- bad --> exit 3
+    local: open Database (request profile), ensure_ready  -- fails --> exit 3 (db_unavailable)
+    AWS:   build the boto3 Lambda client (retries off for keys.issue)  -- no credentials --> exit 3
 run the command body
+    keys, AWS mode: invoke the admin Lambda with AdminEvent; it runs the same body against Access
+    snapshot, AWS mode: async-invoke the refresh Lambda
 map the result or exception to (stdout text, stderr line, exit code)
 close the database and HTTP client
 ```
@@ -98,6 +101,9 @@ ok
 
 ## 7. `roster snapshot --term SP27 [--deadline-minutes N]`
 
+In **AWS mode** (NFR Q3 A): invoke `COURSEFIT_REFRESH_FUNCTION` with the `Event` invocation type and `{"term": "SP27"}`. Print `started`, the request ID and the log group, and exit 0 when AWS returns 202. `--deadline-minutes` is refused in AWS mode (exit 2), because the job sets its own deadline. The steps below are **local mode**:
+
+
 1. Validate the term, and that `N` is between 2 and 15 (default 10).
 2. Open the database (§0) and `RosterClient()`.
 3. `report = await RosterRefresher(client, PostgresRosterRepository(db), lock=AdvisoryLock(db)).refresh("SP27", deadline=timedelta(minutes=N))`.
@@ -140,3 +146,8 @@ PBT-08 (shrinking and reproducible seeds) and PBT-09 (Hypothesis, with the share
 | E15 | `snapshot` with a fake source and the in-memory repository: swapped, failed, already running | exit 0, 1 and 4 |
 | E16 | `snapshot --deadline-minutes 1` | exit 2 |
 | E17 | Any command with `--verbose`: metric lines appear on stderr, never stdout | stdout holds the result only |
+| E18 | AWS mode, `keys issue` through the in-process transport | Same stdout and stderr as E1; the event is validated |
+| E19 | AWS mode, `keys issue` where the transport raises a timeout | exit 3 `admin_unavailable` with the "may have been created" hint; no retry |
+| E20 | AWS mode with expired credentials | exit 3 `aws_unavailable`, naming the AWS error code only |
+| E21 | Admin handler given `{"command": "keys.issue", "label": "x", "extra": 1}` | `{"ok": false, "error": {"code": "invalid_input"}}`; no database call |
+| E22 | AWS-mode `roster snapshot` | One `Event` invoke on the refresh function; exit 0; `--deadline-minutes` refused |
