@@ -1078,3 +1078,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Step 10 (paused for a contract decision)
 
 ---
+
+## U2 C5 Roster Data - Subject Code Length Decision
+**Timestamp**: 2026-12-14T02:30:00Z
+**User Input**: "widen subject codes to 8 letters so UNILWYL courses aren't skipped"
+**AI Response**: Recorded decision A with the user's reason (so UNILWYL courses aren't skipped). Widened subject codes from 2-6 to 2-8 letters in U0 Subject and U0 strategies (U0 BR-CO-6 updated), the U1 subject log field, and C4's two patterns (catalog/scraper/normalize.py, catalog/models.py), each as a separate commit. The C4 change was required: C4's round-trip property test failed on U0-generated 7-letter keys. All 206 C4 tests pass after the change. Commented on PR #10 asking Saksham to apply the identical two-line change (https://github.com/coursefit/coursefit/pull/10#issuecomment-7685277367). Added carry-back row 21. Rule 1 check: no requirement or story states a length. Resuming Code Generation at Step 10.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation (contract decision recorded)
+
+---
