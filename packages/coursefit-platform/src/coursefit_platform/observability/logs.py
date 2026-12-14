@@ -126,7 +126,7 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
     "term": _member(frozenset({"SP27"})),
     "outcome": _member(frozenset({"swapped", "failed_kept_previous", "already_running"})),
     "reason": _matching(re.compile(r"^[a-z][a-z0-9_]{0,40}$")),
-    "subject": _matching(re.compile(r"^[A-Z]{2,6}$")),
+    "subject": _matching(re.compile(r"^[A-Z]{2,8}$")),
     "snapshot_id": _count,
     "course_count": _count,
     "subject_count": _count,
