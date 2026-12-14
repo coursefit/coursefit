@@ -1175,3 +1175,13 @@ Still pending: Build and Test. The user has not yet answered the question asked 
 **Context**: CONSTRUCTION - Build and Test timing (answer awaiting reason); U2 state update PR
 
 ---
+
+## Build and Test - Timing Answer Recorded
+**Timestamp**: 2026-12-14T06:15:48Z
+**User Input**: "A: wait until all units are built and run Build and Test once for the whole team. C4-only instruction files would be thrown away when the other units land, and Build and Test is a whole-team stage."
+**AI Response**: Recorded answer A with the user's reason: C4-only instruction files would be thrown away when the other units land, and Build and Test is a whole-team stage. Build and Test is deferred until all units (U4-U8 included) are built, and it will run once for the whole team, as aidlc-state.md already plans. No Build and Test files were created and aidlc-state.md is unchanged. C4's own build and test steps remain in the C4 code summary and the package README.
+
+Rule 1 check: no requirement or story is affected.
+**Context**: CONSTRUCTION - Build and Test timing decided (A: whole team, after all units)
+
+---
