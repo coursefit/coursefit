@@ -1,0 +1,183 @@
+{
+ "strm": 2951,
+ "crseId": 372203,
+ "crseOfferNbr": 1,
+ "subject": "CS",
+ "catalogNbr": "5152",
+ "titleShort": "Adv Game Architecture",
+ "titleLong": "Advanced Topics in Computer Game Architecture",
+ "crseAttrs": [],
+ "crseAttrValueGroups": [],
+ "enrollGroups": [
+  {
+   "classSections": [
+    {
+     "ssrComponent": "LEC",
+     "ssrComponentLong": "Lecture",
+     "section": "001",
+     "classNbr": 7177,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "10:10AM",
+       "timeEnd": "11:00AM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "MWF",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "I",
+     "addConsentDescr": "Instructor Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    },
+    {
+     "ssrComponent": "DIS",
+     "ssrComponentLong": "Discussion",
+     "section": "201",
+     "classNbr": 7178,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "12:20PM",
+       "timeEnd": "01:10PM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "W",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "I",
+     "addConsentDescr": "Instructor Consent Required",
+     "isComponentGraded": false,
+     "crseAttrs": [],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    },
+    {
+     "ssrComponent": "DIS",
+     "ssrComponentLong": "Discussion",
+     "section": "202",
+     "classNbr": 7179,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "01:25PM",
+       "timeEnd": "02:15PM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "W",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "I",
+     "addConsentDescr": "Instructor Consent Required",
+     "isComponentGraded": false,
+     "crseAttrs": [],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 4.0,
+   "unitsMaximum": 4.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "LEC",
+    "DIS"
+   ],
+   "gradingBasis": "OPI",
+   "gradingBasisShort": "Opt NoAud",
+   "gradingBasisLong": "Letter or S/U grades (no audit)",
+   "simpleCombinations": [
+    {
+     "subject": "CS",
+     "catalogNbr": "4152",
+     "type": "B"
+    },
+    {
+     "subject": "INFO",
+     "catalogNbr": "4152",
+     "type": "B"
+    },
+    {
+     "subject": "INFO",
+     "catalogNbr": "5152",
+     "type": "B"
+    }
+   ],
+   "sessionCode": "1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Regular Academic Session",
+   "exploreCriteriaIds": []
+  }
+ ],
+ "description": "Students work in a multidisciplinary team to develop a game that incorporates innovative game technology. Advanced topics include 3D game development, mobile platforms, multiplayer gaming, and nontraditional input devices. There is a special emphasis on developing games that can be submitted to festivals and competitions.",
+ "catalogBreadth": null,
+ "catalogDistr": null,
+ "catalogEnrollmentPriority": "Application required.",
+ "catalogLang": null,
+ "catalogForbiddenOverlaps": null,
+ "catalogAttribute": null,
+ "catalogWhenOffered": null,
+ "catalogComments": null,
+ "catalogPrereqCoreq": null,
+ "catalogPrereq": "background equivalent to: CS 3152; CS 3300 or CS 3700 or CS 4414 or CS 4450 or CS 4620 or CS 4750; or permission of the instructor.",
+ "catalogCoreq": "",
+ "catalogFee": null,
+ "catalogSatisfiesReq": null,
+ "catalogPermission": null,
+ "catalogCourseSubfield": null,
+ "catalogOutcomes": [
+  "Mastery in game engine architecture design.",
+  "Mastery in cross-platform development",
+  "Fluency in multiplayer game development.",
+  "Competency in game analytics.",
+  "Competency in procedural content generation."
+ ],
+ "acadCareer": "GR",
+ "acadGroup": "CI",
+ "catalogName": null,
+ "catalogNextOffered": null,
+ "lastTermsOffered": "2026SP, 2025SP, 2024SP, 2023SP",
+ "catalogCredits": null,
+ "catalogGradeOption": null,
+ "catalogLocation": null,
+ "catalogCrosslisted": null,
+ "catalogCrosslistings": null,
+ "catalogComeets": null,
+ "exploreCriteriaIds": []
+}

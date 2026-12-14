@@ -132,7 +132,7 @@ The team's answers overrode parts of the original vision and technical-environme
   - descriptions
   - prerequisite and restriction text
 
-  The cache is refreshed **daily**. Live lookups fill gaps.
+  The cache is refreshed **daily**. Requests are always served from the cache and never call Cornell directly. If a subject fails to refresh, its previous data stays in the cache and the next refresh retries it. *(Changed 2026-12-13 in U2 C5 Functional Design Q6, from "Live lookups fill gaps": the roster API searches by subject, so a course can't be looked up live by its ID, and several Lambdas can't share the 1 request per second limit.)*
 - **FR-7.4 Roster rate limit.** All roster calls are limited to 1 request per second. Only public Cornell data is cached.
 - **FR-7.5 Field inspection.** Before CourseFit relies on SP27 roster fields, the team inspects them and records the field mapping.
 

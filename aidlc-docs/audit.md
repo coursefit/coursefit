@@ -626,6 +626,8 @@ Wrote aidlc-docs/construction/u1-platform/code/code-summary.md. Marked all plan 
 **AI Response**: Recorded answer B with the user's reason (U1 logs fixed event names and never free text, which is stricter than the requirement; nothing depends on the old wording; requirements edits go through the carry-back plan so they are reviewed together). Added row 16 to aidlc-docs/construction/plans/inception-carry-back-plan.md: NFR-2.7, change "timestamp, request ID, level, and message" to "timestamp, request ID, level, and event name (a fixed identifier; no free-text message)"; no story change. requirements.md was not edited.
 **Context**: CONSTRUCTION - U1 Platform - Team Standing Rule 1 follow-up after Code Generation approval
 
+---
+
 ## U3 Schedule - NFR Requirements Reasons, Approval, and Code Generation Plan
 **Timestamp**: 2026-12-12T23:05:00Z
 **User Input**: "ok this was merged, for U3  give the reasons, and contineu with U3 nfr requriemts"
@@ -682,11 +684,82 @@ Recorded NFR Requirements approval ("continue with U3 nfr requirements", reason:
 - uv.lock: started from master's lock and regenerated with uv 0.11.32 (uvx); it holds coursefit-contracts, coursefit-platform and coursefit-schedule.
 Verification after the merge: ruff check passed; ruff format --check passed (79 files); strict mypy on U0, U1 and U3 found no issues in 78 files; pytest with HYPOTHESIS_PROFILE=ci and CI=1 passed 355 tests (U0 167, U1 108 including the Docker tests, U3 80); pip-audit found no known vulnerabilities. git diff confirmed packages/coursefit-platform matches the U1 side and packages/coursefit-schedule matches master.
 **Context**: CONSTRUCTION - U1 Platform - merge for PR #8
+
+---
+
 ## U3 Schedule - CI Failure on Master (Speed Test) and Fix
 **Timestamp**: 2026-12-13T02:00:00Z
 **User Input**: "why is our merge failing CI" / "best of 3 with a 2x CI allowance, keeps regression check"
 **AI Response**: Diagnosed the red master build after PR #7 merged: only test_p1_feasibility_for_500_candidates_under_1s failed (1.01 s on master, 1.06 s on the PR's last commit; 0.60 s locally; earlier PR runs passed). Shared GitHub runners are about 1.7x slower and noisy, so the laptop target flaked at the threshold; all other 246 tests, lint, format, and mypy passed. Presented options A (best of 3 plus a 2x CI allowance), B (optimize further), C (remove speed tests from CI). Decision recorded: "A: best of 3 with a 2x CI allowance, keeps the regression check." Implemented on branch fix/ci-perf-allowance: speed tests take the best of 3 runs and scale by COURSEFIT_PERF_FACTOR (default 1); CI sets it to 2; the U0 speed test honors the same factor. Updated the U3 NFR requirements document (Team Standing Rule 2). Rule 1 check: no requirement or story impact (NFR-1.1's 60-second target is unchanged). Verified locally, opened a pull request.
 **Context**: CONSTRUCTION - U3 Schedule - post-merge CI fix
+
+---
+
+## U2 C5 Roster Data - Functional Design Start
+**Timestamp**: 2026-12-13T03:00:00Z
+**User Input**: "start U2 C5 roster data
+some ntoes
+
+saksham started working on other part of U2" (with two screenshots of notes from Saksham's session: "Why Q12 B (separate subfolders): the agent's A has you and Aryan write different parts of the same three files, on different branches. That's the same kind of conflict you just hit with audit.md and pyproject.toml. Separate folders (c4-catalog/ and c5-roster/) can't conflict. Aryan hasn't started U2 yet (no branch or plan file exists for it), so there's no existing layout to match. Option A is fine only if you finish C4 and merge it before Aryan starts. Tell Aryan whichever you choose." and "About Q12 (no answer needed): separate subfolders means Aryan's C5 design goes in u2-cornell/c5-roster/functional-design/. Check with him that he'll use that folder.")
+**AI Response**: Started U2 C5 Construction on branch u2-c5-roster from master, following Saksham's U2 Q12 B layout: artifacts in aidlc-docs/construction/u2-cornell/c5-roster/, plans named plans/u2-cornell-c5-roster-*.md. Reviewed Saksham's u2_catalog branch (C4 FD, NFR-R, NFR-D; no C5 interface changes) and U1's database handoff (refresh contract: fetch before the write transaction, one swap transaction with its own statement timeout, short locks). Created aidlc-docs/construction/plans/u2-cornell-c5-roster-functional-design-plan.md with 9 questions (subject scope, class scope, invalid classes, storage, migration ownership, live lookups versus FR-7.3, partial refresh failures, cross-listings, concurrent refreshes). Q6 would change FR-7.3's wording; flagged under Team Standing Rule 1. The shared aidlc-state.md U2 line is left for a later update to avoid conflicts with Saksham's branch.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 1-4
+
+---
+
+## U2 C5 Roster Data - Functional Design Answers and Artifacts
+**Timestamp**: 2026-12-13T03:40:00Z
+**User Input**: "1 A: no-requirement searches cover all offerings (FR-2.4); a partial snapshot would miss courses
+2 A: seniors take grad courses; U3 already excludes TBA sections
+3 A: one odd class shouldn't block the refresh; widespread failures mean a broken mapping
+4 A: one short UPDATE swap meets U1's lock rule; U0 validates reads; previous snapshot kept
+5 A: one ordered migration history and runner; Saksham reviews as U1 owner
+6 A: the API can't look up by course ID and Lambdas can't share 1 req/s; approve the FR-7.3 wording change
+7 A: stays fresh without losing courses; a widespread failure still keeps the previous snapshot
+8 A: matches U0's one-ID-per-listing decision; C4 already matches through linked listings
+9 A: only option that also covers the admin CLI, so 1 req/s holds everywhere"
+**AI Response**: Recorded all 9 answers with their reasons. Applied the approved FR-7.3 change in requirements.md ("Live lookups fill gaps" replaced by: requests are always served from the cache and never call Cornell; failed subjects keep their previous data and are retried by the next refresh). Rule 1 check found US-7.4's criterion "Live lookups fill gaps when an item isn't cached" also affected; proposed an edit for approval rather than changing it. Wrote aidlc-docs/construction/u2-cornell/c5-roster/functional-design/field-mapping.md (the recorded SP27 mapping, FR-7.5), domain-entities.md, business-rules.md, and business-logic-model.md. Added carry-back row 13 (C5 interface changes). Presented the Functional Design completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design Steps 2-8 (awaiting approval)
+
+---
+
+## U2 C5 Roster Data - US-7.4 Edit and Functional Design Approval
+**Timestamp**: 2026-12-13T04:00:00Z
+**User Input**: "approve the US-7.4 edit and continue to NFR Requirements" / "yes"
+**AI Response**: Asked for reasons per Team Standing Rule 3 and offered them; the user confirmed with "yes". Recorded: (1) US-7.4 edit, A: "keeps the story consistent with the approved FR-7.3 change, and matches its goal of demos that don't depend on live Cornell calls"; (2) Functional Design approval, A: "the field mapping comes from 361 real SP27 classes, and every answer is reflected in the design". Changed the US-7.4 criterion in stories.md to: "When a subject fails to refresh, its previous data stays available and the next refresh retries it. Requests never call Cornell directly." Updated carry-back row 18. Started C5 NFR Requirements: created aidlc-docs/construction/plans/u2-cornell-c5-roster-nfr-requirements-plan.md with 5 questions.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Functional Design approved; NFR Requirements Steps 1-4
+
+---
+
+## U2 C5 Roster Data - NFR Requirements Answers and Artifacts
+**Timestamp**: 2026-12-13T04:30:00Z
+**User Input**: "1 A: a refresh takes about 2 min (about 5 with retries), so 10 min leaves headroom; stopping new fetches at 7 min fails cleanly instead of timing out mid-swap, and the short swap limits meet U1's lock rule
+2 A: retries ride out brief Cornell errors without losing a day's freshness, and they count toward 1 req/s; TLS always on; a generic User-Agent leaks no personal details
+3 A: parsing about 4,000 courses on every request would eat the 60 s budget; snapshot rows never change, so a cache keyed by snapshot ID can't go stale or mix snapshots
+4 A: a missed daily refresh should be noticed before the demo; 36 h allows one missed run, and counts-only metrics keep logs free of course text and student data
+5 A: real SP27 shapes catch mapping bugs that synthetic data misses; it's public data, respx keeps tests offline, and generated data still covers the property tests"
+**AI Response**: Recorded all 5 answers with reasons. Wrote aidlc-docs/construction/u2-cornell/c5-roster/nfr-requirements/nfr-requirements.md (job limits replacing U1's placeholders, HTTP rules, read cache and targets, reliability, monitoring and alarms for Aditya, security mapping, testability) and tech-stack-decisions.md. Rule 1 check: no requirement or story changes. Handoffs: Aditya (U6 infrastructure) sets the 10-minute Lambda timeout and the two alarms; Saksham (U1) reviews 0005_roster.sql. Presented the NFR Requirements completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements Steps 2-6 (awaiting approval)
+
+---
+
+## U2 C5 Roster Data - NFR Requirements Approval and NFR Design Start
+**Timestamp**: 2026-12-13T04:45:00Z
+**User Input**: "A: every NFR answer is reflected with its reason; the job limits replace U1's placeholders and meet its lock rule; reads stay fast with a cache that can't go stale; and the alarms and offline tests cover freshness and real roster quirks."
+**AI Response**: Recorded NFR Requirements approval with the reason. Loaded construction/nfr-design.md. Created aidlc-docs/construction/plans/u2-cornell-c5-roster-nfr-design-plan.md in the same shape as Saksham's C4 NFR Design plan: a five-category check (resilience, scalability with rationale for no new design, performance, security, logical components) and 6 questions (early stop when Cornell is down, refresh schedule and retries, cache loading, bulk write, response caps, lock mechanism).
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Requirements approved; NFR Design Steps 1-4
+
+---
+
+## U2 C5 Roster Data - NFR Design Answers and Artifacts
+**Timestamp**: 2026-12-13T05:15:00Z
+**User Input**: "1 A: past 5 subjects in a row failing, Cornell is clearly down and the refresh would fail the 10% threshold anyway; stopping early keeps the previous snapshot and avoids hammering a struggling server
+2 A: twice a day means a failed run is retried 12 h later, still inside the 36 h alarm; Lambda's instant retries would only add load during a Cornell outage
+3 A: lazy loading keeps every cold start fast, and tools like list_plans never pay for the roster; only the first roster read on a new instance pays the ≤ 3 s load
+4 A: COPY writes about 4,000 rows in one fast statement, well inside the 60 s swap limit; batched INSERTs are slower and need many statements
+5 A: caps stop an oversized or corrupt response from exhausting Lambda memory; 20 MB and 2,000 classes are far above the real maximum (about 100 classes per subject), so only bad data trips them
+6 A: a session advisory lock frees itself if the Lambda dies, so there's never a stale lock; the connection sits idle during fetching, so U1's idle-in-transaction limit doesn't apply"
+**AI Response**: Recorded all 6 answers with reasons. Found that U1's Database has no COPY helper; designed a small new U1 method Database.copy_rows(table, columns, rows), pending Saksham's confirmation, with batched inserts as the documented fallback (Team Standing Rule 2; carry-back row 19). Wrote aidlc-docs/construction/u2-cornell/c5-roster/nfr-design/nfr-design-patterns.md (retries within the rate limit, early stop, fetch cutoff, schedule and job retries, fail closed, per-instance cache with lazy load and the request-path 2 s budget note, COPY swap order, response caps, egress, advisory lock, metrics, testing patterns) and logical-components.md (Mermaid diagram with text alternative, components, U6 wiring, teammate confirmations for Aditya, Saksham, Uday, Sai Vamsi). Rule 1 check: no requirement or story changes.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Design Steps 2-7 (awaiting approval)
 
 ---
 
@@ -979,5 +1052,102 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **User Input**: (see the Code Generation approval entry above)
 **AI Response**: Pushed u2_catalog and opened PR #10 against master (https://github.com/coursefit/coursefit/pull/10). The description covers the U1 log allow-list change (four fields, doc edit, test), the libyaml loader change with its parity test, and the verification-PR plan (reviewer must be a teammate other than Saksham; 6-rule shortlist; LD-9 check added there), plus the Interactive Technologies limitation. aidlc-state.md U2 CG line updated. Build and Test is listed in aidlc-state.md as a whole-team stage after all units (U4 to U8 not built yet), so asked the user how to proceed before generating its instruction files.
 **Context**: CONSTRUCTION - U2 Cornell (C4) - Code Generation approved; PR opened; Build and Test gating question
+
+---
+
+## U2 C5 Roster Data - NFR Design Approval and Code Generation Plan
+**Timestamp**: 2026-12-13T05:45:00Z
+**User Input**: "approve NFR design and continue to Code Generation" / "yes"
+**AI Response**: Asked for the approval reason per Team Standing Rule 3 and offered one; the user confirmed with "yes". Recorded NFR Design approval: "A: every answer is reflected with its reason, and the only cross-unit change (copy_rows) has a documented fallback if Saksham declines." Found that Saksham had created the shared package packages/coursefit-cornell in open PR #10 (u2_catalog); merged u2_catalog into u2-c5-roster so C5 builds on it (audit.md conflict resolved by keeping both sides; three missing entry separators added, one from this merge and two pre-existing). Saksham's C4 speed tests fail at factor 1 in this environment (1.38 s and 6.1 ms against 1.0 s and 5 ms) but pass at the CI factor 2, and PR #10's CI is green. Created aidlc-docs/construction/plans/u2-cornell-c5-roster-code-generation-plan.md (18 steps) following Saksham's C4 conventions, and asked for approval with a reason.
+**Context**: CONSTRUCTION - U2 Cornell C5 - NFR Design approved; Code Generation Part 1 (plan awaiting approval)
+
+---
+
+## U2 C5 Roster Data - Code Generation Plan Approval
+**Timestamp**: 2026-12-14T00:05:00Z
+**User Input**: "approve the C5 plan, it covers every rule and story"
+**AI Response**: Recorded approval of the 18-step C5 Code Generation plan (reason given: it covers every rule and story). Starting Part 2 at Step 1.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Part 1 approved
+
+---
+
+## U2 C5 Roster Data - Code Generation: Real Subject List Findings
+**Timestamp**: 2026-12-14T02:10:00Z
+**User Input**: (none; executing the approved plan, Step 10)
+**AI Response**: Fetched the real SP27 subject list once (config/subjects.json, 1 request, public data) for the subjects fixture. Findings: (1) 173 subjects, not about 110; corrected NFR-C5-J4 and business-logic-model.md (about 174 requests, about 3 minutes, 5-6 with retries, inside the 7-minute cutoff). (2) Subject code UNILWYL ("Learning Where You Live") has 7 letters, but U0's Subject type, U0 strategies, the U1 log allow-list's subject field, and C4's scraper and rule-key patterns all allow 2-6 letters, so every UNILWYL class would be skipped. Paused Code Generation to ask the user for a decision (letter plus reason).
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Step 10 (paused for a contract decision)
+
+---
+
+## U2 C5 Roster Data - Subject Code Length Decision
+**Timestamp**: 2026-12-14T02:30:00Z
+**User Input**: "widen subject codes to 8 letters so UNILWYL courses aren't skipped"
+**AI Response**: Recorded decision A with the user's reason (so UNILWYL courses aren't skipped). Widened subject codes from 2-6 to 2-8 letters in U0 Subject and U0 strategies (U0 BR-CO-6 updated), the U1 subject log field, and C4's two patterns (catalog/scraper/normalize.py, catalog/models.py), each as a separate commit. The C4 change was required: C4's round-trip property test failed on U0-generated 7-letter keys. All 206 C4 tests pass after the change. Commented on PR #10 asking Saksham to apply the identical two-line change (https://github.com/coursefit/coursefit/pull/10#issuecomment-7685277367). Added carry-back row 21. Rule 1 check: no requirement or story states a length. Resuming Code Generation at Step 10.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation (contract decision recorded)
+
+---
+
+## U2 C5 Roster Data - Code Generation Steps 10-18 Complete
+**Timestamp**: 2026-12-14T05:30:00Z
+**User Input**: (none; executing the approved plan, Steps 10-18)
+**AI Response**: Finished the C5 tests:
+- Steps 10-13: fixtures, strategies, unit and example tests, and Postgres tests.
+- Step 14: property tests (PBT-02, 03, 04).
+- Step 15: speed tests. Results at about 4,000 courses: swap 0.20 s, cold load 0.66 s, warm read 0.7 ms, cache peak about 75 MiB (recorded for U6 memory).
+
+Step 16 verification:
+- Lock check, sync, ruff and format: OK.
+- Strict mypy on U0-U3 as CI runs it: no issues in 125 files.
+- pip-audit: no known vulnerabilities.
+- Whole workspace with Postgres (ci profile, factor 2): 667 passed, 2 failed.
+  - A C5 strategy generated a title made only of control characters. It cleans to nothing and is correctly skipped, so the strategy now only draws titles with something printable left.
+  - Saksham's C4 file-load speed test took 2.59 s against 2.0 s under full-suite load. It passes alone, and it is not caused by C5.
+- C5 property and mapping tests then passed 3 of 3 times in the ci profile.
+
+Design decision (Rule 2): a second tests/conftest.py makes mypy fail on a duplicate "conftest" module (U1 has one). The Postgres fixtures moved to tests/c5_db.py, which mypy checks. The thin cornell conftest is excluded from mypy in the root pyproject.toml. This is test setup only, with no interface change, and it is recorded in code-summary.md.
+
+Step 17 documentation:
+- Updated component-methods.md: the C5 block was out of date (it still showed a live fallback on a miss), and Database.copy_rows was added.
+- Added the C5 sections to the package README.
+- Wrote aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md.
+- Rule 1 check: no requirement or story is affected by these changes.
+
+Step 18: updated the U2 line in aidlc-state.md (C5 FD, NFR-R and NFR-D approved; CG done, awaiting approval), committed and pushed. Presenting the Code Generation completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Part 2 complete (awaiting approval)
+
+---
+
+## U2 C5 Roster Data - Code Generation Approval and Pull Request
+**Timestamp**: 2026-12-14T05:45:00Z
+**User Input**: "approve C5 code, all steps done and tests pass, open the PR"
+**AI Response**: Recorded the C5 Code Generation approval (Continue to Next Stage) with the user's reason: all steps are done and the tests pass. Updated the plan's Approval section and the U2 line in aidlc-state.md. Opened a pull request for u2-c5-roster. It is based on u2_catalog (PR #10) because the branch builds on Saksham's shared package; GitHub retargets it to master once PR #10 merges.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation approved
+
+---
+
+## Team Review - PR #10 (U2 C4, Saksham)
+**Timestamp**: 2026-12-14T06:10:00Z
+**User Input**: "check saksham's pr, can we papprove" / "yes, approve PR 10 with those notes"
+**AI Response**: Reviewed PR #10:
+- CI was green on f86670e and the branch merged cleanly. The 206 C4 tests passed locally.
+- The shared config and U1 log-field changes were correct.
+- The YAML loader failed closed.
+- Matching was compatible with C5's cross_listings.
+
+Posted an approving review (https://github.com/coursefit/coursefit/pull/10#pullrequestreview-6324020530) with three non-blocking notes:
+1. Subject codes are widened to 2-8 letters in #11, not here.
+2. The 1-second file-load speed test could be flaky under load.
+3. A verification PR by someone other than Saksham is needed before the demo.
+
+The offline scraper was reviewed only through its tests.
+**Context**: CONSTRUCTION - U2 Cornell C4 - team review
+
+---
+
+## Team Review - PR #10 Merged
+**Timestamp**: 2026-12-14T06:20:00Z
+**User Input**: "merge pr 10"
+**AI Response**: Merged PR #10 (u2_catalog, head f86670e, merge commit b6a5300) into master. Retargeted PR #11 (u2-c5-roster) from u2_catalog to master and updated its description. PR #11 is mergeable (clean).
+**Context**: CONSTRUCTION - U2 Cornell C4 merged; C5 PR #11 now targets master
 
 ---

@@ -1,0 +1,232 @@
+{
+ "strm": 2951,
+ "crseId": 370603,
+ "crseOfferNbr": 1,
+ "subject": "INFO",
+ "catalogNbr": "1260",
+ "titleShort": "Consequences in Computing",
+ "titleLong": "Choices and Consequences in Computing",
+ "crseAttrs": [
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "ETH-AG",
+   "descr": "AG-Ethics",
+   "descrformal": "AG-Ethics",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "KCM-AG",
+   "descr": "AG-Knwl Cognition&Moral Rsng",
+   "descrformal": "AG-Knowledge Cognition and Moral Reasoning",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "OPHLS-AG",
+   "descr": "AG-Other Physcl & Life Sci Req",
+   "descrformal": "AG-Other Physical and Life Sciences Requirement",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "ETM-AS",
+   "descr": "AS-Ethics and the Mind",
+   "descrformal": "AS-Ethics and the Mind",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "SDS-AS",
+   "descr": "AS-Statistics and Data Sci",
+   "descrformal": "AS-Statistics and Data Science",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "ETM-HA",
+   "descr": "HA-Ethics",
+   "descrformal": "HA-Ethics",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  },
+  {
+   "crseAttr": "0012",
+   "crseAttrValue": "STA-IL",
+   "descr": "IL-Statistics Requirement",
+   "descrformal": "IL-Statistics Requirement",
+   "attrDescr": "Distribution Requirements",
+   "attrDescrShort": "DistReq"
+  }
+ ],
+ "crseAttrValueGroups": [
+  {
+   "attrDescr": "Distribution Requirements",
+   "crseAttrValues": "(ETH-AG, KCM-AG, OPHLS-AG), (ETM-AS, SDS-AS), (ETM-HA), (STA-IL)"
+  }
+ ],
+ "enrollGroups": [
+  {
+   "classSections": [
+    {
+     "ssrComponent": "LEC",
+     "ssrComponentLong": "Lecture",
+     "section": "001",
+     "classNbr": 10111,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "10:10AM",
+       "timeEnd": "11:00AM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "MWF",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "N",
+     "addConsentDescr": "No Special Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "ETH-AG",
+       "descr": "AG-Ethics",
+       "descrformal": "AG-Ethics",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "ETM-AS",
+       "descr": "AS-Ethics and the Mind",
+       "descrformal": "AS-Ethics and the Mind",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "ETM-HA",
+       "descr": "HA-Ethics",
+       "descrformal": "HA-Ethics",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "KCM-AG",
+       "descr": "AG-Knwl Cognition&Moral Rsng",
+       "descrformal": "AG-Knowledge Cognition and Moral Reasoning",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "OPHLS-AG",
+       "descr": "AG-Other Physcl & Life Sci Req",
+       "descrformal": "AG-Other Physical and Life Sciences Requirement",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "SDS-AS",
+       "descr": "AS-Statistics and Data Sci",
+       "descrformal": "AS-Statistics and Data Science",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      },
+      {
+       "crseAttr": "0012",
+       "crseAttrValue": "STA-IL",
+       "descr": "IL-Statistics Requirement",
+       "descrformal": "IL-Statistics Requirement",
+       "attrDescr": "Distribution Requirements",
+       "attrDescrShort": "DistReq"
+      }
+     ],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 3.0,
+   "unitsMaximum": 3.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "LEC"
+   ],
+   "gradingBasis": "OPT",
+   "gradingBasisShort": "Stdnt Opt",
+   "gradingBasisLong": "Letter or S/U grades",
+   "simpleCombinations": [
+    {
+     "subject": "CS",
+     "catalogNbr": "1340",
+     "type": "B"
+    }
+   ],
+   "sessionCode": "1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Regular Academic Session",
+   "exploreCriteriaIds": []
+  }
+ ],
+ "description": "Computing requires difficult choices that can have serious implications for real people. This course covers a range of ethical, societal, and policy implications of computing and information. It draws on recent developments in digital technology and their impact on society, situating these in the context of fundamental principles from computing, policy, ethics, and the social sciences. A particular emphasis will be placed on large areas in which advances in computing have consistently raised societal challenges: privacy of individual data; fairness in algorithmic decision-making; dissemination of online content; and accountability in the design of computing systems. As this is an area in which the pace of technological development raises new challenges on a regular basis, the broader goal of the course is to enable students to develop their own analyses of new situations as they emerge at the interface of computing and societal interests.",
+ "catalogBreadth": null,
+ "catalogDistr": null,
+ "catalogEnrollmentPriority": "",
+ "catalogLang": null,
+ "catalogForbiddenOverlaps": null,
+ "catalogAttribute": null,
+ "catalogWhenOffered": null,
+ "catalogComments": null,
+ "catalogPrereqCoreq": null,
+ "catalogPrereq": "",
+ "catalogCoreq": "",
+ "catalogFee": null,
+ "catalogSatisfiesReq": null,
+ "catalogPermission": null,
+ "catalogCourseSubfield": null,
+ "catalogOutcomes": [
+  "Assess the consequences of design choices for computing systems by combining the technological foundations of their construction with their societal implications.",
+  "Discuss the basic principles underlying freedom of speech and expression, including both legal and sociological dimensions.",
+  "Analyze basic models for ranking and personalization of content, using methods from probability and computational data analysis.",
+  "Identify the fundamental values associated with individual privacy.",
+  "Derive the basic methods for ensuring online privacy and security, including statistical and cryptographic approaches.",
+  "Compare human administrative structures with automated decision systems, emphasizing both the commonalities and the ways in which computation has influenced the structure of\nlarge-scale decision-making.",
+  "Reason mathematically about the basic approaches used in prediction based on machine learning, and recognize the differences between predictive and experimental approaches.",
+  "Recognize sources of bias in decision-making and the ways in which it can arise in algorithmic decision-making.",
+  "Discuss and assess key ethical principles and foundations that govern individual and collective decision-making around the design and use of emerging information technologies",
+  "Explain your own policy positions and values, and offer reasoned arguments to support them (including in dialogue with the potentially differing positions of others)",
+  "Identify and evaluate the key policy positions, actions, and strategies of major public and private sector actors in the information field",
+  "Distinguish the key processes through which tech policy is developed, such as legislative\naction, case law, administrative agencies such as FCC, FTC, and DOJ, and tech companies\u2019 own policies."
+ ],
+ "acadCareer": "UG",
+ "acadGroup": "CI",
+ "catalogName": null,
+ "catalogNextOffered": null,
+ "lastTermsOffered": "2025SP, 2024SP, 2022SP, 2021SP",
+ "catalogCredits": null,
+ "catalogGradeOption": null,
+ "catalogLocation": null,
+ "catalogCrosslisted": null,
+ "catalogCrosslistings": null,
+ "catalogComeets": null,
+ "exploreCriteriaIds": []
+}

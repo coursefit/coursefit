@@ -1,0 +1,146 @@
+{
+ "strm": 2951,
+ "crseId": 367703,
+ "crseOfferNbr": 1,
+ "subject": "STSCI",
+ "catalogNbr": "6970",
+ "titleShort": "Ind Grad Study in Statistics",
+ "titleLong": "Individual Graduate Study in Statistics",
+ "crseAttrs": [],
+ "crseAttrValueGroups": [],
+ "enrollGroups": [
+  {
+   "classSections": [
+    {
+     "ssrComponent": "IND",
+     "ssrComponentLong": "Independent Study",
+     "section": "601",
+     "classNbr": 8786,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "",
+       "timeEnd": "",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "I",
+     "addConsentDescr": "Instructor Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "IS",
+     "instrModeDescrshort": "Indp Stds",
+     "instrModeDescr": "Independent Studies",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 3.0,
+   "unitsMaximum": 3.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "IND"
+   ],
+   "gradingBasis": "OPT",
+   "gradingBasisShort": "Stdnt Opt",
+   "gradingBasisLong": "Letter or S/U grades",
+   "simpleCombinations": [],
+   "sessionCode": "PR1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Project Session Full",
+   "exploreCriteriaIds": []
+  },
+  {
+   "classSections": [
+    {
+     "ssrComponent": "IND",
+     "ssrComponentLong": "Independent Study",
+     "section": "602",
+     "classNbr": 8787,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "",
+       "timeEnd": "",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "N",
+     "addConsentDescr": "No Special Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "IS",
+     "instrModeDescrshort": "Indp Stds",
+     "instrModeDescr": "Independent Studies",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 3.0,
+   "unitsMaximum": 3.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "IND"
+   ],
+   "gradingBasis": "OPT",
+   "gradingBasisShort": "Stdnt Opt",
+   "gradingBasisLong": "Letter or S/U grades",
+   "simpleCombinations": [],
+   "sessionCode": "PR1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Project Session Full",
+   "exploreCriteriaIds": []
+  }
+ ],
+ "description": "Individual tutorial study selected by the faculty. Because topics usually change from year to year, this course may be repeated for credit.",
+ "catalogBreadth": null,
+ "catalogDistr": null,
+ "catalogEnrollmentPriority": "",
+ "catalogLang": null,
+ "catalogForbiddenOverlaps": null,
+ "catalogAttribute": null,
+ "catalogWhenOffered": null,
+ "catalogComments": null,
+ "catalogPrereqCoreq": null,
+ "catalogPrereq": "",
+ "catalogCoreq": "",
+ "catalogFee": null,
+ "catalogSatisfiesReq": null,
+ "catalogPermission": null,
+ "catalogCourseSubfield": null,
+ "catalogOutcomes": null,
+ "acadCareer": "GR",
+ "acadGroup": "CI",
+ "catalogName": null,
+ "catalogNextOffered": null,
+ "lastTermsOffered": "2026FA, 2026SP, 2025FA, 2025SP",
+ "catalogCredits": null,
+ "catalogGradeOption": null,
+ "catalogLocation": null,
+ "catalogCrosslisted": null,
+ "catalogCrosslistings": null,
+ "catalogComeets": null,
+ "exploreCriteriaIds": []
+}

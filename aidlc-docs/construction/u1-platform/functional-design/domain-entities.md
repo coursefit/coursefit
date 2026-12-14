@@ -99,6 +99,8 @@ One JSON object per line. Only the allow-listed fields below can appear (Q14, BR
 | `deleted_count`, `result_count`, `question_count`, `weekly_count`, `dated_count`, `selection_count`, `applied_count` | `int` | Counts only. `applied_count` (migrations applied) was added in Code Generation. |
 | `sqlstate` | five-character Postgres error code | Added in Code Generation, for database errors. A code, never the error's text. |
 | `verified_count`, `unverified_count`, `removed_count` | `int` | Counts only. Added in U2 C4 Code Generation (2026-12-14) for the `catalog_rules_loaded` event (C4-NFR-O1). |
+| `term`, `outcome`, `reason`, `subject` | `SP27`; `swapped` / `failed_kept_previous` / `already_running`; a short snake_case code; a roster subject code such as `INFO` | Added in U2 C5 Code Generation (2026-12-14) for roster refresh and cache events (NFR-C5-M1 to M4). Public codes only. |
+| `snapshot_id`, `course_count`, `subject_count`, `failed_count`, `skipped_count`, `carried_count`, `request_count` | `int` | Counts only. Added in U2 C5 Code Generation (2026-12-14). |
 | `rules_sha256` | `sha256:` plus 64 lowercase hex characters | The SHA-256 of the rule file's bytes, so a deploy can be traced to a rule file version. Added in U2 C4 Code Generation (2026-12-14, C4-NFR-O1). |
 | `model_id` | `str`, up to 100 characters | |
 | `cost_usd` | number | |
@@ -120,6 +122,10 @@ One JSON object per line. Only the allow-listed fields below can appear (Q14, BR
 | `plan_version_conflict` | 1 | `tool` | `save` finds a stale version |
 | `plans_deleted_idle` | n | none | The idle cleanup finishes |
 | `model_latency_ms`, `model_cost_usd` | ms, USD | `model_id` | U4 reports a model call |
+| `roster_refresh_outcome` | 1 | `outcome`, `term` | A roster refresh ends (U2 C5; alarm source: two non-`swapped` in a row) |
+| `roster_refresh_requests`, `roster_refresh_failed_subjects`, `roster_refresh_skipped_classes` | n | `term` | A roster refresh ends (U2 C5) |
+| `roster_refresh_duration_ms`, `roster_cache_load_ms` | ms | `term` | A refresh ends; a Lambda instance loads the roster cache (U2 C5) |
+| `roster_snapshot_age_hours` | hours | `term` | After a swap and on each cache load (U2 C5; alarm source: over 36) |
 
 Metric names and dimension keys come from this fixed set (BR-MET-1). How metrics reach CloudWatch is decided in NFR Design.
 

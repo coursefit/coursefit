@@ -125,7 +125,7 @@ def aware_datetimes() -> st.SearchStrategy[datetime]:
 def course_keys() -> st.SearchStrategy[CourseKey]:
     return st.builds(
         CourseKey,
-        subject=st.from_regex(r"[A-Z]{2,6}", fullmatch=True),
+        subject=st.from_regex(r"[A-Z]{2,8}", fullmatch=True),
         catalog_number=st.from_regex(r"[0-9]{4}[A-Z]?", fullmatch=True),
     )
 
@@ -194,7 +194,7 @@ def section_groups(draw: st.DrawFn, index: int, class_numbers: list[int]) -> Sec
 def courses(draw: st.DrawFn) -> Course:
     group_count = draw(st.integers(1, 3))
     class_numbers = draw(st.lists(st.integers(1, 999_999), min_size=27, max_size=27, unique=True))
-    subject = draw(st.from_regex(r"[A-Z]{2,6}", fullmatch=True))
+    subject = draw(st.from_regex(r"[A-Z]{2,8}", fullmatch=True))
     number = draw(st.from_regex(r"[0-9]{4}[A-Z]?", fullmatch=True))
     own = CourseKey(subject=subject, catalog_number=number)
     return Course(

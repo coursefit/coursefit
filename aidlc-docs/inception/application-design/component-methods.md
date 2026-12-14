@@ -72,6 +72,8 @@ class Database:
     async def execute_script(self, script: str | sql.Composed) -> None        # U1 CG: trusted packaged SQL only (migrations, bootstrap)
     async def fetch_one(self, sql: str, params: Sequence[object] = ()) -> Row | None
     async def fetch_all(self, sql: str, params: Sequence[object] = ()) -> list[Row]
+    async def copy_rows(self, table: str, columns: Sequence[str],
+                        rows: Iterable[Sequence[object]]) -> int             # added in U2 C5 CG: COPY FROM STDIN, identifiers quoted; the row count
 @dataclass(frozen=True)
 class JobTimeouts:                                                         # each > 0; statement and idle < deadline
     statement: timedelta
@@ -144,18 +146,41 @@ def scrape_into_file(html_path: Path, program: ProgramId, rules_path: Path) -> M
 ## C5 — Roster Data
 
 ```python
-class RosterClient:                                   # httpx, ≤1 req/s
-    async def search_classes(self, roster: str, subject: str) -> list[RawClass]
+# coursefit_cornell.roster
+class RosterClient:                                   # httpx, ≤1 request/s, 2 retries; refresh job only
+    def __init__(self, http: httpx.AsyncClient | None = None, limiter: RateLimiter | None = None, ...)
     async def subjects(self, roster: str) -> list[str]
-def map_class(raw: RawClass, field_map: FieldMap) -> Course                   # Course -> SectionGroups -> Sections -> Meetings
-class RosterRepository(Protocol):
+    async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]   # raw class objects
+def parse_raw_class(obj: Mapping[str, Any]) -> RawClass                       # MappingError(bad_raw) per class
+def map_class(raw: RawClass, field_map: FieldMap = SP27_FIELD_MAP, term: Term = "SP27") -> Course
+class RosterRepository(Protocol):                     # reads come from the cached snapshot; never call Cornell
     async def all_courses(self, term: str) -> list[Course]
-    async def get_course(self, term: str, course_id: CourseId) -> Course | None   # live fallback on miss
-    async def resolve_cross_listing(self, term: str, key: CourseKey) -> CourseId | None
-    async def replace_snapshot(self, term: str, courses: list[Course]) -> SnapshotInfo  # atomic swap
+    async def get_course(self, term: str, course_id: str) -> Course | None
+    async def resolve_cross_listing(self, term: str, key: CourseKey) -> str | None
+    async def linked_listings(self, term: str, course_id: str) -> list[Course]   # other listings of the same course
+    async def snapshot_info(self, term: str) -> SnapshotInfo | None
+    async def replace_snapshot(self, term: str, courses: Sequence[Course], carry_forward_subjects: Sequence[str] = (), *,
+                               skipped_classes: int = 0, subject_count: int | None = None,
+                               deadline: timedelta = ...) -> SnapshotInfo       # atomic swap
+class PostgresRosterRepository(RosterRepository): def __init__(self, db: Database)   # per-instance cache by snapshot ID
+class InMemoryRosterRepository(RosterRepository): def __init__(self, courses: Iterable[Course] = (), term: str = "SP27")
 class RosterRefresher:
-    async def refresh(self, term: str) -> RefreshReport                       # keeps previous snapshot on failure
+    def __init__(self, client: RosterSource, repository: RosterRepository, *, lock: RefreshLock | None = None,
+                 field_map: FieldMap = SP27_FIELD_MAP, clock: Callable[[], float] = time.monotonic)
+    async def refresh(self, term: Term = "SP27", *, deadline: timedelta) -> RefreshReport   # counts only; keeps previous snapshot on failure
+class AdvisoryLock(RefreshLock): def __init__(self, db: Database)            # production; NullLock for tests
 ```
+
+*Updated 2026-12-14 in U2 C5 Functional Design and Code Generation (Team Standing Rule 2):*
+- *`get_course` no longer calls Cornell on a miss (FR-7.3 as changed).*
+- *`search_classes` returns raw objects, parsed one by one with `parse_raw_class`, so one bad class can't fail its subject.*
+- *Added `linked_listings` and `snapshot_info`.*
+- *`replace_snapshot` takes carry-forward subjects and the refresh counts.*
+- *`refresh` takes the job's `deadline`.*
+- *The lock is pluggable.*
+- *Course IDs are `str` (U0 `CourseId` pattern).*
+
+*See `aidlc-docs/construction/u2-cornell/c5-roster/functional-design/domain-entities.md` and carry-back rows 18 and 20.*
 
 ## C6 — Scheduling Engine (pure)
 

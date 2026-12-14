@@ -30,6 +30,14 @@ METRICS: Final[Mapping[str, tuple[str, frozenset[str]]]] = {
     "plans_deleted_idle": ("Count", frozenset()),
     "model_latency_ms": ("Milliseconds", frozenset({"model_id"})),
     "model_cost_usd": ("None", frozenset({"model_id"})),
+    # U2 C5 roster refresh and cache (NFR-C5-M1 to M3; added in C5 Code Generation).
+    "roster_refresh_outcome": ("Count", frozenset({"outcome", "term"})),
+    "roster_refresh_requests": ("Count", frozenset({"term"})),
+    "roster_refresh_failed_subjects": ("Count", frozenset({"term"})),
+    "roster_refresh_skipped_classes": ("Count", frozenset({"term"})),
+    "roster_refresh_duration_ms": ("Milliseconds", frozenset({"term"})),
+    "roster_snapshot_age_hours": ("None", frozenset({"term"})),
+    "roster_cache_load_ms": ("Milliseconds", frozenset({"term"})),
 }
 """The fixed metric set (domain-entities.md, Metric)."""
 

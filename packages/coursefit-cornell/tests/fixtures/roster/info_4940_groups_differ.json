@@ -1,0 +1,158 @@
+{
+ "strm": 2951,
+ "crseId": 364529,
+ "crseOfferNbr": 1,
+ "subject": "INFO",
+ "catalogNbr": "4940",
+ "titleShort": "Special Topics in Info Sci",
+ "titleLong": "Special Topics in Information Science",
+ "crseAttrs": [],
+ "crseAttrValueGroups": [],
+ "enrollGroups": [
+  {
+   "classSections": [
+    {
+     "ssrComponent": "LEC",
+     "ssrComponentLong": "Lecture",
+     "section": "001",
+     "classNbr": 10080,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "11:40AM",
+       "timeEnd": "12:55PM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "TR",
+       "meetingTopicDescription": null
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "N",
+     "addConsentDescr": "No Special Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "Law, Policy, and Politics of AI",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 3.0,
+   "unitsMaximum": 3.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "LEC"
+   ],
+   "gradingBasis": "OPT",
+   "gradingBasisShort": "Stdnt Opt",
+   "gradingBasisLong": "Letter or S/U grades",
+   "simpleCombinations": [
+    {
+     "subject": "INFO",
+     "catalogNbr": "5940",
+     "type": "B"
+    }
+   ],
+   "sessionCode": "1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Regular Academic Session",
+   "exploreCriteriaIds": []
+  },
+  {
+   "classSections": [
+    {
+     "ssrComponent": "LEC",
+     "ssrComponentLong": "Lecture",
+     "section": "002",
+     "classNbr": 10081,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "01:25PM",
+       "timeEnd": "02:40PM",
+       "startDt": "01/25/2027",
+       "endDt": "05/11/2027",
+       "pattern": "MW",
+       "meetingTopicDescription": null
+      }
+     ],
+     "campus": "MAIN",
+     "campusDescr": "Ithaca",
+     "location": "ITH",
+     "locationDescr": "Ithaca, NY (Main Campus)",
+     "startDt": "01/25/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "N",
+     "addConsentDescr": "No Special Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "P",
+     "instrModeDescrshort": "In Person",
+     "instrModeDescr": "In Person",
+     "topicDescription": "Building Inclusive Computing Organizations",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 1.0,
+   "unitsMaximum": 4.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "LEC"
+   ],
+   "gradingBasis": "OPT",
+   "gradingBasisShort": "Stdnt Opt",
+   "gradingBasisLong": "Letter or S/U grades",
+   "simpleCombinations": [
+    {
+     "subject": "INFO",
+     "catalogNbr": "5940",
+     "type": "B"
+    }
+   ],
+   "sessionCode": "1",
+   "sessionBeginDt": "01/25/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Regular Academic Session",
+   "exploreCriteriaIds": []
+  }
+ ],
+ "description": "Study of topics not currently covered in INFO offerings, as determined by faculty and student interest.",
+ "catalogBreadth": null,
+ "catalogDistr": null,
+ "catalogEnrollmentPriority": "Enrollment limitations vary by section.",
+ "catalogLang": null,
+ "catalogForbiddenOverlaps": null,
+ "catalogAttribute": null,
+ "catalogWhenOffered": null,
+ "catalogComments": null,
+ "catalogPrereqCoreq": null,
+ "catalogPrereq": "",
+ "catalogCoreq": "",
+ "catalogFee": null,
+ "catalogSatisfiesReq": null,
+ "catalogPermission": null,
+ "catalogCourseSubfield": null,
+ "catalogOutcomes": null,
+ "acadCareer": "UG",
+ "acadGroup": "CI",
+ "catalogName": null,
+ "catalogNextOffered": null,
+ "lastTermsOffered": "2026FA, 2026SU, 2026SP, 2025FA",
+ "catalogCredits": null,
+ "catalogGradeOption": null,
+ "catalogLocation": null,
+ "catalogCrosslisted": null,
+ "catalogCrosslistings": null,
+ "catalogComeets": null,
+ "exploreCriteriaIds": []
+}
