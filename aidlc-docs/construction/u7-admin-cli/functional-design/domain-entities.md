@@ -38,6 +38,17 @@ Both modes use the `request` profile (the `coursefit_app` role, NFR Q2 A). That 
 - Success: `{"ok": true, "result": {...}}`. The result is `IssuedKey` fields with the key as plain text, or `{"client_id"}`, or a list of `ClientInfo`.
 - Failure: `{"ok": false, "error": {"code": <§7 code>, "message": <safe message>}}`.
 
+*Wire details settled in Code Generation Step 11 (`coursefit_admin.events`, Rule 2):*
+- The list result is a JSON array of client rows. A row's `revoked_at` is `null` when the client is active, and it is kept. Only the unused top-level `result` or `error` key is left out.
+- The issued key is a pydantic `SecretStr`. It is revealed only when the response is serialized to JSON for the invoke, so `repr`, `str` and a plain `model_dump()` mask it.
+- Times carry a zone (`AwareDatetime`). A key that doesn't match U1's `KEY_PATTERN` is rejected when the CLI parses the response.
+- Error codes match `^[a-z][a-z_]{0,39}$`. Messages are at most 200 characters with no control characters, so a response can't put terminal escapes on the operator's screen.
+- *CLI side (Step 13):*
+  - A handler error whose code this CLI doesn't know becomes `internal`, so an older CLI never prints an unknown code.
+  - A successful response with the wrong kind of result becomes `admin_unavailable`. For `keys issue` that includes the R2 hint.
+  - For `keys issue`, Ctrl-C after the invoke was sent prints the R2 hint as a warning, then `error: interrupted` (NFR R3).
+- The handler builds `Platform.create(PlatformSettings.from_env())` and its event loop on the **first invocation** (still the cold start), not at import, so importing the module never reads the environment. A database that can't be reached gives `db_unavailable`. Any other exception gives `internal` (BR-U7-ER-2).
+
 ## 3. Results printed by each command
 
 Every result is printed from counts, IDs, codes and labels. No course text, no busy data and no key hash is ever printed.
@@ -50,7 +61,7 @@ Every result is printed from counts, IDs, codes and labels. No course text, no b
 | `catalog scrape` | The `MergeReport`: a count and the sorted rule IDs for each of added, unchanged, reset to unverified, removed from source, and orphaned review conditions (`rule_id`, `key`, `kind`) | A warning naming every **previously verified** rule that was reset (Q8) |
 | `catalog check` | One line per program: `<program>: <v> verified, <u> unverified: ok\|<problem code>`, then `ok` or `failed` | none |
 | `roster inspect-fields` | A `DriftReport` (§4) | none |
-| `roster snapshot` | Local: the `RefreshReport` (outcome, term, subjects total and failed (subject codes), classes fetched and skipped by reason, requests made, snapshot ID and time). AWS: `started`, the request ID and the job's log group. | none |
+| `roster snapshot` | Local: the `RefreshReport` (outcome, term, subjects total and failed (subject codes), classes fetched and skipped by reason, requests made, snapshot ID and time). AWS: three lines, `started`, `request_id: <id>` and `log_group: /aws/lambda/<name>` (Code Generation Step 13). | AWS: one note that the outcome and report are in the job's log |
 
 Errors go to stderr as one line, `error: <code>: <safe message>` (Q11).
 
@@ -100,6 +111,7 @@ These additions are recorded in `component-methods.md` and built in U7 Code Gene
 | `usage` | 2 | The argument name |
 | `invalid_label` | 2 | The rule broken (length, control character) |
 | `html_must_be_a_saved_file` | 2 | none |
+| `invalid_input` | 2 | The fixed text "the admin event is not valid". Returned by the admin handler for an event that fails `AdminEvent` (NFR S3), never echoing it. The CLI checks the same rules first, so an operator sees this only if the CLI and the deployed Lambda disagree. *(Added in Code Generation Step 11.)* |
 | `not_configured`, `mode_conflict` | 3 | Variable names, never values |
 | `aws_unavailable`, `aws_access_denied` | 3 | The AWS error code (for example `ExpiredToken`), never the identity or ARN |
 | `admin_unavailable` | 3 | none. For `keys issue`, add "the key may have been created but was not received; run `keys list` and revoke any unknown client" (NFR R2) |
