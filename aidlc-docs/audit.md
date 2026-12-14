@@ -1269,3 +1269,91 @@ The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged a
 **Context**: CONSTRUCTION - requirements wording aligned with what happened (FR-2.3)
 
 ---
+
+## U7 Admin CLI - Functional Design Start
+**Timestamp**: 2026-12-14T16:55:12Z
+**User Input**: "Start U7 Admin CLI (owner: Saksham Diwan). U0 to U3 are merged on master, including U2 C4 and C5. Please read unit-of-work.md (U7), component-methods.md, and the C4 and C5 code summaries, then begin Functional Design.
+
+Commands to cover: keys issue/revoke, catalog scrape/check, roster inspect-fields/snapshot. Suggested build order is keys, then catalog, then roster.
+
+Notes:
+
+catalog check should pass against rules/2026-27.yaml, which now has six verified rules. Tests should use fixture rule files.
+The scraper reads browser-saved HTML only. Never fetch catalog.cornell.edu directly.
+No secrets or API keys in the repo.
+Follow the standing rules: requirements and stories impact check, docs before proceeding, and a letter plus a reason on every answer."
+**AI Response**: Read unit-of-work.md (U7 and the stage applicability table), component-methods.md (C2, C4, C5, C13), components.md (C13), the C4 and C5 code summaries, stories US-7.1 to US-7.4, and the U1, C4 and C5 code that U7 wraps (Access.issue_key/revoke_key, PlatformSettings, scrape_into_file, MergeReport, RosterRefresher, the LD-9 test).
+
+Found a conflict: the approved Units Generation table marks U7 Functional Design as SKIP ("thin wrapper"). Did not override it silently. Question 1 of the FD plan asks whether to include the stage, with a reason (Rule 3). Created aidlc-docs/construction/plans/u7-admin-cli-functional-design-plan.md with 12 questions and marked U7 FD as in progress (pending Q1) in aidlc-state.md.
+
+Rule 1 check: starting the plan changes neither requirements.md nor stories.md. Two possible impacts are flagged in the plan and will be raised once answered: Q5 B would add a criterion to US-7.1, and Q6 reinterprets the U7 "done when" wording in unit-of-work.md ("fails on any unverified demo rule").
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 1 (context analysis) and Step 2 (plan with questions)
+
+---
+
+## U7 Admin CLI - Functional Design Answers
+**Timestamp**: 2026-12-14T17:00:00Z
+**User Input**: "Answers are in. Proceed. I approve the three proposed Rule 1 edits when you present them."
+**AI Response**: Read the twelve answers in aidlc-docs/construction/plans/u7-admin-cli-functional-design-plan.md. All twelve are A, each with a reason (Rule 3), so no clarification file was needed:
+- Q1 A: run a light FD.
+- Q2 A: catalog commands offline.
+- Q3 A: database from the environment, AWS or local mode.
+- Q4 A: key alone on stdout.
+- Q5 A: add keys list.
+- Q6 A: the verified rules are the demo set; one LD-9 implementation.
+- Q7 A: fixture tests plus a CI step on the real file.
+- Q8 A: scrape exits 0 and warns on a reset verified rule.
+- Q9 A: inspect-fields is a drift check.
+- Q10 A: snapshot runs the U6 refresh with the lock.
+- Q11 A: exit codes 0/1/2/3/4.
+- Q12 A: WARNING logs, --verbose for INFO.
+
+The reasons are recorded on each [Answer]: line of the plan.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Steps 2-3 (answers collected; no ambiguity)
+
+---
+
+## U7 Admin CLI - Functional Design Decisions (Rule 2)
+**Timestamp**: 2026-12-14T17:03:11Z
+**User Input**: (none; decisions made while writing the design, documented before proceeding)
+**AI Response**: Three design decisions made while writing the artifacts, each documented in domain-entities.md §5 and component-methods.md:
+1. Q6 A says the LD-9 check "moves into the CLI's check function, and the existing C4 test calls that function". A package can't import an app (U7 -> U2 only), so the single implementation is C4 check_rule_file(rule_file) -> RuleFileCheck, which the CLI wraps and the C4 test calls. This keeps the intent of Q6 A (one implementation) but places it differently from the literal answer text, and is flagged to the user. Also noted in C4 business-rules.md BR-C4-LD-9.
+2. U1 Access.list_clients() -> list[ClientInfo] (needed by Q5 A). It never returns the hash. coursefit_app already has SELECT on clients (0004).
+3. U1 configure_metrics(stream | None). emit_metric writes EMF to sys.stdout, which would break BR-U7-OUT-1 (stdout carries only command output) and the Q4 pipe; the roster refresher emits roster_* metrics. Lambda default unchanged.
+
+Also found: the existing model already enforces "verified rule has a verification record" (BR-C4-LD-6) and "source_url under its program page" (url_outside_program), so catalog check adds only LD-9 on top of loading. field-mapping.md doesn't record the full roster key set (it uses wildcards), so inspect-fields' baseline is C5's Raw* model fields (read set) plus field-mapping.md's ignore list; new keys are information only, and missing read keys or skipped classes fail.
+
+Updated: component-methods.md (C2 list_clients, C4 check_rule_file, C11 configure_metrics, C13 command lines), components.md (C13), u2-cornell/c4-catalog/functional-design/business-rules.md (LD-9 note).
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Steps 4-7
+
+---
+
+## U7 Admin CLI - Rule 1 Edits (pre-approved)
+**Timestamp**: 2026-12-14T17:03:11Z
+**User Input**: "I approve the three proposed Rule 1 edits when you present them."
+**AI Response**: Applied the three edits proposed in the plan, under the user's advance approval:
+1. unit-of-work.md applicability table: U7 Functional Design changed from "SKIP (thin wrapper)" to "EXECUTE (light: command surface; changed from SKIP 2026-12-14, U7 FD Q1)". Reason (user, Q1 A): Questions 3 to 12 are real decisions that Code Generation shouldn't make silently, and the light version is cheap.
+2. unit-of-work.md U7 "done when": "fails on any unverified demo rule or one missing a source_url" became "fails when any program has fewer than 2 or more than 3 verified rules, or when the rule file fails to load (which covers a verified rule missing its source_url or verification record)". keys list was added to the command list. Reason (user, Q6 A): the verified rules are the demo set, with no second list to keep in sync, and 29 unverified rules are expected.
+3. stories.md US-7.1: added the criterion "One command lists clients (ID, label, created and revoked times, never the key or its hash), so a key can be revoked even if its client ID wasn't noted." Reason (user, Q5 A): without it, a leaked key with a lost client ID can't be revoked without hand-written SQL.
+
+requirements.md: no change needed. FR-1.1 and NFR-2.3 already cover issuing, revoking and hash-only storage, and keys list never exposes a key or hash. FR-7.1, FR-7.2, FR-7.4 and FR-7.5 are unchanged by the design.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 7 (Rule 1 impact check)
+
+---
+
+## U7 Admin CLI - Functional Design Approval Prompt
+**Timestamp**: 2026-12-14T17:03:11Z
+**AI Response**: Presented the Functional Design completion message with the two options: Request Changes or Continue to Next Stage (NFR Requirements).
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 7-8 (awaiting approval)
+
+---
+
+## U7 Admin CLI - Functional Design Approval
+**Timestamp**: 2026-12-14T17:05:27Z
+**User Input**: "Continue to NFR Requirements: the Functional Design is approved. Reason: it reflects all twelve answers, the Q6 location change is justified by the dependency direction, and the three Rule 1 edits match what I pre-approved. In NFR Requirements, please cover how an operator's laptop reaches the private database in AWS mode (Aditya's open item: the admin CLI reaching the private DB, and which of the two DB roles it uses). Per the course rules, commit these docs on a u7-admin-cli branch and push it at this gate."
+**AI Response**: Recorded the approval with the user's reason (Rule 3). Marked U7 FD complete in aidlc-state.md and NFR-R in progress. Committed the FD docs on a new branch u7-admin-cli and pushed it (no PR opened; not requested).
+
+Found while preparing NFR Requirements: Aditya's open item is "Open items to agree, A" in u1-platform/nfr-requirements/database-handoff.md (option 1: run admin commands as a Lambda invocation; option 2: SSM port forwarding through a small instance; both owners leaned to option 1). The handoff (section 6) puts RDS in private subnets, accepting 5432 only from the Lambda security group, and (section 7) lets only the Lambdas read the app secret. FD Q3 A's "AWS mode" assumed the laptop connects directly, which this network rules out. The NFR plan asks how to resolve it. Its answer will revise FD domain-entities §2 and BR-U7-CF-1 to CF-4 (Rule 2), and possibly the handoff, before Code Generation.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design approved; NFR Requirements started
+
+---

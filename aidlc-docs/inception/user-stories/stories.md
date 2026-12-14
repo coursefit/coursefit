@@ -236,6 +236,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 
 - [ ] One command creates a client and prints a new high-entropy key once. Only a hash of the key is stored.
 - [ ] One command revokes a key. Requests with it fail right away.
+- [ ] One command lists clients (ID, label, created and revoked times, never the key or its hash), so a key can be revoked even if its client ID wasn't noted. *(Added 2026-12-14 in U7 FD Q5.)*
 - [ ] Keys never appear in logs.
 
 ### US-7.2 Scrape catalog rules into a reviewable file

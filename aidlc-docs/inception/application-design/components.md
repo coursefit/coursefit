@@ -142,8 +142,8 @@ All components live in one Python package, `coursefit/`, with one folder per com
 ## C13 — Admin CLI (`coursefit/admin/`)
 - **Purpose**: Operator commands (persona P4).
 - **Responsibilities**:
-  - `keys issue` and `keys revoke`
-  - `catalog scrape` and `catalog check`, which validates that the rule file has only verified demo categories with source URLs
+  - `keys issue`, `keys revoke` and `keys list` (`keys list` added in U7 FD, Q5)
+  - `catalog scrape` (from a browser-saved page) and `catalog check`, which validates the rule file and requires 2–3 verified rules per program (the demo categories), each with a source URL
   - `roster inspect-fields` and `roster snapshot`
 - **Interface**: a command-line entry point, `coursefit-admin`.
 

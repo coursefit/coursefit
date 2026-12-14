@@ -93,7 +93,10 @@ async def check_rate_limit(client_id: ClientId, tool: ToolName) -> None      # r
 async def require_plan_owner(client_id: ClientId, plan_id: PlanId) -> None   # raises NotFound (never reveals existence); also updates last_activity
 async def issue_key(label: str) -> IssuedKey                                 # plaintext key returned once; only the hash is stored
 async def revoke_key(client_id: ClientId) -> None                            # idempotent; raises NotFound for an unknown client
+async def list_clients() -> list[ClientInfo]                                 # U7 FD Q5: client_id, label, created_at, revoked_at; never the hash
 ```
+
+> **Update (U7 Functional Design, 2026-12-14):** `list_clients` added for `coursefit-admin keys list`, so a leaked key can be revoked even if its client ID was lost. It is implemented in the Postgres access service and in `FakeAccess`. Design: `aidlc-docs/construction/u7-admin-cli/functional-design/domain-entities.md` §5.
 
 > **Update (U1 Functional Design, 2026-12-12):** `authenticate` takes `source_ip` for failed-login throttling, `check_rate_limit` takes the tool name, and `require_plan_owner` records activity on the plan (so reads reset the 30-day timer). Rules: `aidlc-docs/construction/u1-platform/functional-design/business-rules.md`.
 
@@ -139,7 +142,10 @@ def scrape_program(html: str, source_url: str, program: ProgramId) -> list[Candi
 def merge_candidates(existing: RuleFile, program: ProgramId,
                      candidates: list[CandidateRule]) -> tuple[RuleFile, MergeReport]
 def scrape_into_file(html_path: Path, program: ProgramId, rules_path: Path) -> MergeReport  # U7's `catalog scrape` body
+def check_rule_file(rule_file: RuleFile) -> RuleFileCheck                     # U7's `catalog check` body: BR-C4-LD-9 (2-3 verified per program)
 ```
+
+*Updated 2026-12-14 in U7 Functional Design (Q6): `check_rule_file` is the one implementation of BR-C4-LD-9. U7's `catalog check` and the C4 rule-file test both call it. It lives in C4 because a package can't import an app. `RuleFileCheck` holds per-program verified and unverified counts and a problem code (`too_few_verified`, `too_many_verified`, or none).*
 
 *Updated 2026-12-13 in U2 C4 Functional Design: `scrape_program` takes saved HTML instead of a URL; added `merge_candidates`, `dump_rule_file`, `FileRuleCatalog`; verified-only filtering moved from `load_rule_file` to `FileRuleCatalog`. `RuleCatalog` itself is unchanged. NFR Design (2026-12-13) added `FileRuleCatalog.from_rules` for tests. Code Generation Step 9 (2026-12-14) listed `scrape_into_file`, which the Code Generation plan names: it reads a saved page (at most 5 MiB, strict UTF-8), scrapes, merges, and writes the file canonically. See `aidlc-docs/construction/u2-cornell/c4-catalog/functional-design/business-logic-model.md`.*
 
@@ -255,7 +261,10 @@ def register_error(exc_type: type[BaseException], code: ErrorCode,
                    message: str | Callable[[BaseException], str]) -> None       # U6 registers U3/U4 exceptions at startup
 def request_context(request_id: str, tool: ToolName | None) -> ContextManager[None]   # request_id and tool for every log line
 def emit_metric(name: str, value: float, dims: Mapping[str, str]) -> None
+def configure_metrics(stream: TextIO | None) -> None                           # U7 FD: default stdout (EMF for Lambda); None discards
 ```
+
+> **Update (U7 Functional Design, 2026-12-14):** `configure_metrics` was added because `emit_metric` writes EMF lines to stdout, which would mix with the admin CLI's results (for example, the roster refresher's `roster_*` metrics in `roster snapshot`). The CLI discards metrics, or with `--verbose` sends them to stderr. Lambda behavior is unchanged.
 
 > **Update (U1 Functional Design, 2026-12-12):** `register_error` exists because U1 can't import U3 or U4, so their exceptions (for example `InfeasibleSelection` → `infeasible_selection`) are mapped by U6 at startup. `VersionConflict` and `PlanLimitReached` map to `invalid_input`.
 
@@ -272,13 +281,24 @@ def migrate_handler(event, context) -> dict                                     
 ## C13 — Admin CLI
 
 ```
-coursefit-admin keys issue --label <name>      # prints key once
-coursefit-admin keys revoke --client <id>
-coursefit-admin catalog scrape --program is-ba|business-minor --out rules/2026-27.yaml
-coursefit-admin catalog check                  # schema + verified + source_url + demo set
-coursefit-admin roster inspect-fields --term SP27
-coursefit-admin roster snapshot --term SP27
+coursefit-admin [--verbose] <command>
+coursefit-admin keys issue --label <name>      # key alone on stdout, once; client ID and warning on stderr
+coursefit-admin keys revoke --client <uuid>    # idempotent; unknown client -> exit 1
+coursefit-admin keys list                      # client_id, label, created_at, revoked_at; never the hash
+coursefit-admin catalog scrape --program is-ba|business-minor --html <saved page> [--rules rules/2026-27.yaml]
+coursefit-admin catalog check [rules/2026-27.yaml]     # loads (schema, verified metadata, source_url) + check_rule_file (2-3 verified per program)
+coursefit-admin roster inspect-fields --term SP27 [--subject CODE]...   # drift check; writes nothing
+coursefit-admin roster snapshot --term SP27 [--deadline-minutes 2..15]  # the U6 refresh, with the advisory lock
+# exit codes: 0 ok, 1 failed, 2 usage, 3 configuration/environment, 4 already running, 130 interrupted
+# database: environment only (COURSEFIT_DB_SECRET_ARN, or local COURSEFIT_DB_HOST/_PORT/_NAME/_USER/_PASSWORD)
 ```
+
+*Updated 2026-12-14 in U7 Functional Design. Compared with the inception version:*
+- *`catalog scrape` takes `--html` (the saved page) and `--rules` instead of `--out`.*
+- *`keys list` was added (Q5).*
+- *Arguments, exit codes and the database configuration are now fixed.*
+
+*Design: `aidlc-docs/construction/u7-admin-cli/functional-design/`.*
 
 ## C14 — Benchmark Harness
 
