@@ -1151,3 +1151,37 @@ The offline scraper was reviewed only through its tests.
 **Context**: CONSTRUCTION - U2 Cornell C4 merged; C5 PR #11 now targets master
 
 ---
+
+## U2 Cornell - PR #10 and PR #11 Merged, State Updated
+**Timestamp**: 2026-12-14T06:13:16Z
+**User Input**: "PR #10 and PR #11 are merged; update aidlc-state.md for U2 and log it in audit.md."
+**AI Response**: Checked both merges on GitHub:
+- PR #10 (u2_catalog, C4 Catalog Rules) merged 2026-12-14T02:46:50Z, merge commit b6a5300.
+- PR #11 (u2-c5-roster, C5 Roster Data) merged 2026-12-14T04:21:23Z, merge commit b71faae.
+
+Local master matches origin/master at b71faae. Updated the U2 line in aidlc-state.md: CG is checked, and the line records that C4 merged in PR #10 and C5 in PR #11. The C4 verification PR, by a teammate other than Saksham, is noted as still open. No other unit's section was changed. The shared Current Status section was left alone.
+
+Rule 1 check: recording the merges changes no requirement or story.
+
+Still pending: Build and Test. The user has not yet answered the question asked at 2026-12-14 (A: wait for all units; B: write C4-only instructions now).
+**Context**: CONSTRUCTION - U2 Cornell - Code Generation complete for C4 and C5 (both merged to master)
+
+---
+
+## Build and Test - Timing Question, and State Update PR
+**Timestamp**: 2026-12-14T06:20:00Z
+**User Input**: "A, wait until all units are built and run it once for the whole team, yes do the new branch, push and pr"
+**AI Response**: The user chose A, but the text restates the option without giving a reason. Under Rule 3 the AI asked for the reason, and A will be recorded once it is given; until then nothing is changed. Build and Test stays unchecked. Committed the U2 state update and audit entries on a new branch, pushed it, and opened a PR against master.
+**Context**: CONSTRUCTION - Build and Test timing (answer awaiting reason); U2 state update PR
+
+---
+
+## Build and Test - Timing Answer Recorded
+**Timestamp**: 2026-12-14T06:15:48Z
+**User Input**: "A: wait until all units are built and run Build and Test once for the whole team. C4-only instruction files would be thrown away when the other units land, and Build and Test is a whole-team stage."
+**AI Response**: Recorded answer A with the user's reason: C4-only instruction files would be thrown away when the other units land, and Build and Test is a whole-team stage. Build and Test is deferred until all units (U4-U8 included) are built, and it will run once for the whole team, as aidlc-state.md already plans. No Build and Test files were created and aidlc-state.md is unchanged. C4's own build and test steps remain in the C4 code summary and the package README.
+
+Rule 1 check: no requirement or story is affected.
+**Context**: CONSTRUCTION - Build and Test timing decided (A: whole team, after all units)
+
+---
