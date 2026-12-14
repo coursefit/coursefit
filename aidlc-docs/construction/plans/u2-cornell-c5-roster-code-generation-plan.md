@@ -43,15 +43,15 @@ aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md
 ```
 
 ## Steps
-- [ ] **Step 1: Dependencies.**
+- [x] **Step 1: Dependencies.**
   - Add `httpx` to the package's runtime dependencies and `respx` to the root dev group.
   - Run `uv lock`.
   - Check whether `testcontainers` is already in the dev group (U1 uses it).
-- [ ] **Step 2: Migration `0005_roster.sql`** in U1's folder:
+- [x] **Step 2: Migration `0005_roster.sql`** in U1's folder:
   - the three tables, the GIN index on `listing_keys`, and the `(snapshot_id, subject)` index
   - grants that match `0004_app_grants.sql`
   - idempotent, like U1's migrations
-- [ ] **Step 3: `Database.copy_rows`** (U1, for Saksham's review). It runs `COPY ... FROM STDIN` in the current transaction, with identifiers quoted by `psycopg.sql`. It's a separate commit, so it's easy to review or revert. If Saksham declines it, `postgres.py` switches to the documented batched-insert fallback.
+- [x] **Step 3: `Database.copy_rows`** (U1, for Saksham's review). It runs `COPY ... FROM STDIN` in the current transaction, with identifiers quoted by `psycopg.sql`. It's a separate commit, so it's easy to review or revert. If Saksham declines it, `postgres.py` switches to the documented batched-insert fallback.
 - [ ] **Step 4: Raw models and mapping.** Write `raw.py` and `mapping.py`, covering BR-C5-MP-1 to MP-9 and every rule in `field-mapping.md`.
 - [ ] **Step 5: Client.** Write `client.py`: `RateLimiter` with an injectable clock and sleeper, plus retries, backoff, the streaming 20 MB cap, the envelope check, and the User-Agent (BR-C5-RL-1, RL-3; NFR-C5-H1 to H4; NFR Design 1.1, 3.1).
 - [ ] **Step 6: Repository protocol and in-memory repository.** Write `repository.py`, covering BR-C5-RD-1 to RD-5 and the index helpers shared with Postgres.
