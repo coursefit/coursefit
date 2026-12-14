@@ -4,7 +4,7 @@
 - **Project Name**: CourseFit
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-25T00:29:19Z
-- **Current Stage**: CONSTRUCTION - U0 Contracts - Code Generation
+- **Current Stage**: CONSTRUCTION - per-unit construction (U2 complete, U4 approved and in PR review)
 - **Input Documents**: `docs/vision.md`, `docs/technical-environment.md`
 - **Rule Details Directory**: `.aidlc-rule-details/`
 
@@ -49,8 +49,8 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12; PR #4 in team review)
 #### U1 Platform (owner: Saksham Diwan; hands database requirements to Aditya for RDS)
 - [x] FD (approved 2026-12-12)  - [x] NFR-R (approved 2026-12-12)  - [x] NFR-D (approved 2026-12-12)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-12)
-#### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`)
-- [x] FD (C4 approved 2026-12-13, design in `u2-cornell/c4-catalog/`; C5 approved 2026-12-13, design in `u2-cornell/c5-roster/`)  - [x] NFR-R (C4 and C5 approved 2026-12-13)  - [x] NFR-D (C4 and C5 approved 2026-12-13)  - [ ] ID (SKIP)  - [x] CG (C4 approved 2026-12-14, merged to master in PR #10; C5 approved 2026-12-14, merged to master in PR #11. Still open: the C4 verification PR, by a teammate other than Saksham)
+#### U2 Cornell (owners: Saksham Diwan for C4 Catalog Rules in `catalog/`; Aryan Patel for C5 Roster Data in `roster/`) — complete
+- [x] FD (C4 approved 2026-12-13, design in `u2-cornell/c4-catalog/`; C5 approved 2026-12-13, design in `u2-cornell/c5-roster/`)  - [x] NFR-R (C4 and C5 approved 2026-12-13)  - [x] NFR-D (C4 and C5 approved 2026-12-13)  - [ ] ID (SKIP)  - [x] CG (C4 approved 2026-12-14, merged to master in PR #10; C5 approved 2026-12-14, merged to master in PR #11; C4 rule verification merged in PR #13 on 2026-12-14: six rules verified by Aryan Patel, 3 Business minor and 3 IS BA. C4 Build and Test deferred to the whole-team stage, answer A)
 #### U3 Schedule (owner: Aryan Patel)
 - [x] FD (approved 2026-12-12; branch `u3-schedule`)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-13; PR #7 in team review)
 #### U4 Recommend (owner: Sai Vamsi Allada)
@@ -73,6 +73,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Contracts - complete; PR #4 ready for team review
-- **Next Stage**: Merge U0 after review; then U3 Schedule (Aryan) and the other units in parallel
-- **Status**: Inception approved. Owners assigned 2026-12-12. U0 Construction started 2026-12-12
+- **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13.
+- **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).
+- **Status**: Inception approved 2026-11-25. Owners assigned 2026-12-12. Construction started 2026-12-12. Updated 2026-12-14.

@@ -1221,6 +1221,55 @@ Updated the C4 code summary. Opening the PR against master and tagging Saksham, 
 
 ---
 
+## U2 Cornell - PR #13 (C4 Rule Verification) Merged, U2 Complete
+**Timestamp**: 2026-12-14T16:39:30Z
+**User Input**: "PR #13, the C4 rule verification, is merged. Please:
+
+Update aidlc-state.md so U2 is complete: C4 verification merged in PR #13 (six rules verified by Aryan Patel), PR #10 and PR #11 merged, and C4 Build and Test deferred to the whole-team stage (answer A).
+Update the shared Current Status section at the bottom of aidlc-state.md if it's still stale.
+Append an audit.md entry for the PR #13 merge with its timestamp and commit. Use the real GitHub merge time so entries stay in order.
+Do the requirements and stories check. My read is that FR-7.2 and the related stories are met and nothing needs editing, but confirm.
+Commit these docs on a new branch, push it, and open a PR against master."
+**AI Response**: The timestamp above is PR #13's merge time on GitHub. This entry was written at 2026-12-14T16:41:15Z.
+
+Checked on GitHub:
+- PR #13 (u2-c4-rule-verification) was merged at 2026-12-14T16:39:30Z. Merge commit: 5797785.
+- rules/2026-27.yaml on master has six verified rules, all verified_by KilroyHere (Aryan Patel's GitHub account; it also opened PR #11, the C5 PR) and verified_on 2026-12-14:
+  - business-minor: finance, financial-accounting and introduction-to-management.
+  - is-ba: programming-courses, statistics-courses and behavioral-science-social-data-analytics.
+
+Updates to aidlc-state.md:
+- The U2 heading is marked complete.
+- The U2 CG item records C4 (PR #10), C5 (PR #11), the six-rule verification in PR #13, and that C4 Build and Test is deferred to the whole-team stage (answer A).
+- The Current Stage in the Project Information header and the shared Current Status section were stale (both still named U0). Both are updated: U0-U3 Code Generation is approved, U2 is complete, U4-U8 are next, and Build and Test runs once for the whole team at the end.
+- No other unit's line was changed.
+
+Rule 1 check:
+- FR-7.2 is met. A teammate other than the C4 owner checked each rule against the published page and marked it verified in a reviewed PR (#13). The loader loads only verified rules (BR-C4 verified-only, tested).
+- FR-2.3's counts are met: 3 IS BA and 3 Business minor, enforced by test_ld9_each_program_has_two_to_three_verified_rules. Its source URLs are recorded in rules/2026-27.yaml.
+- US-7.3 is met: rules are verified through a reviewed PR, unverified rules are ignored, and the categories and URLs are recorded.
+- US-1.2's list (only verified categories, 2-3 per program) is supported by the data; the picker itself belongs to U4/U6 and is not built yet.
+- One wording gap: FR-2.3 says the team chooses the categories "before construction". In practice they were chosen during C4 Code Generation (the shortlist in the C4 code summary) and verified in PR #13. The AI proposed an optional wording edit to the user and did not change requirements.md.
+
+Committed on branch u2-complete, pushed, and opened a PR against master.
+**Context**: CONSTRUCTION - U2 Cornell complete (C4, C5 and C4 rule verification merged)
+
+---
+
+## Requirements Change - FR-2.3 Wording
+**Timestamp**: 2026-12-14T16:42:17Z
+**User Input**: "Yes: update FR-2.3 to \"The team chooses them and records them with their source URLs before the demo.\" The current \"before construction\" is no longer true, since the categories were picked during C4 Code Generation, and the requirements should match what happened. Add it to PR #14 and log the decision with this reason in audit.md. Then I'll review and merge."
+**AI Response**: Approved requirements edit (Rule 1). In aidlc-docs/inception/requirements/requirements.md, FR-2.3's last sentence changed:
+- from: "The team chooses them before construction and records them with their source URLs."
+- to: "The team chooses them and records them with their source URLs before the demo."
+
+Reason (the user's): "before construction" is no longer true, since the categories were picked during C4 Code Generation, and the requirements should match what happened.
+
+The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged and met by the six rules verified in PR #13. No other document uses the old wording. US-7.3 does not say when the categories are chosen, so stories.md needs no change. Added to PR #14 (branch u2-complete) for the user's review.
+**Context**: CONSTRUCTION - requirements wording aligned with what happened (FR-2.3)
+
+---
+
 ## U4 Recommend - Functional Design Started
 **Timestamp**: 2026-12-13T23:02:02Z
 **User Input**: "go ahead and implement U4 as per the plan we have decided, let me know if any issues."
@@ -1340,5 +1389,13 @@ Updated the C4 code summary. Opening the PR against master and tagging Saksham, 
 **User Input**: "ok proceed for now with the next of pushing the code and opening a PR"
 **AI Response**: Prepared the approved U4 implementation and AI-DLC record for a commit and pull request from u4-recommend into master. The pull request will report the completed checks and the pending live OpenRouter verification.
 **Context**: CONSTRUCTION - U4 Recommend - approved implementation handoff
+
+---
+
+## U4 Recommend - Resolve PR #15 Merge Conflict
+**Timestamp**: 2026-12-14T17:29:08Z
+**User Input**: "i think there are conflicts in PR, can u resolve it"
+**AI Response**: Merged origin/master at 025f5cd into u4-recommend. Resolved the append-only audit conflict by preserving the common history once and keeping every entry from master and U4. Reconciled the shared status summary with U4's recorded approval. The merge adds no code or dependency changes to the U4 branch.
+**Context**: CONSTRUCTION - U4 Recommend - PR #15 conflict resolution
 
 ---

@@ -52,7 +52,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 - **FR-2.1 Term.** The only supported term for the MVP is **Spring 2027 (SP27)**, under the 2026–27 catalog.
 - **FR-2.2 Requirement picker.** CourseFit lists supported requirement categories with program, catalog year, and source URL. Each category must already be verified (see FR-7.2).
-- **FR-2.3 Coverage.** The demo includes a small fixed set: **2–3 Information Science BA categories and 2–3 Business minor categories.** The team chooses them before construction and records them with their source URLs.
+- **FR-2.3 Coverage.** The demo includes a small fixed set: **2–3 Information Science BA categories and 2–3 Business minor categories.** The team chooses them and records them with their source URLs before the demo.
 - **FR-2.4 Optional requirement.** A student can search without choosing a requirement. In that case CourseFit considers every SP27 offering.
 - **FR-2.5 Credits.** The student gives total desired credits. A per-course credit limit is optional and kept separate from the total.
 
