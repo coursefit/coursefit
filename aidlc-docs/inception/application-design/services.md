@@ -19,38 +19,41 @@ Services are thin orchestrators in `coursefit/services/`. MCP tools call them. T
 The per-turn pipeline (AD-3) is driven by code:
 
 ```
-1. load plan (owner already verified)
-2. interp   = InterviewEngine.interpret(plan, message)          # LLM step 1 (structured)
+1. load plan (owner already verified) and create the turn-scoped model budget
+2. interp   = InterviewEngine.interpret(plan, message, budget=budget)
 3. plan     = InterviewEngine.apply(plan, interp)               # pure: constraints, prefs, overrides, answers
-4. if interp.wants_results            -> result = Recommendation   (step 6)
-   elif only constraint/override edits and results were shown before
-                                       -> result = Recommendation  (refresh)
-   else next = InterviewEngine.decide_next(plan)                 # LLM step 2 + soft ceiling in code
-        Ask  -> result = question
-        Stop -> result = Recommendation
-5. save plan (version check)
-6. Recommendation = S3.recommend(plan)
+4. if interp.wants_results -> recommendations due
+   elif interp.clarification -> ask the clarification via C9
+   elif only confirmed constraint/override edits and results were shown before -> recommendations due
+   else next = InterviewEngine.decide_next(plan, budget=budget, interpretation=interp)
+        Ask  -> question
+        Stop -> recommendations due
+   if asking a question, plan = record_question(plan, question)
+5. if recommendations are due, result = S3.recommend(plan, budget=budget)
+6. save plan after the result is ready (version check)
 7. return TurnResult with interpretation_notes (how each constraint was read)
 ```
 
 ## S3 — RecommendationService
 **Tools**: `get_recommendations`, `list_section_options`, and internally `say` and the selection tools
-**Uses**: C10 Recommender, C7 Retrieval, C5 Roster, C4 Catalog, C6 Scheduling
+**Uses**: C10 Recommender
+
+S3 delegates recommendations and section options to C10. U5 owns the planning workflow and persistence. C10 owns the sequence below and calls C7, C5, C4, and C6.
 
 ```
-1. blocked   = schedule.blocked_time(plan, selected courses, SP27 window)
-2. pool      = requirement ? catalog.eligible_course_ids(rule) resolved via roster : all SP27 courses
-3. terms     = expand_terms(plan)                               # LLM step 3 (skipped if no interests yet)
-4. retrieved = retriever.search(terms, limit=N, restrict_to=pool)   # widen N if too few survive step 5
-5. feasible  = [c for c in retrieved
-                if credit_fit(c) ok and feasible_combinations(c, blocked) and catalog.match(rule, c).matched]
-6. if feasible empty -> conflict: explain_infeasibility(pool, blocked, plan)
-7. ranked    = rerank_and_explain(plan, evidence(feasible))     # LLM step 4
-8. ranked    = validate_ranked(ranked, ids(feasible))           # drop anything not verified
-9. top 5     -> choose_combination per course; attach assumptions, prereq text, async flag, counts
+1. blocked   = schedule.blocked_time(plan, SP27_CALENDAR)
+2. pool      = verified catalog matches or all SP27 courses, excluding earlier selections
+3. terms     = expand_terms(plan, budget)                               # LLM step 3 (skipped if no interests yet)
+4. retrieved = eligible BM25 matches in score order, or eligible course ID order without interests
+5. feasible  = up to 20 candidates with feasible_options(c, plan, blocked).total > 0
+6. if no search matches -> results with a refinement note
+   if none fit -> conflict: explain_infeasibility(retrieved, plan, SP27_CALENDAR)
+7. ranked    = rerank_and_explain(plan, evidence(feasible), budget)     # LLM step 4
+8. ranked    = validate_ranked(ranked, evidence(feasible))     # verify course IDs and quotes
+9. up to 5  -> choose_combination per course; attach assumptions, prereq text, async flag, counts
 ```
 
-Model inputs (steps 3 and 7) contain only preference text, interview answers, and course evidence. Busy blocks and the client ID never enter a prompt (NFR-2.6).
+Model inputs for these steps contain task-relevant preference data and, for ranking, course evidence. Busy blocks and the client ID never enter a prompt (NFR-2.6).
 
 ## S4 — SelectionService
 **Tools**: `select_course`, `remove_course`
@@ -93,4 +96,4 @@ The service runs each scenario:
 - **One request, one plan transaction.** Optimistic version checks prevent lost updates when an assistant retries.
 - **Fail closed.** Any error before `save` leaves the plan unchanged. Authorization errors return `not_found`.
 - **Model failures.** When the primary model and the fallback both fail, the service returns `model_unavailable` and the plan is not saved (FR-8.2, NFR-3.2).
-- **Latency budget (target 60 s).** About 2–4 model calls per turn. Each has a timeout, and the request stays inside the Function URL's Lambda timeout. Specific budgets are set in NFR Design.
+- **Latency budget (target 60 s).** Model work shares a 45-second turn budget. Preserve 15 seconds of that budget for ranking while recommendations may be needed. Clamp attempts to the overall caller deadline.

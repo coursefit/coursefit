@@ -35,8 +35,8 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
-      - name: Mypy (strict, U0, U1, U2, U3 and U7)
-        run: uv run mypy packages/coursefit-contracts packages/coursefit-platform packages/coursefit-cornell packages/coursefit-schedule apps/admin-cli
+      - name: Mypy (strict workspace packages and apps)
+        run: uv run mypy packages/coursefit-contracts packages/coursefit-platform packages/coursefit-cornell packages/coursefit-schedule packages/coursefit-recommend apps/admin-cli
 
       # U1 database tests start a postgres:17 container with testcontainers; the
       # ubuntu runner already has Docker.

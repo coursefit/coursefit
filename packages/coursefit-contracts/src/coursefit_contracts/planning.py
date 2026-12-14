@@ -4,7 +4,7 @@ Rules BR-CR-2, BR-CR-5, BR-PL-1 to BR-PL-6, BR-TX-1 (Functional Design Q7, Q8, Q
 """
 
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -104,7 +104,8 @@ Constraint = Annotated[
 ]
 """A binding constraint, discriminated on ``kind`` (FR-3.5, FR-3.6)."""
 
-CONSTRAINT_ADAPTER: TypeAdapter[Constraint] = TypeAdapter(Constraint)
+# Pydantic accepts the annotated union at runtime. Narrow its static type for mypy.
+CONSTRAINT_ADAPTER: TypeAdapter[Constraint] = TypeAdapter(cast(type[Constraint], Constraint))
 """Validate or serialize a lone Constraint, e.g. ``CONSTRAINT_ADAPTER.validate_python(d)``."""
 
 

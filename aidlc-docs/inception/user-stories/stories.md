@@ -106,8 +106,8 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 
 ## E4 — Compare explained recommendations
 
-### US-4.1 See a feasible five-course shortlist
-**As** a student, **I want** five courses that genuinely fit my schedule, credits, and requirement, **so that** I can trust any of them.
+### US-4.1 See a feasible shortlist of up to five courses
+**As** a student, **I want** up to five relevant courses that fit my schedule, credits, and requirement, **so that** I can trust each recommendation.
 **Personas**: P1, P2, P3 · **Requirements**: FR-5.1, FR-5.3, FR-5.5, FR-5.9, FR-5.10, FR-6.1
 
 - **Given** busy blocks, binding constraints, and prior selections, **when** a shortlist is produced, **then** every recommended lecture, discussion, and lab passes every hard constraint on every date it meets. *(Demo scenario S1)*
@@ -115,6 +115,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** a course whose lecture fits but whose only required lab conflicts, **when** fit is checked, **then** the course is not recommended. *(Demo scenario S3)*
 - **Given** a course with a missing meeting time or an unresolved catalog-to-roster mapping, **when** a requirement is selected, **then** it cannot count as a verified requirement match.
 - **Given** model output naming a course or section outside the verified feasible set, **when** results are assembled, **then** that item is discarded.
+- **Given** fewer than five courses are relevant, feasible, and supported by course descriptions, **when** results are assembled, **then** CourseFit returns the qualifying courses and explains why the shortlist is shorter.
 - [ ] Explicitly asynchronous sections are labeled as asynchronous and never cause a conflict.
 
 ### US-4.2 Understand why each course was recommended

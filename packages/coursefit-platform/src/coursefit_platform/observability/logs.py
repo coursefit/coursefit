@@ -113,6 +113,23 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
     "selection_count": _count,
     "applied_count": _count,
     "model_id": _matching(_MODEL_ID),
+    "model_task": _member(frozenset({"interpret", "follow_up", "expand_terms", "rank"})),
+    "model_outcome": _member(
+        frozenset(
+            {
+                "success",
+                "timeout",
+                "network",
+                "throttled",
+                "provider_error",
+                "invalid_response",
+                "configuration",
+                "cancelled",
+            }
+        )
+    ),
+    "input_tokens": _count,
+    "output_tokens": _count,
     "cost_usd": _number,
     "used_fallback": _flag,
     "bucket": _member(RATE_LIMIT_BUCKETS),

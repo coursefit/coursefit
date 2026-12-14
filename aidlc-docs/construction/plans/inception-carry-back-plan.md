@@ -32,6 +32,8 @@
 | 20 | **U2 C5 Code Generation (Aryan)**: `search_classes` returns raw objects plus `parse_raw_class`; `replace_snapshot` keyword arguments (`skipped_classes`, `subject_count`, `deadline`); pluggable refresh lock; U1 `Database.copy_rows`, migration `0005`, and C5 log fields and metrics added to U1 | `component-methods.md` (C5; U1 `Database`) | None |
 | 21 | **Subject codes are 2–8 letters** (was 2–6): the real SP27 list includes `UNILWYL` (7). Changed in U0 `Subject`, U0 strategies, the U1 `subject` log field, and C4's two patterns (decision A, 2026-12-14) | None in Inception docs (no length is stated there); U0 business-rules BR-CO-6 updated | None |
 
+| 22 | **U4 Recommend**: C10 owns retrieval and ranking, while U5 shares the turn budget and saves after success. Shortlists exclude earlier selections, and section options still support switching. C10 uses the merged C4 and C5 interfaces. | C7–C10 in `component-methods.md` and S2/S3 in `services.md` were updated during U4 design and generation. | Approved **FR-5.9 / US-4.1** up-to-five wording is already applied. The existing #8 decision on **FR-6.2 / US-4.3** also applies to C10's 50-option view. |
+
 ## Open decision before carry-back
 - **#8, FR-6.2 and US-4.3.** Either (A) amend FR-6.2 and US-4.3 to "up to 50, with the total count", or (B) remove the cap and return every feasible combination. The team decides with a letter plus a reason.
 

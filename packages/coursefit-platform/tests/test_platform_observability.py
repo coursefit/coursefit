@@ -338,6 +338,26 @@ async def test_redaction_of_keys_busy_blocks_and_messages(
     assert any(line.get("weekly_count") == 1 for line in logs.lines)
 
 
+def test_recommendation_attempt_logs_allow_only_safe_metadata() -> None:
+    with captured_logs() as records:
+        get_logger("recommend.gateway").info(
+            "model_attempt",
+            model_task="rank",
+            model_outcome="success",
+            input_tokens=12,
+            output_tokens=5,
+            model_id="provider/model",
+            used_fallback=False,
+            prompt="private text",
+        )
+    [payload] = records.lines
+    assert payload["model_task"] == "rank"
+    assert payload["model_outcome"] == "success"
+    assert payload["input_tokens"] == 12
+    assert payload["output_tokens"] == 5
+    assert "private text" not in records.text
+
+
 # ------------------------------------------------------------------ configure_metrics (U7 FD §5)
 def test_configure_metrics_routes_discards_and_restores(
     capsys: pytest.CaptureFixture[str],

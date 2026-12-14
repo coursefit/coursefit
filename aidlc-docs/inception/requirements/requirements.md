@@ -97,7 +97,7 @@ The team's answers overrode parts of the original vision and technical-environme
 - **FR-5.6 Variable credits.** Ranking assumes the largest credit value that still fits the remaining credits and states that assumption. The student picks the actual value when selecting the course.
 - **FR-5.7 Conditional rules.** For rule conditions CourseFit can't check without the student's history (unique credit, double counting), it states the assumption it made on the result. The student can override that assumption. The override is stored in the session, affected courses are re-evaluated, and the shortlist refreshes.
 - **FR-5.8 Prerequisites and restrictions.** These are **shown, not enforced.** Each result includes the roster's prerequisite and enrollment-restriction text, labeled as not checked.
-- **FR-5.9 Shortlist size.** A shortlist has **5 courses**.
+- **FR-5.9 Shortlist size.** A shortlist has **up to five relevant, feasible courses with explanations supported by course descriptions**. If fewer qualify, CourseFit explains why the shortlist is shorter.
 - **FR-5.10 Model output validation.** The final response accepts only course and section identifiers from the verified feasible candidate set. Any other identifier is discarded.
 
 ### 1.6 Results and explanations

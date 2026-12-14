@@ -28,6 +28,7 @@ dev = [
     "pytest-asyncio>=1.0,<2",
     # U2 Cornell (C4 catalog rules): package, test strategies, and PyYAML types for strict mypy.
     "coursefit-cornell[testing]",
+    "coursefit-recommend",
     "types-PyYAML>=6.0.12,<7",
     # U2 Cornell (C5 roster data): offline HTTP mocks for the Class Roster API.
     "respx>=0.21,<1",
@@ -41,6 +42,7 @@ coursefit-contracts = { workspace = true }
 coursefit-platform = { workspace = true }
 coursefit-schedule = { workspace = true }
 coursefit-cornell = { workspace = true }
+coursefit-recommend = { workspace = true }
 coursefit-admin = { workspace = true }
 
 [tool.ruff]
@@ -63,7 +65,7 @@ ignore = ["E501"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src:apps/admin-cli/src"
+mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src:packages/coursefit-recommend/src:apps/admin-cli/src"
 exclude = [
     "^packages/coursefit-cornell/tests/conftest\\.py$",
     "^apps/admin-cli/tests/conftest\\.py$",

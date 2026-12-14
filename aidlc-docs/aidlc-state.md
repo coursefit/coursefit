@@ -4,7 +4,7 @@
 - **Project Name**: CourseFit
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-25T00:29:19Z
-- **Current Stage**: CONSTRUCTION - per-unit construction (U2 complete; U4-U8 not started)
+- **Current Stage**: CONSTRUCTION - per-unit construction (U2 complete, U4 approved and in PR review)
 - **Input Documents**: `docs/vision.md`, `docs/technical-environment.md`
 - **Rule Details Directory**: `.aidlc-rule-details/`
 
@@ -54,7 +54,8 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U3 Schedule (owner: Aryan Patel)
 - [x] FD (approved 2026-12-12; branch `u3-schedule`)  - [x] NFR-R (approved 2026-12-12)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-13; PR #7 in team review)
 #### U4 Recommend (owner: Sai Vamsi Allada)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
+- [x] FD (approved 2026-12-13)  - [x] NFR-R (approved 2026-12-13)  - [x] NFR-D (approved 2026-12-13)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-14)
+- U4 Construction is complete on `u4-recommend`. The [code summary](construction/u4-recommend/code/code-summary.md) records 692 passing tests and the pending live OpenRouter check.
 #### U5 Planning (owner: Uday Tyagi)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
@@ -72,6 +73,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Per-unit construction. U0, U1, U2 and U3 Code Generation is approved. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13.
-- **Next Stage**: U4 Recommend, U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark, which have not started. Build and Test then runs once for the whole team after all units are built (decided 2026-12-14, answer A).
+- **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13.
+- **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).
 - **Status**: Inception approved 2026-11-25. Owners assigned 2026-12-12. Construction started 2026-12-12. Updated 2026-12-14.
