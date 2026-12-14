@@ -84,6 +84,8 @@ No test calls AWS or `catalog.cornell.edu`. AWS is covered by the in-process han
 | Measure P3 (≤ 15 s, including a cold start) and P5 (≤ 5 s) in AWS mode | Saksham | After the deploy |
 | `field-mapping.md` lacks `exploreCriteriaIds` and `instrModeDescrshort`; 14 live classes are skipped as `invalid_model` | Aryan | Raised in PR #16 |
 | Review of the `Access.list_clients` protocol addition | Uday | Requested in PR #16 |
+| Tick US-7.1's four criteria (Rule 1 answer B, 2026-12-14) | Saksham | After an AWS-mode test on the real deploy. If there's no deploy before 2026-12-16, tick them with a note that local mode was the verified path. |
+| Open PR 2 (rebase `u7-admin-cli-aws` onto master) | Saksham | When the user confirms PR #16 has merged. Part B's Code Generation approval follows PR 2's merge. |
 
 ## Extension compliance
 
