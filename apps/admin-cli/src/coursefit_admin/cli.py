@@ -15,15 +15,14 @@ from pathlib import Path
 from typing import NoReturn, TextIO
 
 from coursefit_admin.commands import catalog, keys, roster
+from coursefit_admin.commands.roster import DEFAULT_SUBJECTS, MAX_SUBJECTS
 from coursefit_admin.deps import Deps
 from coursefit_admin.errors import AdminError, Exit
 from coursefit_admin.output import Output
 from coursefit_admin.runner import Context, run
 
 DEFAULT_RULES = Path("rules/2026-27.yaml")
-DEFAULT_SUBJECTS = ("INFO", "CS", "STSCI")
 DEADLINE_MINUTES = range(2, 16)  # BR-U7-RS-5: 2 to 15
-MAX_SUBJECTS = 10  # BR-U7-RS-2
 
 _SUBJECT = re.compile(r"^[A-Z]{2,8}$")
 # argparse echoes the typed value in these messages; keep the message, drop the value.

@@ -90,7 +90,7 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - Fixture rule files in `tests/fixtures/rules/`.
   - Tests: E8 to E12 (E9 uses C4's saved IS BA page fixture), plus the check-versus-oracle property over C4's rule-file strategies (PBT-07).
 - [x] **Step 7. CI `catalog check` step.** Add `uv run coursefit-admin catalog check rules/2026-27.yaml` to CI. Check it passes locally on the six-rule file (FD CK-5).
-- [ ] **Step 8. `roster inspect-fields`** (US-7.4, FR-7.5; Aryan reviews).
+- [x] **Step 8. `roster inspect-fields`** (US-7.4, FR-7.5; Aryan reviews).
   - `drift.py`: `RecordedKeys` is the read set taken from C5's `Raw*` model fields, plus the ignore list and prefixes from `field-mapping.md`.
   - The level walk and `DriftReport`.
   - Tests: E13 and E14 with respx and C5's SP27 envelopes, and a fake clock for 1 request per second; property "new keys never change the exit code; a removed read key always exits 1" over C5's raw-class strategy.

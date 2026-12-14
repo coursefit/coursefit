@@ -4,14 +4,16 @@ Production defaults live here; tests pass their own ``Deps`` to ``main``. Fields
 by the steps that need them.
 """
 
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
+from typing import Any, Protocol
 
 import psycopg
 
 from coursefit_admin.config import LocalMode
 from coursefit_admin.errors import AdminError
+from coursefit_cornell.roster import RosterClient
 from coursefit_platform.access.service import Access, PostgresAccess
 from coursefit_platform.db.database import Database
 from coursefit_platform.db.secrets import StaticCredentials
@@ -41,6 +43,17 @@ async def postgres_access(mode: LocalMode) -> AsyncIterator[Access]:
         yield PostgresAccess(db)
 
 
+class RosterSearch(Protocol):
+    """What ``inspect-fields`` needs from ``RosterClient`` (a scripted fake in tests)."""
+
+    requests_made: int
+
+    async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]: ...
+
+    async def aclose(self) -> None: ...
+
+
 @dataclass
 class Deps:
     open_access: Callable[[LocalMode], AbstractAsyncContextManager[Access]] = postgres_access
+    roster_client: Callable[[], RosterSearch] = RosterClient  # C5: 1 request/s, retries, caps

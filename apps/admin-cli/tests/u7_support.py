@@ -1,9 +1,12 @@
 """Helpers for U7 tests: run the CLI in process and capture what it prints."""
 
 import io
+import json
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 from coursefit_admin.cli import main
 from coursefit_admin.deps import Deps
@@ -46,3 +49,30 @@ def run_cli(
             root.addHandler(handler)
         root.setLevel(saved_level)
     return CliResult(code=code, stdout=stdout.getvalue(), stderr=stderr.getvalue())
+
+
+# ------------------------------------------------------------------ roster fixtures (read-only)
+REPO = Path(__file__).resolve().parents[3]
+ROSTER_FIXTURES = REPO / "packages/coursefit-cornell/tests/fixtures/roster"
+
+
+def search_response(subject: str) -> dict[str, Any]:
+    """C5's committed SP27 search envelope for ``subject`` (public data), or an empty one."""
+    path = ROSTER_FIXTURES / f"search_SP27_{subject}.json"
+    if not path.exists():
+        return {"status": "success", "data": {"classes": []}, "message": None}
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+class FakeClock:
+    """A monotonic clock and sleeper that never really waits."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.now += seconds

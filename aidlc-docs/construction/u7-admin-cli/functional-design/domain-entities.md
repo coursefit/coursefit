@@ -70,6 +70,8 @@ This report is built by U7 and is never stored.
 - **The read set:** the field names of C5's `RawClass`, `RawGroup`, `RawSection`, `RawMeeting` and `RawCombination`, taken from those models so it can't drift from C5.
 - **The ignore list:** the keys `field-mapping.md` names as ignored, with its prefix patterns (`gradingBasis*`, `campus*`, `location*`, `addConsent*`, `catalog*`).
 
+**Two keys added from real data** (Code Generation Step 8): the SP27 fixtures' sections carry `exploreCriteriaIds` and `instrModeDescrshort`. `field-mapping.md` doesn't name them (it lists `exploreCriteriaIds` only for classes and groups), and C5 doesn't read them. They are on U7's ignore list, so a live run doesn't report them as new. The mapping doc is Aryan's; the gap was raised with him rather than edited.
+
 Key names are public API field names, not course data, so printing them is safe.
 
 ## 5. Interface additions this design needs (Rule 2)
