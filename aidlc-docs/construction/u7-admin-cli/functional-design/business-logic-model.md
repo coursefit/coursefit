@@ -137,7 +137,7 @@ PBT-08 (shrinking and reproducible seeds) and PBT-09 (Hypothesis, with the share
 | E6 | Database variables unset, or both modes set | exit 3, naming the variables; no value printed |
 | E7 | Local mode with a remote host | `verify-full` is used |
 | E8 | `catalog scrape --html https://catalog.cornell.edu/...` | exit 2; no network |
-| E9 | Scrape the IS BA fixture page into a copy of a fixture rule file where a verified rule's page block changed | exit 0; warning names the rule |
+| E9 | Scrape the IS BA fixture page into a copy of a fixture rule file where a verified rule's page block changed | exit 0; warning names the rule; IS BA drops from 3 to 2 verified, so `catalog check` still passes |
 | E10 | `catalog check` on the passing fixture | exit 0 |
 | E11 | `catalog check` on the too-few, too-many, `url_outside_program` and schema-error fixtures | exit 1 each, with the right code |
 | E12 | `catalog check` on a missing path | exit 3 |

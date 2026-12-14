@@ -84,12 +84,12 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - `check_rule_file(rule_file) -> RuleFileCheck` in `coursefit_cornell.catalog.check`, exported.
   - Rewrite `test_ld9_each_program_has_two_to_three_verified_rules` to call it.
   - Unit tests for the 1, 2, 3 and 4 verified cases and a program with no rules.
-- [ ] **Step 6. `catalog` commands** (US-7.2, US-7.3).
+- [x] **Step 6. `catalog` commands** (US-7.2, US-7.3).
   - `scrape`: refuses URL arguments (exit 2); records `was_verified`; prints `MergeReport`; warns on reset verified rules.
   - `check`: `load_rule_file` then `check_rule_file`.
   - Fixture rule files in `tests/fixtures/rules/`.
   - Tests: E8 to E12 (E9 uses C4's saved IS BA page fixture), plus the check-versus-oracle property over C4's rule-file strategies (PBT-07).
-- [ ] **Step 7. CI `catalog check` step.** Add `uv run coursefit-admin catalog check rules/2026-27.yaml` to CI. Check it passes locally on the six-rule file (FD CK-5).
+- [x] **Step 7. CI `catalog check` step.** Add `uv run coursefit-admin catalog check rules/2026-27.yaml` to CI. Check it passes locally on the six-rule file (FD CK-5).
 - [ ] **Step 8. `roster inspect-fields`** (US-7.4, FR-7.5; Aryan reviews).
   - `drift.py`: `RecordedKeys` is the read set taken from C5's `Raw*` model fields, plus the ignore list and prefixes from `field-mapping.md`.
   - The level walk and `DriftReport`.

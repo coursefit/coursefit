@@ -30,7 +30,7 @@ Rule IDs use the prefix `BR-U7-`. "Q" numbers refer to `aidlc-docs/construction/
 
 ## Catalog scrape (SC), US-7.2, Q8
 - **BR-U7-SC-1**: `--html` must name a local file. A value that starts with `http://` or `https://` (any case) is refused with `html_must_be_a_saved_file` (exit 2). The command never fetches catalog.cornell.edu. C4's `scrape_into_file` reads the file (at most 5 MiB, strict UTF-8).
-- **BR-U7-SC-2**: Before scraping, the command records which rules in the existing rule file are `verified` (if the file exists). After a successful merge it warns on stderr about every rule in `MergeReport.reset_to_unverified` that was verified before: "verified rule reset to unverified; re-verify it before `catalog check` will pass".
+- **BR-U7-SC-2**: Before scraping, the command records which rules in the existing rule file are `verified` (if the file exists). After a successful merge it warns on stderr about every rule in `MergeReport.reset_to_unverified` that was verified before: "verified rule <id> reset to unverified; its page section changed; re-verify it (`catalog check` fails if a program has fewer than 2 verified rules)". *(Wording corrected in Code Generation Step 6: one reset doesn't always fail the check. Dropping from 3 to 2 verified rules still passes.)*
 - **BR-U7-SC-3**: A successful merge exits 0 even when it reset verified rules. `catalog check` is the single gate (Q8).
 - **BR-U7-SC-4**: When the scrape fails, the rule file is left unchanged (C4 writes it atomically, only after the whole merge succeeds).
 
