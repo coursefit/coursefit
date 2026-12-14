@@ -15,9 +15,10 @@ from pathlib import Path
 from typing import NoReturn, TextIO
 
 from coursefit_admin.commands import catalog, keys, roster
+from coursefit_admin.deps import Deps
 from coursefit_admin.errors import AdminError, Exit
 from coursefit_admin.output import Output
-from coursefit_admin.runner import Context, Deps, run
+from coursefit_admin.runner import Context, run
 
 DEFAULT_RULES = Path("rules/2026-27.yaml")
 DEFAULT_SUBJECTS = ("INFO", "CS", "STSCI")

@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from coursefit_admin.cli import main
-from coursefit_admin.runner import Deps
+from coursefit_admin.deps import Deps
 from coursefit_platform.observability import configure_metrics
 
 

@@ -12,6 +12,7 @@ from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from coursefit_admin.deps import Deps
 from coursefit_admin.errors import AdminError, Exit
 from coursefit_admin.output import Output
 from coursefit_platform.observability import configure_logging, configure_metrics, get_logger
@@ -25,15 +26,7 @@ class Context:
 
     out: Output
     env: Mapping[str, str]
-    deps: "Deps" = field(default_factory=lambda: Deps())
-
-
-@dataclass
-class Deps:
-    """Factories for outside systems. Production defaults; tests replace them.
-
-    Fields are added by the steps that need them (keys, roster, AWS mode).
-    """
+    deps: Deps = field(default_factory=Deps)
 
 
 Command = Callable[[argparse.Namespace, Context], Coroutine[Any, Any, int]]

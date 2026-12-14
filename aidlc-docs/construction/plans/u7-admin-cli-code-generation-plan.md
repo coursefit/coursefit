@@ -76,7 +76,7 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - `ClientInfo` and `Access.list_clients()` in `PostgresAccess` and `FakeAccess`. `FakeAccess` also records labels and creation times.
   - Tests: metric routing; `list_clients` on Postgres (order, revoked rows, no hash column) and on the fake.
   - The runner turns metrics off, or sends them to stderr with `--verbose` (FD OUT-1).
-- [ ] **Step 4. `keys` commands, local mode** (US-7.1).
+- [x] **Step 4. `keys` commands, local mode** (US-7.1).
   - `config.LocalMode` from `COURSEFIT_DB_*`, with the `sslmode` rule (FD CF-3) and `not_configured` naming the missing variables.
   - `issue`, `revoke` and `list` bodies take an `Access`, so the same bodies serve the Lambda in Step 11.
   - Tests: E1 to E7; property "stdout is exactly the key; stderr never contains it" (PBT-03); E5 on Postgres.

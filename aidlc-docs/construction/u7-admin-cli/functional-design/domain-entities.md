@@ -46,7 +46,7 @@ Every result is printed from counts, IDs, codes and labels. No course text, no b
 |---|---|---|
 | `keys issue` | **The key only**, on one line (Q4) | `client_id`, `label`, `created_at` (UTC, ISO 8601), and the warning "This key is shown once. Store it now; it can't be shown again." |
 | `keys revoke` | `revoked <client_id>` | none |
-| `keys list` | One row per client, oldest first: `client_id`, `label`, `created_at`, `revoked_at` (or `-`) | none |
+| `keys list` | A header line, then one tab-separated row per client, oldest first: `client_id`, `label`, `created_at`, `revoked_at` (or `-`). *(Tabs, because labels may contain spaces; Code Generation Step 4.)* | none |
 | `catalog scrape` | The `MergeReport`: a count and the sorted rule IDs for each of added, unchanged, reset to unverified, removed from source, and orphaned review conditions (`rule_id`, `key`, `kind`) | A warning naming every **previously verified** rule that was reset (Q8) |
 | `catalog check` | One line per program: `<program>: <v> verified, <u> unverified: ok\|<problem code>`, then `ok` or `failed` | none |
 | `roster inspect-fields` | A `DriftReport` (§4) | none |
