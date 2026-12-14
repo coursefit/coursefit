@@ -1743,3 +1743,34 @@ Approval prompt presented: Code Generation Complete - u7-admin-cli, with Request
 - The Code Generation stage for Part B is approved once PR 2 merges, by the user's decision. The stage stays unapproved until then.
 
 ---
+
+## U7 Admin CLI - PR #16 Merged; Part B Rebased onto Master
+**Timestamp**: 2026-12-14T20:57:04Z
+**User Input**: "PR #16 has merged to master (commit 39af999, approved by heyuday). Please:
+
+Pull master and rebase u7-admin-cli-aws onto it.
+If the rebase conflicts, resolve it so both sides survive. audit.md stays append-only and in time order, and uv.lock gets regenerated with uv 0.11.32.
+Re-run the full verification: ruff, format check, strict mypy, pip-audit, catalog check, and the whole workspace tests with Postgres and CI=1. Report the counts.
+Log the #16 merge in audit.md using the real GitHub merge time. Add the PR number that the earlier entry lacked.
+Open PR 2 against master. Request Aryan on the AWS-mode and roster snapshot parts, and Uday on the admin handler and the refresh-event note.
+Don't force-push if it isn't permitted; use a normal push after the rebase."
+**AI Response**: "Recorded the PR #16 merge, rebased Part B onto master without conflicts, re-ran the full verification, and pushed the rebased branch as u7-admin-cli-aws-pr2 for PR 2.
+- **PR #16 merge, from GitHub:** https://github.com/coursefit/coursefit/pull/16 merged at **2026-12-14T20:47:32Z** as merge commit 39af999, by heyuday, who approved it at 2026-12-14T20:47:10Z.
+- **Addendum to the entry 'U7 Admin CLI - Merge origin/master (U4, PR #15) into u7-admin-cli' (2026-12-14T17:51:13Z):** that merge (cffae5c) went to master as part of **PR #16**. The entry was written before the PR existed. It is not edited, to keep this log append-only.
+- **Rebase:** `git rebase --onto origin/master cffae5c u7-admin-cli-aws`. Master's tree at 39af999 is identical to cffae5c, so the six Part B commits (Steps 11-16 and the two docs commits) replayed with no conflicts. audit.md needed no resolution. `uv lock` regenerated with uv 0.11.32 gave an identical file, and `uv lock --check` passes.
+- **Verification after the rebase:**
+  - `uv sync --locked`: ok.
+  - ruff: clean.
+  - Format check: 173 files.
+  - Strict mypy, U0-U4 and U7, fresh cache: 170 files, no issues.
+  - catalog check: ok.
+  - pip-audit: no known vulnerabilities.
+  - Whole workspace with the ci profile, CI=1 and Postgres: 830 passed, 0 failed.
+- **Push:** a normal push to u7-admin-cli-aws was rejected as non-fast-forward, as a rebase of already-pushed commits must be. A force-push is not permitted, and pulling would duplicate the six commits. The rebased branch was therefore pushed with a normal push as **u7-admin-cli-aws-pr2**, and PR 2 is opened from it. The old remote u7-admin-cli-aws still holds the pre-rebase commits and can be deleted once PR 2 merges."
+**Context**: CONSTRUCTION - U7 Code Generation Part B, PR 2.
+- Decision: PR 2's head branch is u7-admin-cli-aws-pr2 instead of u7-admin-cli-aws, because force-push isn't permitted.
+- Reviewers, per the user: KilroyHere (Aryan) for AWS mode and roster snapshot; heyuday (Uday) for the admin handler and the refresh-event note.
+- The Part B Code Generation approval still waits for PR 2 to merge (user, 2026-12-14T18:19:27Z).
+- Rule 1: no change to requirements.md or stories.md.
+
+---
