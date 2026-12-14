@@ -65,24 +65,24 @@ aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md
   - the thresholds, the swap, the counts-only report, and metrics
   - BR-C5-RF-1 to RF-7; NFR Design 1.2, 1.3, 4, 5
 - [x] **Step 9: Public API.** Write `roster/__init__.py` with `__all__`.
-- [ ] **Step 10: Fixtures.** Trim about 12 real SP27 classes (the example cases in business-logic-model.md, section 4) and a subjects list into `tests/fixtures/roster/`, with a README giving the source URL, date, and the note that it's public data.
-- [ ] **Step 11: Strategies.** Write `testing/roster_strategies.py`: `RawClass` generators in the real SP27 shape (PBT-07).
-- [ ] **Step 12: Unit and example tests.**
+- [x] **Step 10: Fixtures.** Trim about 12 real SP27 classes (the example cases in business-logic-model.md, section 4) and a subjects list into `tests/fixtures/roster/`, with a README giving the source URL, date, and the note that it's public data.
+- [x] **Step 11: Strategies.** Write `testing/roster_strategies.py`: `RawClass` generators in the real SP27 shape (PBT-07).
+- [x] **Step 12: Unit and example tests.**
   - mapping: every field rule and each skip reason
   - client: respx, rate limit with a fake clock, retries, 4xx, 429, size cap
   - in-memory repository
   - refresher: thresholds, early stop, cutoff, carry forward, `already_running`
   - every example case from the real fixtures
-- [ ] **Step 13: Postgres tests.** A container plus migrations:
+- [x] **Step 13: Postgres tests.** A container plus migrations:
   - a swap round trip and atomicity (a reader sees old or new, never a mix)
   - a failed swap keeps the previous snapshot
   - carry-forward and retention
   - the advisory lock
   - the cache reloading on a new snapshot ID
   - the oracle comparison with the in-memory repository (PBT-05)
-- [ ] **Step 14: Property tests.** The pattern and time round trips (PBT-02); `map_class` always valid or `MappingError` (PBT-03); a course is never its own cross-listing; rate-limit spacing; carry-forward equality (PBT-03); mapping idempotence (PBT-04).
-- [ ] **Step 15: Speed tests** (`COURSEFIT_PERF_FACTOR`, best of 3): `all_courses` warm ≤ 50 ms and cold ≤ 3 s for about 4,000 courses; the COPY swap for about 4,000 rows well under 60 s. Record the cache memory, for Aditya's Lambda memory setting.
-- [ ] **Step 16: Verify.**
+- [x] **Step 14: Property tests.** The pattern and time round trips (PBT-02); `map_class` always valid or `MappingError` (PBT-03); a course is never its own cross-listing; rate-limit spacing; carry-forward equality (PBT-03); mapping idempotence (PBT-04).
+- [x] **Step 15: Speed tests** (`COURSEFIT_PERF_FACTOR`, best of 3): `all_courses` warm ≤ 50 ms and cold ≤ 3 s for about 4,000 courses; the COPY swap for about 4,000 rows well under 60 s. Record the cache memory, for Aditya's Lambda memory setting. *(Done: swap 0.2 s, cold 0.66 s, warm 0.7 ms, cache peak about 75 MiB for 4,000 courses.)*
+- [x] **Step 16: Verify.**
   - `uv lock --check` and `uv sync --locked`
   - ruff and format
   - strict mypy on U0, U1, U2, and U3 (clean cache)

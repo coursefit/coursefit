@@ -1,0 +1,98 @@
+{
+ "strm": 2951,
+ "crseId": 374521,
+ "crseOfferNbr": 1,
+ "subject": "CS",
+ "catalogNbr": "6816",
+ "titleShort": "Meta-Complexity",
+ "titleLong": "Meta-Complexity and Cryptography",
+ "crseAttrs": [],
+ "crseAttrValueGroups": [],
+ "enrollGroups": [
+  {
+   "classSections": [
+    {
+     "ssrComponent": "LEC",
+     "ssrComponentLong": "Lecture",
+     "section": "030",
+     "classNbr": 7198,
+     "meetings": [
+      {
+       "classMtgNbr": 1,
+       "timeStart": "09:30AM",
+       "timeEnd": "12:30PM",
+       "startDt": "03/17/2027",
+       "endDt": "05/11/2027",
+       "pattern": "MW",
+       "meetingTopicDescription": ""
+      }
+     ],
+     "campus": "NYT",
+     "campusDescr": "New York Tech Campus",
+     "location": "NYCTECH",
+     "locationDescr": "Cornell Tech",
+     "startDt": "03/17/2027",
+     "endDt": "05/22/2027",
+     "addConsent": "N",
+     "addConsentDescr": "No Special Consent Required",
+     "isComponentGraded": true,
+     "crseAttrs": [],
+     "instructionMode": "AD",
+     "instrModeDescrshort": "DL-AD",
+     "instrModeDescr": "Distance Learning-Asynchronous",
+     "topicDescription": "",
+     "openStatus": "O",
+     "exploreCriteriaIds": []
+    }
+   ],
+   "unitsMinimum": 3.0,
+   "unitsMaximum": 3.0,
+   "componentsOptional": [],
+   "componentsRequired": [
+    "LEC"
+   ],
+   "gradingBasis": "GRI",
+   "gradingBasisShort": "GradeNoAud",
+   "gradingBasisLong": "Letter grades only (no audit)",
+   "simpleCombinations": [],
+   "sessionCode": "7W2",
+   "sessionBeginDt": "03/17/2027",
+   "sessionEndDt": "05/22/2027",
+   "sessionLong": "Seven Week - Second",
+   "exploreCriteriaIds": []
+  }
+ ],
+ "description": "Meta-complexity refers to the computational complexity of problems that are themselves about computations and their complexity. Such problems include the Minimum Circuit Size Problem and the Time-bounded Kolmogorov Complexity Problem, the study of which originated in the 1950s/60s and predate the modern study of Complexity theory. Meta-complexity provides a unifying framework for a variety of central tasks in several areas of computer science, including computational complexity, cryptography, and learning theory, and there has been a recent explosion of works connecting these areas through the lens of Meta-complexity. In this course, we will focus on these recent development, with a particular focus on connections with Cryptography.",
+ "catalogBreadth": null,
+ "catalogDistr": null,
+ "catalogEnrollmentPriority": "Enrollment limitations vary by section.",
+ "catalogLang": null,
+ "catalogForbiddenOverlaps": null,
+ "catalogAttribute": null,
+ "catalogWhenOffered": null,
+ "catalogComments": null,
+ "catalogPrereqCoreq": null,
+ "catalogPrereq": "",
+ "catalogCoreq": "",
+ "catalogFee": null,
+ "catalogSatisfiesReq": null,
+ "catalogPermission": null,
+ "catalogCourseSubfield": null,
+ "catalogOutcomes": [
+  "Describe classic problems, concepts, and key results, in meta-complexity.",
+  "Analyze algorithms and cryptographic schemes related to meta-complexity.",
+  "Explain reductions between meta-complexity and cryptographic problems."
+ ],
+ "acadCareer": "GR",
+ "acadGroup": "CI",
+ "catalogName": null,
+ "catalogNextOffered": null,
+ "lastTermsOffered": "2026SP, 2025SP",
+ "catalogCredits": null,
+ "catalogGradeOption": null,
+ "catalogLocation": null,
+ "catalogCrosslisted": null,
+ "catalogCrosslistings": null,
+ "catalogComeets": null,
+ "exploreCriteriaIds": []
+}

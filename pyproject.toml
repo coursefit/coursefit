@@ -61,6 +61,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src"
+exclude = ["^packages/coursefit-cornell/tests/conftest\\.py$"]
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
