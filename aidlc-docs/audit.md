@@ -1086,3 +1086,33 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation (contract decision recorded)
 
 ---
+
+## U2 C5 Roster Data - Code Generation Steps 10-18 Complete
+**Timestamp**: 2026-12-14T05:30:00Z
+**User Input**: (none; executing the approved plan, Steps 10-18)
+**AI Response**: Finished the C5 tests:
+- Steps 10-13: fixtures, strategies, unit and example tests, and Postgres tests.
+- Step 14: property tests (PBT-02, 03, 04).
+- Step 15: speed tests. Results at about 4,000 courses: swap 0.20 s, cold load 0.66 s, warm read 0.7 ms, cache peak about 75 MiB (recorded for U6 memory).
+
+Step 16 verification:
+- Lock check, sync, ruff and format: OK.
+- Strict mypy on U0-U3 as CI runs it: no issues in 125 files.
+- pip-audit: no known vulnerabilities.
+- Whole workspace with Postgres (ci profile, factor 2): 667 passed, 2 failed.
+  - A C5 strategy generated a title made only of control characters. It cleans to nothing and is correctly skipped, so the strategy now only draws titles with something printable left.
+  - Saksham's C4 file-load speed test took 2.59 s against 2.0 s under full-suite load. It passes alone, and it is not caused by C5.
+- C5 property and mapping tests then passed 3 of 3 times in the ci profile.
+
+Design decision (Rule 2): a second tests/conftest.py makes mypy fail on a duplicate "conftest" module (U1 has one). The Postgres fixtures moved to tests/c5_db.py, which mypy checks. The thin cornell conftest is excluded from mypy in the root pyproject.toml. This is test setup only, with no interface change, and it is recorded in code-summary.md.
+
+Step 17 documentation:
+- Updated component-methods.md: the C5 block was out of date (it still showed a live fallback on a miss), and Database.copy_rows was added.
+- Added the C5 sections to the package README.
+- Wrote aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md.
+- Rule 1 check: no requirement or story is affected by these changes.
+
+Step 18: updated the U2 line in aidlc-state.md (C5 FD, NFR-R and NFR-D approved; CG done, awaiting approval), committed and pushed. Presenting the Code Generation completion message.
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Part 2 complete (awaiting approval)
+
+---

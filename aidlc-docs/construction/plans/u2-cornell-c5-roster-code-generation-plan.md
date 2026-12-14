@@ -88,8 +88,8 @@ aidlc-docs/construction/u2-cornell/c5-roster/code/code-summary.md
   - strict mypy on U0, U1, U2, and U3 (clean cache)
   - pytest in both profiles, including the Postgres tests through Docker
   - pip-audit
-- [ ] **Step 17: Documentation.** Add the C5 section to the package README. Write `code-summary.md` (files, verification, findings, notes for other units). Apply Rule 2: put any design change into the design docs and carry-back, and update `component-methods.md` C5 if needed.
-- [ ] **Step 18: Push and present.** Update the shared U2 line in `aidlc-state.md` (C5 progress), commit, push, and present the completion message. Ask before opening a pull request.
+- [x] **Step 17: Documentation.** Add the C5 section to the package README. Write `code-summary.md` (files, verification, findings, notes for other units). Apply Rule 2: put any design change into the design docs and carry-back, and update `component-methods.md` C5 if needed.
+- [x] **Step 18: Push and present.** Update the shared U2 line in `aidlc-state.md` (C5 progress), commit, push, and present the completion message. Ask before opening a pull request.
 
 ## Story and rule traceability
 | Item | Steps |
