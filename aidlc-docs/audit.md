@@ -1774,3 +1774,11 @@ Don't force-push if it isn't permitted; use a normal push after the rebase."
 - Rule 1: no change to requirements.md or stories.md.
 
 ---
+
+## U7 Admin CLI - PR 2 Opened
+**Timestamp**: 2026-12-14T20:57:37Z
+**User Input**: "(none; continues the request logged at the previous entry)"
+**AI Response**: "Opened PR 2: https://github.com/coursefit/coursefit/pull/17 (base master, head u7-admin-cli-aws-pr2, 7 commits, mergeable). Review requested from KilroyHere (AWS mode and roster snapshot) and heyuday (the admin handler and the refresh-event note)."
+**Context**: CONSTRUCTION - U7 Code Generation Part B. The Part B approval waits for PR #17 to merge.
+
+---
