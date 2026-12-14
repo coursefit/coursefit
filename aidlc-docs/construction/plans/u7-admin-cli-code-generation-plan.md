@@ -94,8 +94,8 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - `drift.py`: `RecordedKeys` is the read set taken from C5's `Raw*` model fields, plus the ignore list and prefixes from `field-mapping.md`.
   - The level walk and `DriftReport`.
   - Tests: E13 and E14 with respx and C5's SP27 envelopes, and a fake clock for 1 request per second; property "new keys never change the exit code; a removed read key always exits 1" over C5's raw-class strategy.
-- [ ] **Step 9. `roster snapshot`, local mode** (US-7.4; Aryan reviews).
-  - The body takes a small `SnapshotDeps` (source, repository, lock) so tests inject fakes. Production builds `RosterClient`, `PostgresRosterRepository(db)` and `AdvisoryLock(db)` (FD RS-4).
+- [x] **Step 9. `roster snapshot`, local mode** (US-7.4; Aryan reviews).
+  - The body takes its source from `Deps.roster_client` and its repository and lock from `Deps.snapshot_store` (as built: two factories rather than one `SnapshotDeps`), so tests inject fakes. Production builds `RosterClient`, `PostgresRosterRepository(db)` and `AdvisoryLock(db)` (FD RS-4).
   - `--deadline-minutes` is 2 to 15, default 10.
   - Tests: E15 (swapped, failed, already running, with the in-memory repository and `NullLock`), E16, and one Postgres run with a fake source.
 - [ ] **Step 10. Local-mode checkpoint.**

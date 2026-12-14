@@ -75,7 +75,8 @@ def test_property_stdout_is_exactly_the_key(label: str) -> None:
     """FD §8 (PBT-03): for any accepted label, stdout is one line equal to the issued key,
     and stderr never contains it."""
     fake = FakeDeps()
-    result = run_cli(["keys", "issue", "--label", label], env=LOCAL, deps=fake.deps)
+    # the --label=VALUE form: argparse reads a separate value starting with "-" as an option
+    result = run_cli(["keys", "issue", f"--label={label}"], env=LOCAL, deps=fake.deps)
     assert result.code == 0
     issued_keys = list(fake.access._tokens)
     assert result.stdout == issued_keys[0] + "\n"
@@ -172,3 +173,11 @@ async def test_e5_list_on_postgres(local_env: dict[str, str], admin_db: Database
         assert key not in listing.stdout
     row = await admin_db.fetch_one("SELECT count(*) AS n FROM clients")
     assert row is not None and row["n"] == 2
+
+
+def test_label_starting_with_a_dash_needs_the_equals_form() -> None:
+    fake = FakeDeps()
+    spaced = run_cli(["keys", "issue", "--label", "-team"], env=LOCAL, deps=fake.deps)
+    assert spaced.code == 2 and spaced.stderr.startswith("error: usage:")
+    joined = run_cli(["keys", "issue", "--label=-team"], env=LOCAL, deps=fake.deps)
+    assert joined.code == 0 and "label: -team" in joined.stderr

@@ -13,7 +13,13 @@ import psycopg
 
 from coursefit_admin.config import LocalMode
 from coursefit_admin.errors import AdminError
-from coursefit_cornell.roster import RosterClient
+from coursefit_cornell.roster import (
+    AdvisoryLock,
+    PostgresRosterRepository,
+    RosterClient,
+    RosterRepository,
+)
+from coursefit_cornell.roster.refresher import RefreshLock
 from coursefit_platform.access.service import Access, PostgresAccess
 from coursefit_platform.db.database import Database
 from coursefit_platform.db.secrets import StaticCredentials
@@ -43,17 +49,39 @@ async def postgres_access(mode: LocalMode) -> AsyncIterator[Access]:
         yield PostgresAccess(db)
 
 
-class RosterSearch(Protocol):
-    """What ``inspect-fields`` needs from ``RosterClient`` (a scripted fake in tests)."""
+class RosterFetch(Protocol):
+    """What the roster commands need from ``RosterClient`` (a scripted fake in tests)."""
 
     requests_made: int
+
+    async def subjects(self, roster: str) -> list[str]: ...
 
     async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]: ...
 
     async def aclose(self) -> None: ...
 
 
+@dataclass(frozen=True)
+class SnapshotStore:
+    repository: RosterRepository
+    lock: RefreshLock
+
+
+@asynccontextmanager
+async def postgres_snapshot_store(mode: LocalMode) -> AsyncIterator[SnapshotStore]:
+    """The production store: C5's Postgres repository and the advisory lock (FD RS-4).
+
+    The lock is held on this connection, and Postgres releases it if the connection closes,
+    so an interrupted run never leaves a stale lock (BR-U7-RS-7).
+    """
+    async with local_database(mode) as db:
+        yield SnapshotStore(PostgresRosterRepository(db), AdvisoryLock(db))
+
+
 @dataclass
 class Deps:
     open_access: Callable[[LocalMode], AbstractAsyncContextManager[Access]] = postgres_access
-    roster_client: Callable[[], RosterSearch] = RosterClient  # C5: 1 request/s, retries, caps
+    roster_client: Callable[[], RosterFetch] = RosterClient  # C5: 1 request/s, retries, caps
+    snapshot_store: Callable[[LocalMode], AbstractAsyncContextManager[SnapshotStore]] = (
+        postgres_snapshot_store
+    )

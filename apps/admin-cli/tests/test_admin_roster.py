@@ -26,6 +26,10 @@ class ScriptedSearch:
         self.requests_made = 0
         self.closed = False
 
+    async def subjects(self, roster: str) -> list[str]:
+        self.requests_made += 1
+        return sorted(self._classes)
+
     async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]:
         self.requests_made += 1
         return list(self._classes.get(subject, []))
@@ -172,3 +176,136 @@ def test_property_new_keys_never_fail_and_missing_keys_always_do(
         assert f"class.{drop} (1)" in next(
             line for line in result.stdout_lines if line.startswith("missing keys:")
         )
+
+
+# ------------------------------------------------------------------ snapshot (Step 9)
+SNAPSHOT = ["roster", "snapshot", "--term", "SP27"]
+LOCAL = {
+    "COURSEFIT_DB_HOST": "localhost",
+    "COURSEFIT_DB_USER": "coursefit_app",
+    "COURSEFIT_DB_PASSWORD": "placeholder-not-a-secret",
+}
+FIXTURE_SUBJECTS = ("BIOG", "CS", "INFO", "PE", "STSCI")
+
+
+class HeldLock:
+    """A lock someone else holds: the refresh reports ``already_running``."""
+
+    async def try_acquire(self) -> bool:
+        return False
+
+    async def release(self) -> None:
+        raise AssertionError("never acquired")
+
+
+def _store(repository: Any, lock: Any) -> Any:
+    from contextlib import asynccontextmanager
+
+    from coursefit_admin.deps import SnapshotStore
+
+    @asynccontextmanager
+    async def open_store(mode: Any) -> Any:
+        yield SnapshotStore(repository, lock)
+
+    return open_store
+
+
+def _all_fixture_classes() -> dict[str, list[dict[str, Any]]]:
+    return {s: _classes(s) for s in FIXTURE_SUBJECTS}
+
+
+def test_e15_snapshot_swapped() -> None:
+    from coursefit_cornell.roster import InMemoryRosterRepository, NullLock
+
+    repo = InMemoryRosterRepository()
+    source = ScriptedSearch(_all_fixture_classes())
+    deps = Deps(roster_client=lambda: source, snapshot_store=_store(repo, NullLock()))
+    result = run_cli(SNAPSHOT, env=LOCAL, deps=deps)
+    assert result.code == 0, result.stdout + result.stderr
+    lines = result.stdout_lines
+    assert lines[0] == "outcome: swapped"
+    total = sum(len(v) for v in _all_fixture_classes().values())
+    assert f"classes: {total} fetched, 0 skipped" in lines
+    assert f"requests: {1 + len(FIXTURE_SUBJECTS)}" in lines
+    assert any(line.startswith("snapshot: ") and "field map SP27-" in line for line in lines)
+    assert source.closed
+    for obj in _classes("INFO"):
+        assert obj["titleLong"] not in result.stdout  # counts and codes only
+
+
+def test_e15_snapshot_failed_keeps_previous() -> None:
+    from coursefit_cornell.roster import InMemoryRosterRepository, NullLock
+
+    class AllFailing(ScriptedSearch):
+        async def search_classes(self, roster: str, subject: str) -> list[Mapping[str, Any]]:
+            from coursefit_cornell.roster import RosterRequestError
+
+            self.requests_made += 1
+            raise RosterRequestError("http_503")
+
+    repo = InMemoryRosterRepository()
+    deps = Deps(
+        roster_client=lambda: AllFailing(_all_fixture_classes()),
+        snapshot_store=_store(repo, NullLock()),
+    )
+    result = run_cli(SNAPSHOT, env=LOCAL, deps=deps)
+    assert result.code == 1
+    assert result.stdout_lines[0] == "outcome: failed_kept_previous"
+    assert any(line.startswith("failure: ") for line in result.stdout_lines)
+    assert "subjects failed: BIOG CS INFO PE STSCI" in result.stdout_lines
+
+
+def test_e15_snapshot_already_running_exits_4() -> None:
+    from coursefit_cornell.roster import InMemoryRosterRepository
+
+    source = ScriptedSearch(_all_fixture_classes())
+    deps = Deps(
+        roster_client=lambda: source, snapshot_store=_store(InMemoryRosterRepository(), HeldLock())
+    )
+    result = run_cli(SNAPSHOT, env=LOCAL, deps=deps)
+    assert result.code == 4
+    assert result.stdout_lines[0] == "outcome: already_running"
+    assert source.requests_made == 0  # nothing fetched while another refresh runs
+
+
+def test_e16_deadline_out_of_range_is_usage() -> None:
+    for minutes in ("1", "16", "ten"):
+        result = run_cli(SNAPSHOT + ["--deadline-minutes", minutes], env=LOCAL)
+        assert result.code == 2
+
+
+def test_snapshot_needs_local_configuration() -> None:
+    result = run_cli(SNAPSHOT, env={}, deps=Deps(roster_client=lambda: ScriptedSearch({})))
+    assert result.code == 3
+    assert result.stderr.startswith("error: not_configured")
+
+
+async def test_snapshot_on_postgres_with_the_advisory_lock(
+    local_env: dict[str, str], admin_db: Any
+) -> None:
+    """The production store (PostgresRosterRepository + AdvisoryLock) with a scripted source."""
+    import asyncio
+
+    from coursefit_cornell.roster import AdvisoryLock
+
+    source = ScriptedSearch(_all_fixture_classes())
+    loop = asyncio.get_running_loop()
+    result = await loop.run_in_executor(
+        None, lambda: run_cli(SNAPSHOT, env=local_env, deps=Deps(roster_client=lambda: source))
+    )
+    assert result.code == 0, result.stdout + result.stderr
+    row = await admin_db.fetch_one("SELECT count(*) AS n FROM roster_snapshot")
+    assert row is not None and row["n"] == 1
+    # while another session holds the lock, the CLI reports already_running (exit 4)
+    holder = AdvisoryLock(admin_db)
+    assert await holder.try_acquire()
+    try:
+        blocked = await loop.run_in_executor(
+            None,
+            lambda: run_cli(
+                SNAPSHOT, env=local_env, deps=Deps(roster_client=lambda: ScriptedSearch({}))
+            ),
+        )
+    finally:
+        await holder.release()
+    assert blocked.code == 4
