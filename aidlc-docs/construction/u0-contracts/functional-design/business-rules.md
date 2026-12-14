@@ -30,7 +30,7 @@ These are validation rules enforced inside the models. A violation raises a Pyda
 - **BR-CO-3**: A section's `component` is one of the group's required or optional components.
 - **BR-CO-4**: Class numbers are unique across the whole course.
 - **BR-CO-5**: For a section, `start_date` ≤ `end_date`. For a meeting, `start_date` ≤ `end_date`, and both lie within the section's dates (true for every sampled meeting).
-- **BR-CO-6**: `Component` matches `^[A-Z]{3}$`. `subject` matches `^[A-Z]{2,6}$`. `catalog_number` matches `^[0-9]{4}[A-Z]?$`.
+- **BR-CO-6**: `Component` matches `^[A-Z]{3}$`. `subject` matches `^[A-Z]{2,8}$` *(widened from 2–6 on 2026-12-14: the real SP27 subject list includes the 7-letter code `UNILWYL`; decision A in U2 C5 Code Generation)*. `catalog_number` matches `^[0-9]{4}[A-Z]?$`.
 - **BR-CO-7 (async)**: If `is_async` is true, the section may have any number of meetings, including none, and U3 ignores them. If `is_async` is false, the section has at least one meeting. A section with a TBA time has a meeting with `time_tba` set to true.
 - **BR-CO-8 (TBA)**: When `time_tba` is true, `start_time` and `end_time` are null. When it is false, both are set, `start_time` < `end_time`, and `days` is non-empty.
 - **BR-CO-9**: `Meeting.days` and other weekday tuples are sorted Monday to Sunday and unique. Input in any order is sorted and duplicates are removed during validation, so the stored form is canonical.

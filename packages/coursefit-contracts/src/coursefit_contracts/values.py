@@ -71,7 +71,7 @@ Days = Annotated[tuple[Weekday, ...], Field(max_length=7), AfterValidator(canoni
 Component = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
 """Roster component code (ssrComponent), e.g. LEC, DIS, LAB (BR-CO-6)."""
 
-Subject = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,6}$")]
+Subject = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,8}$")]
 CatalogNumber = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}[A-Z]?$")]
 SessionCode = Annotated[str, StringConstraints(pattern=r"^[A-Z0-9]{1,8}$")]
 
