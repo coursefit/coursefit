@@ -125,10 +125,21 @@ class RuleCatalog(Protocol):
     def eligible_course_ids(self, rule: RequirementRule) -> set[CourseKey]
     def match(self, rule: RequirementRule, course: Course,
               overrides: Mapping[str, bool]) -> RuleMatch                     # matched?, assumptions
-# offline
-def scrape_program(url: str) -> list[CandidateRule]                          # deterministic for same HTML
-def load_rule_file(path: Path) -> RuleFile                                    # validates schema; drops unverified at runtime
+def load_rule_file(path: Path) -> RuleFile                                    # validates schema; fail closed (RuleFileError)
+def dump_rule_file(rule_file: RuleFile) -> str                                # canonical YAML, byte-stable
+class FileRuleCatalog(RuleCatalog):                                           # keeps verified rules only
+    @classmethod
+    def from_file(cls, path: Path) -> "FileRuleCatalog"                     # built once per instance by U6 at cold start
+    @classmethod
+    def from_rules(cls, rules: Iterable[RequirementRule]) -> "FileRuleCatalog"   # tests; keeps verified rules
+# offline: reads browser-saved HTML, never fetches (catalog.cornell.edu blocks automated requests)
+def scrape_program(html: str, source_url: str, program: ProgramId) -> list[CandidateRule]   # deterministic for same HTML
+def merge_candidates(existing: RuleFile, program: ProgramId,
+                     candidates: list[CandidateRule]) -> tuple[RuleFile, MergeReport]
+def scrape_into_file(html_path: Path, program: ProgramId, rules_path: Path) -> MergeReport  # U7's `catalog scrape` body
 ```
+
+*Updated 2026-12-13 in U2 C4 Functional Design: `scrape_program` takes saved HTML instead of a URL; added `merge_candidates`, `dump_rule_file`, `FileRuleCatalog`; verified-only filtering moved from `load_rule_file` to `FileRuleCatalog`. `RuleCatalog` itself is unchanged. NFR Design (2026-12-13) added `FileRuleCatalog.from_rules` for tests. Code Generation Step 9 (2026-12-14) listed `scrape_into_file`, which the Code Generation plan names: it reads a saved page (at most 5 MiB, strict UTF-8), scrapes, merges, and writes the file canonically. See `aidlc-docs/construction/u2-cornell/c4-catalog/functional-design/business-logic-model.md`.*
 
 ## C5 — Roster Data
 

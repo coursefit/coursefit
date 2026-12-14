@@ -117,12 +117,19 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
     "used_fallback": _flag,
     "bucket": _member(RATE_LIMIT_BUCKETS),
     "sqlstate": _matching(re.compile(r"^[0-9A-Z]{5}$")),
+    # U2 C4 catalog startup event (C4-NFR-O1): rule counts and the rule file's SHA-256.
+    "verified_count": _count,
+    "unverified_count": _count,
+    "removed_count": _count,
+    "rules_sha256": _matching(re.compile(r"^sha256:[0-9a-f]{64}$")),
 }
 """The allow-listed caller fields and their checks (domain-entities.md, LogEvent).
 
 ``timestamp``, ``level``, ``component``, ``event``, ``exception_type``,
 ``exception_frames``, and ``dropped_fields`` are added by the filter itself. ``sqlstate``
 (a five-character Postgres error code) and ``applied_count`` were added in Code Generation.
+``verified_count``, ``unverified_count``, ``removed_count``, and ``rules_sha256`` were added
+in U2 C4 Code Generation for the ``catalog_rules_loaded`` event (C4-NFR-O1).
 """
 
 _FIELDS_ATTR = "coursefit_fields"

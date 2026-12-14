@@ -242,7 +242,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 **As** an operator, **I want** a script that pulls requirement rules from the catalog pages into a file in the repo, **so that** teammates can review them in a pull request.
 **Personas**: P4 · **Requirements**: FR-7.1
 
-- [ ] Running the script for the IS BA and Business minor pages writes candidate rules with program, catalog year, category, permitted courses or conditions, and source URL.
+- [ ] Running the script on saved copies of the IS BA and Business minor pages writes candidate rules with program, catalog year, category, permitted courses or conditions, and source URL.
 - [ ] New or changed rules are marked unverified.
 - [ ] Rerunning the script on unchanged pages produces the same file.
 

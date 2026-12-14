@@ -98,6 +98,43 @@ def test_wrong_types_are_dropped() -> None:
     assert line["dropped_fields"] == ["latency_ms", "result_count", "used_fallback"]
 
 
+def test_catalog_fields_pass_when_valid() -> None:
+    """U2 C4 startup event fields (C4-NFR-O1) are allow-listed and keep their values."""
+    digest = "sha256:" + "0123456789abcdef" * 4
+    with captured_logs() as logs:
+        get_logger("coursefit.catalog").info(
+            "catalog_rules_loaded",
+            verified_count=5,
+            unverified_count=27,
+            removed_count=0,
+            rules_sha256=digest,
+        )
+    [line] = logs.lines
+    assert line["verified_count"] == 5 and line["unverified_count"] == 27
+    assert line["removed_count"] == 0 and line["rules_sha256"] == digest
+    assert "dropped_fields" not in line
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("verified_count", -1),
+        ("unverified_count", True),
+        ("removed_count", "3"),
+        ("rules_sha256", "0123456789abcdef" * 4),  # no prefix
+        ("rules_sha256", "sha256:" + "0123456789ABCDEF" * 4),  # uppercase hex
+        ("rules_sha256", "sha256:" + "0" * 63),  # too short
+        ("rules_sha256", "sha256:" + "0" * 64 + " leaked text"),
+    ],
+)
+def test_catalog_fields_dropped_when_invalid(field: str, value: object) -> None:
+    with captured_logs() as logs:
+        get_logger("coursefit.catalog").info("catalog_rules_loaded", **{field: value})
+    [line] = logs.lines
+    assert field not in line
+    assert line["dropped_fields"] == [field]
+
+
 # ------------------------------------------------------------------ library logs, exceptions
 def test_third_party_messages_and_arguments_never_logged() -> None:
     with captured_logs() as logs:
