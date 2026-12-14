@@ -1220,3 +1220,38 @@ Updated the C4 code summary. Opening the PR against master and tagging Saksham, 
 **Context**: CONSTRUCTION - U2 Cornell C4 - rule verification complete
 
 ---
+
+## U2 Cornell - PR #13 (C4 Rule Verification) Merged, U2 Complete
+**Timestamp**: 2026-12-14T16:39:30Z
+**User Input**: "PR #13, the C4 rule verification, is merged. Please:
+
+Update aidlc-state.md so U2 is complete: C4 verification merged in PR #13 (six rules verified by Aryan Patel), PR #10 and PR #11 merged, and C4 Build and Test deferred to the whole-team stage (answer A).
+Update the shared Current Status section at the bottom of aidlc-state.md if it's still stale.
+Append an audit.md entry for the PR #13 merge with its timestamp and commit. Use the real GitHub merge time so entries stay in order.
+Do the requirements and stories check. My read is that FR-7.2 and the related stories are met and nothing needs editing, but confirm.
+Commit these docs on a new branch, push it, and open a PR against master."
+**AI Response**: The timestamp above is PR #13's merge time on GitHub. This entry was written at 2026-12-14T16:41:15Z.
+
+Checked on GitHub:
+- PR #13 (u2-c4-rule-verification) was merged at 2026-12-14T16:39:30Z. Merge commit: 5797785.
+- rules/2026-27.yaml on master has six verified rules, all verified_by KilroyHere (Aryan Patel's GitHub account; it also opened PR #11, the C5 PR) and verified_on 2026-12-14:
+  - business-minor: finance, financial-accounting and introduction-to-management.
+  - is-ba: programming-courses, statistics-courses and behavioral-science-social-data-analytics.
+
+Updates to aidlc-state.md:
+- The U2 heading is marked complete.
+- The U2 CG item records C4 (PR #10), C5 (PR #11), the six-rule verification in PR #13, and that C4 Build and Test is deferred to the whole-team stage (answer A).
+- The Current Stage in the Project Information header and the shared Current Status section were stale (both still named U0). Both are updated: U0-U3 Code Generation is approved, U2 is complete, U4-U8 are next, and Build and Test runs once for the whole team at the end.
+- No other unit's line was changed.
+
+Rule 1 check:
+- FR-7.2 is met. A teammate other than the C4 owner checked each rule against the published page and marked it verified in a reviewed PR (#13). The loader loads only verified rules (BR-C4 verified-only, tested).
+- FR-2.3's counts are met: 3 IS BA and 3 Business minor, enforced by test_ld9_each_program_has_two_to_three_verified_rules. Its source URLs are recorded in rules/2026-27.yaml.
+- US-7.3 is met: rules are verified through a reviewed PR, unverified rules are ignored, and the categories and URLs are recorded.
+- US-1.2's list (only verified categories, 2-3 per program) is supported by the data; the picker itself belongs to U4/U6 and is not built yet.
+- One wording gap: FR-2.3 says the team chooses the categories "before construction". In practice they were chosen during C4 Code Generation (the shortlist in the C4 code summary) and verified in PR #13. The AI proposed an optional wording edit to the user and did not change requirements.md.
+
+Committed on branch u2-complete, pushed, and opened a PR against master.
+**Context**: CONSTRUCTION - U2 Cornell complete (C4, C5 and C4 rule verification merged)
+
+---
