@@ -336,3 +336,23 @@ async def test_redaction_of_keys_busy_blocks_and_messages(
     assert busy.weekly[0].start == time(13, 17)
     assert {"busy_received", "say_received", "tool_error"} <= set(logs.events())
     assert any(line.get("weekly_count") == 1 for line in logs.lines)
+
+
+def test_recommendation_attempt_logs_allow_only_safe_metadata() -> None:
+    with captured_logs() as records:
+        get_logger("recommend.gateway").info(
+            "model_attempt",
+            model_task="rank",
+            model_outcome="success",
+            input_tokens=12,
+            output_tokens=5,
+            model_id="provider/model",
+            used_fallback=False,
+            prompt="private text",
+        )
+    [payload] = records.lines
+    assert payload["model_task"] == "rank"
+    assert payload["model_outcome"] == "success"
+    assert payload["input_tokens"] == 12
+    assert payload["output_tokens"] == 5
+    assert "private text" not in records.text

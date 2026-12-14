@@ -204,11 +204,11 @@ def explain_infeasibility(candidates: list[Course], blocked: BlockedTime,
 
 ```python
 class Retriever(Protocol):
-    def search(self, terms: list[str], *, limit: int,
+    def search(self, terms: Iterable[str], *, limit: int,
                restrict_to: set[CourseId] | None = None) -> list[ScoredCourse]
 class Bm25Retriever(Retriever):
     @classmethod
-    def build(cls, courses: list[Course]) -> "Bm25Retriever"
+    def build(cls, courses: Iterable[Course]) -> "Bm25Retriever"
 ```
 
 ## C8 — Model Gateway
@@ -216,8 +216,9 @@ class Bm25Retriever(Retriever):
 ```python
 class ModelGateway:
     async def complete_structured(self, task: TaskName, prompt: PromptPayload,
-                                  schema: type[T], *, allow_fallback: bool = True) -> ModelResult[T]
-# ModelResult: value: T, model_id, latency_ms, cost_usd, used_fallback
+                                  schema: type[T], *, budget: TurnBudget,
+                                  allow_fallback: bool = True) -> ModelResult[T]
+# ModelResult: value, model ID, latency, reported cost, fallback flag, safe attempt history
 # PromptPayload: typed fields only (course evidence, preference text, transcript snippets); no busy/identity fields exist
 ```
 
@@ -225,25 +226,27 @@ class ModelGateway:
 
 ```python
 class InterviewEngine:
-    async def interpret(self, plan: Plan, message: str) -> Interpretation
-    #   Interpretation: preference_updates, must_haves, constraint_ops (add/edit/remove),
-    #                   assumption_overrides, answered_question, wants_results, notes
-    def apply(self, plan: Plan, interp: Interpretation) -> Plan                 # pure merge
-    async def decide_next(self, plan: Plan) -> NextStep                          # Ask(question, why) | Stop
-    # soft ceiling (~4) enforced in code, not by the model
+    async def interpret(self, plan: Plan, message: str, *, budget: TurnBudget,
+                        assumption_keys: tuple[str, ...] = ()) -> InterpretedTurn
+    def apply(self, plan: Plan, interp: InterpretedTurn) -> Plan
+    async def decide_next(self, plan: Plan, *, budget: TurnBudget,
+                          interpretation: InterpretedTurn | None = None) -> Ask | Stop
+def record_question(plan: Plan, question: Ask) -> Plan
+# InterpretedTurn exposes wants_results, clarification, and interpretation notes.
 ```
 
 ## C10 — Recommender
 
 ```python
 class Recommender:
-    async def recommend(self, plan: Plan, *, limit: int = 5) -> TurnResult      # results | conflict
-    async def section_options(self, plan: Plan, course_id: CourseId) -> list[SectionCombination]
-# internal steps
-async def expand_terms(plan: Plan) -> list[str]                                  # model
-def choose_combination(combos: list[SectionCombination], prefs: Preferences) -> SectionCombination  # deterministic
-async def rerank_and_explain(plan: Plan, feasible: list[CandidateEvidence]) -> list[RankedItem]     # model
-def validate_ranked(items: list[RankedItem], feasible_ids: set[CourseId]) -> list[RankedItem]       # drops unknown IDs
+    async def recommend(self, plan: Plan, *, budget: TurnBudget,
+                        limit: int = 5) -> ResultsTurn | ConflictTurn
+    async def section_options(self, plan: Plan, course_id: CourseId) -> FeasibleSet
+# FeasibleSet includes up to 50 options and the full feasible total from U3.
+def choose_combination(combinations: Iterable[SectionCombination],
+                       preferences: Preferences) -> SectionCombination
+def validate_ranked(items: Iterable[RankedItem],
+                    feasible: Iterable[CandidateEvidence]) -> tuple[RankedItem, ...]
 ```
 
 ## C11 — Observability

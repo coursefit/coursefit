@@ -1269,3 +1269,133 @@ The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged a
 **Context**: CONSTRUCTION - requirements wording aligned with what happened (FR-2.3)
 
 ---
+
+## U4 Recommend - Functional Design Started
+**Timestamp**: 2026-12-13T23:02:02Z
+**User Input**: "go ahead and implement U4 as per the plan we have decided, let me know if any issues."
+**AI Response**: Started U4 on branch `u4-recommend`. Reviewed the unit definition, requirements, story map, C7–C10 interfaces, and S3 service design. Created `u4-recommend-functional-design-plan.md` with questions on C10 and S3 ownership, ambiguous constraints, short shortlists, and unsupported evidence. Requested team answers with reasons before producing the design artifacts. The plan flags a possible FR-5.9 and US-4.1 clarification. Security and partial property-based testing apply. The resiliency extension is disabled.
+**Context**: CONSTRUCTION - U4 Recommend - Functional Design questions pending
+
+---
+
+## U4 Recommend - Functional Design Recommended Answers
+**Timestamp**: 2026-12-13T23:08:36Z
+**User Input**: "Please fill in the four `[Answer]` fields in the plan with a letter and a brief reason. Option A is my recommendation for each. [u4-recommend-functional-design-plan.md](coursefit-upstream/aidlc-docs/construction/plans/u4-recommend-functional-design-plan.md) . answer all question with recommended answer and brief reason"
+**AI Response**: Recorded the four recommended answers and drafted the reasons at the user's request.
+- Q1 A — C10 gives U5 a single recommendation entry point and lets S3 focus on planning workflow and persistence.
+- Q2 A — Clarifying the intended change prevents edits to the wrong hard constraint. Confirmed constraints still support results on demand.
+- Q3 A — A shorter list preserves relevance when interests are known, and the full eligible pool gives students without stated interests more options.
+- Q4 A — Verifying cited evidence keeps each recommendation grounded in the course description. The existing error path handles a ranking with no verified items.
+
+**Context**: CONSTRUCTION - U4 Recommend - Functional Design. Q3 affects FR-5.9 and US-4.1. The proposed wording sets a target of five and allows a shorter list with an explanation when fewer eligible courses match the search.
+
+---
+
+## U4 Recommend - Functional Design Answers and Review
+**Timestamp**: 2026-12-13T23:13:14Z
+**User Input**:
+> 1. **A** — C10 gives U5 one entry point for recommendations while S3 handles planning workflow and persistence.
+> 2. **A** — Ask which constraint the student meant so the wrong one isn’t changed. If the student asks for results now, use the confirmed constraints and explain the ambiguity.
+> 3. **A** — Widen the search to find more relevant, feasible courses. If there are still too few matches, explain the shorter list. If the student hasn’t stated any interests, consider the full eligible pool.
+> 4. **A** — Discard items with unsupported citations so every returned recommendation is backed by the course description. Use the existing ranking error path if every item fails validation.
+
+**AI Response**: Recorded all four answers and drafted the domain entities, business rules, and business logic model. Proposed clarifying FR-5.9 and US-4.1 to say up to five verified recommendations with an explanation for a short list. Presented Functional Design for review. A means Continue to Next Stage (NFR Requirements), including approval of the proposed Inception wording. B means Request Changes. Both options require a reason.
+**Context**: CONSTRUCTION - U4 Recommend - Functional Design awaiting approval
+
+---
+
+## U4 Recommend - Functional Design Approval and NFR Requirements Start
+**Timestamp**: 2026-12-13T23:15:57Z
+**User Input**: "**A — Continue to Next Stage.** Approve the design and shortlist wording. A target of up to five keeps every recommendation relevant, feasible, and evidence-backed, and an explanation tells students why fewer courses qualified."
+**AI Response**: Recorded Functional Design approval and updated its checklist and U4's stage tracker. Carried the up-to-five shortlist wording into FR-5.9 and US-4.1 and aligned the S3 handoff with the approved C10 design. Started NFR Requirements and added three targeted questions on the model budget, candidate pool size, and usage records. Security and partial property-based testing remain applicable.
+**Context**: CONSTRUCTION - U4 Recommend - NFR Requirements questions pending
+
+---
+
+## U4 Recommend - NFR Requirements Answers and Review
+**Timestamp**: 2026-12-13T23:19:53Z
+**User Input**:
+> 1. **A — Model time budget.** A 45-second model budget leaves 15 seconds for data access, feasibility checks, and response assembly within the 60-second target.
+> 2. **A — Ranking pool.** A cap of 20 verified feasible courses bounds the model input. Benchmarking can show whether that cap gives the model enough candidates to produce a strong shortlist within the time budget.
+> 3. **A — Usage records.** Safe metadata for each attempt makes retries, fallback, latency, and reported costs measurable while keeping student inputs and model responses out of the logs.
+
+**AI Response**: Recorded the three answers and drafted U4's NFR requirements and technology decisions. Captured the shared 45-second model budget, 20-course ranking input cap, allow-listed per-attempt metadata, bounded recovery, and verification requirements. Assessed Security Baseline and partial Property-Based Testing applicability. The unit targets fit NFR-1.1, NFR-2.6, NFR-2.7, and NFR-3.2 and require no changes to the Inception requirements or stories. Presented the artifacts for approval. A means Continue to Next Stage (NFR Design) and B means Request Changes. Both options require a reason.
+**Context**: CONSTRUCTION - U4 Recommend - NFR Requirements awaiting approval
+
+---
+
+## U4 Recommend - NFR Requirements Approval and NFR Design Start
+**Timestamp**: 2026-12-13T23:21:26Z
+**User Input**: "A" followed by "**A — The 45-second budget, 20-course cap, and privacy-safe attempt logs give us clear targets to design and test against.**"
+**AI Response**: Requested a reason after the initial letter, then recorded the approval with its reason. Marked NFR Requirements complete. Created the NFR Design plan with questions about shared model time and deadline ownership, retry classification, and BM25 index lifetime. Existing security and partial property-testing requirements remain in scope.
+**Context**: CONSTRUCTION - U4 Recommend - NFR Design questions pending
+
+---
+
+## U4 Recommend - NFR Design Answers and Review
+**Timestamp**: 2026-12-13T23:25:31Z
+**User Input**:
+> 1. **A — Deadline sharing.** A single 45-second budget keeps model calls within the turn’s limit and preserves 15 seconds for ranking when recommendations are due.
+> 2. **A — Retry policy.** Transient failures and invalid responses can recover on retry. Credential and configuration errors need a fix, so stopping immediately saves the remaining budget.
+> 3. **A — Search index.** Reusing one BM25 index avoids rebuilding it as the search widens. Measuring build time will show whether a shared cache is worth adding.
+
+**AI Response**: Recorded all three decisions and drafted NFR design patterns and logical components. Identified explicit turn-budget parameters for C8, C9, and C10, a needed S2 pseudocode correction so plan persistence follows successful model work, and typed U1 log fields for attempt telemetry. These align the design with FR-8.2 and NFR-3.2 without changing requirements or stories. Presented NFR Design for approval. A means Continue to Next Stage (Code Generation planning) and B means Request Changes. Both options require a reason.
+**Context**: CONSTRUCTION - U4 Recommend - NFR Design awaiting approval
+
+---
+
+## U4 Recommend - NFR Design Approval and Code Generation Plan Review
+**Timestamp**: 2026-12-13T23:30:30Z
+**User Input**: "**A — Continue to Next Stage.** Approve the design and U5 handoff correction. Saving only after the model work succeeds preserves the existing plan if a model call fails."
+**AI Response**: Recorded approval and marked NFR Design complete. Updated the U5 save order and the C8–C10 interfaces to share the turn budget. Created the nine-step U4 file-by-file Code Generation plan. No Inception requirement or story change is needed. Requested explicit approval of the full generation sequence. A approves Code Generation and B requests changes. Both options require a reason.
+**Context**: CONSTRUCTION - U4 Recommend - Code Generation Part 1 awaiting approval
+
+---
+
+## U4 Recommend - Sync with Master
+**Timestamp**: 2026-12-14T16:46:59Z
+**User Input**: "take latest pull of master and also update this branch before moving forward"
+**AI Response**: Fetched origin and fast-forwarded master and u4-recommend to 5797785. Restored the U4 working changes. Resolved the append-only audit conflict by retaining the upstream file and appending the complete local sequence. Updated the pending Code Generation plan to use the merged U2 interfaces and test fixtures. No implementation started and no requirement or user story change was introduced by the sync.
+**Context**: CONSTRUCTION - U4 Recommend - Code Generation plan awaiting approval
+
+---
+
+## U4 Recommend - Code Generation Plan Approved
+**Timestamp**: 2026-12-14T16:52:13Z
+**User Input**: "i think now all U4 dependencies have been completed, proceed with U4 with updated code"
+**AI Response**: Verified the merged U2 interfaces and proceeded against master 5797785. Recorded approval with dependency readiness as the reason.
+**Context**: CONSTRUCTION - U4 Recommend - Code Generation Part 2
+
+---
+
+## U4 Recommend - Code Generation Completion Review
+**Timestamp**: 2026-12-14T17:05:12Z
+**User Input**: (none; executing the approved U4 plan)
+**AI Response**: Implemented all nine steps on the updated 5797785 base. U4 provides BM25, shared model timing, the fake and live gateway implementations, interview updates, evidence validation, and recommendations using U2 and U3. During generation updated the design and handoff to exclude selected courses from the shortlist while allowing section switches, account for the caller deadline in the ranking reserve, and document typed attempt logs. Used httpx MockTransport and corrected two inherited U0 strict mypy findings with typing-only casts. Recorded carry-back item 22 and confirmed no additional requirements or story wording changes were needed. The existing section-options cap question remains in item 8. Locked sync, Ruff, strict mypy, and dependency scanning passed. U4 passed 21 tests in both profiles. The full Docker-backed CI-profile regression passed 692 tests. Live OpenRouter verification lacked credentials and model configuration. The code and results are ready for completion approval. A approves the implementation and B requests changes. Both options require a reason.
+**Context**: CONSTRUCTION - U4 Recommend - Code Generation implemented, awaiting completion approval
+
+---
+
+## U4 Recommend - Code Generation Completion Approved
+**Timestamp**: 2026-12-14T17:10:56Z
+**User Input**: "**A — Approve U4 implementation.** All 692 workspace tests and the lint, type, and dependency checks passed. Mocked HTTP tests cover the OpenRouter gateway, and live verification remains pending until a key and model are configured."
+**AI Response**: Recorded completion approval and reason in the U4 Code Generation plan, marked U4 Construction complete in the tracker, and retained the live OpenRouter verification gap in the code summary. The team-wide Build and Test stage remains open.
+**Context**: CONSTRUCTION - U4 Recommend - all applicable stages complete
+
+---
+
+## U4 Recommend - Pull Request Handoff
+**Timestamp**: 2026-12-14T17:16:23Z
+**User Input**: "ok proceed for now with the next of pushing the code and opening a PR"
+**AI Response**: Prepared the approved U4 implementation and AI-DLC record for a commit and pull request from u4-recommend into master. The pull request will report the completed checks and the pending live OpenRouter verification.
+**Context**: CONSTRUCTION - U4 Recommend - approved implementation handoff
+
+---
+
+## U4 Recommend - Resolve PR #15 Merge Conflict
+**Timestamp**: 2026-12-14T17:29:08Z
+**User Input**: "i think there are conflicts in PR, can u resolve it"
+**AI Response**: Merged origin/master at 025f5cd into u4-recommend. Resolved the append-only audit conflict by preserving the common history once and keeping every entry from master and U4. Reconciled the shared status summary with U4's recorded approval. The merge adds no code or dependency changes to the U4 branch.
+**Context**: CONSTRUCTION - U4 Recommend - PR #15 conflict resolution
+
+---
