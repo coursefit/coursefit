@@ -135,35 +135,61 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
 
 ### Part B: admin Lambda and AWS mode
 
-- [ ] **Step 11. Admin event and handler** (NFR A1, S1, S3, S4).
+- [x] **Step 11. Admin event and handler** (NFR A1, S1, S3, S4).
   - `events.py`: `AdminEvent` and `AdminResponse` (Pydantic, `extra="forbid"`).
   - `lambda_handler.handler`:
     - `configure_logging()` once at cold start; `Platform.create(PlatformSettings.from_env())` once per instance (`coursefit_app`);
     - `begin_invocation()`, then the same `keys` bodies from Step 4;
     - safe errors; the event and response are never logged.
   - Tests: E21; the handler with `FakeAccess`; a log capture proving no key in any log line; PBT-02 round trip of the event and response models.
-- [ ] **Step 12. `AdminTransport`** (NFR S2, R1, M3).
+- [x] **Step 12. `AdminTransport`** (NFR S2, R1, M3).
   - The protocol `invoke(event) -> AdminResponse`.
   - `InProcessTransport` calls the handler directly.
-  - `Boto3Transport` uses a `lambda` client from the operator's credential chain. A separate client with `max_attempts=1` is used for `keys.issue`. It maps AWS errors (no or expired credentials, `AccessDenied`, `ResourceNotFound`, throttling, `FunctionError`, timeout) to `aws_unavailable`, `aws_access_denied` or `admin_unavailable` (exit 3).
+  - `Boto3Transport` uses a `lambda` client from the operator's credential chain. A separate client with `total_max_attempts=1` (no retry; see NFR S2, corrected in this step) is used for `keys.issue`. It maps AWS errors (no or expired credentials, `AccessDenied`, `ResourceNotFound`, throttling, `FunctionError`, timeout) to `aws_unavailable`, `aws_access_denied` or `admin_unavailable` (exit 3).
   - Tests: botocore `Stubber` (no new dependency) for each error path. The retry configuration for `keys.issue` is asserted.
-- [ ] **Step 13. AWS mode in the CLI** (NFR A6, A8, R2).
+- [x] **Step 13. AWS mode in the CLI** (NFR A6, A8, R2).
   - `config.AwsMode` from `COURSEFIT_ADMIN_FUNCTION` and `COURSEFIT_REFRESH_FUNCTION`; `mode_conflict` and `not_configured` (FD CF-2).
   - `keys` commands go through the transport and print exactly as in local mode.
   - An uncertain `keys issue` prints the R2 hint.
   - `roster snapshot` uses an `Event` invoke of the refresh function, prints `started`, the request ID and the log group, and refuses `--deadline-minutes`.
   - Tests: E6 revised, E18, E19, E20, E22.
-- [ ] **Step 14. README.**
+- [x] **Step 14. README.**
   - `apps/admin-cli/README.md`: both modes, every command, the exit codes, and the environment variable names with placeholder values.
   - The IAM policy operators need (invoke-only, NFR S5), stated as a requirement for Aditya, not as IaC.
   - No real ARNs, account IDs or secrets.
-- [ ] **Step 15. Full verification.**
+- [x] **Step 15. Full verification.**
   - `uv lock --check`, `uv sync --locked --all-packages`, ruff, ruff format, strict mypy, the whole-workspace `pytest` (`ci` profile, Postgres), pip-audit, and the `catalog check` CI command.
   - Measure P1, P2 and P4 locally, and P3 locally. P3 in AWS mode and P5 in AWS mode wait for Aditya's deploy and are recorded as pending.
-- [ ] **Step 16. Code summary and checks.**
+- [x] **Step 16. Code summary and checks.**
   - Write `aidlc-docs/construction/u7-admin-cli/code/code-summary.md`: files, verification, decisions, notes for U6 (the handler entry point and environment for Uday and Aditya), and open items.
   - Rule 1 check, with any US-7.1 to US-7.4 criteria proposed for ticking.
   - Update `aidlc-state.md`.
+
+#### Step 15 results (2026-12-14, branch `u7-admin-cli-aws`, Python 3.12, uv 0.11.32, Docker Postgres 17)
+
+| Check | Result |
+|---|---|
+| `uv lock --check` (uv 0.11.32), `uv sync --locked --all-packages` | OK. Part B adds no dependency. |
+| `ruff check .`, `ruff format --check .` | Passed (173 files) |
+| Strict mypy, U0, U1, U2, U3, U4, U7 (as CI runs it, fresh cache) | No issues in 170 files |
+| Whole-workspace `pytest` (`HYPOTHESIS_PROFILE=ci`, `COURSEFIT_PERF_FACTOR=2`, `CI=1`, Postgres) | **830 passed**, 0 failed. U7 has 126 tests: 57 from Part A, plus handler 17, properties 2, transport 31 and AWS mode 19. |
+| `pip-audit --skip-editable` | No known vulnerabilities |
+| `coursefit-admin catalog check rules/2026-27.yaml` | `ok`, exit 0 |
+
+**Measurements.** P3 was run against a throwaway Postgres 17, bootstrapped and migrated with U1's functions. Its passwords were random, held only in shell variables, never printed, and gone with the container.
+
+| Target | Measured | |
+|---|---|---|
+| P1 `catalog check` ≤ 1 s | 0.44 s | ✓ |
+| P2 `catalog scrape` of one saved page ≤ 5 s | 0.50 s (IS BA), 0.46 s (Business minor). The rescrape is byte-identical to `rules/2026-27.yaml`. | ✓ |
+| P3 `keys *` ≤ 5 s local | issue 0.36 s, list 0.32 s, revoke 0.33 s (`revoked_at` set) | ✓ |
+| P4 `roster inspect-fields` ≈ 1 s per subject | 2.60 s for 3 subjects (live public Class Roster API), exit 0 | ✓ |
+| P3 AWS ≤ 15 s; P5 AWS ≤ 5 s after the async invoke | **Pending**: needs Aditya's `coursefit-admin` function and Uday's refresh handler (NFR §7) | — |
+
+**AWS-mode smoke checks** (no AWS account used):
+- No region gives `not_configured: set AWS_DEFAULT_REGION, ...`.
+- No credentials give `aws_unavailable: NoCredentials`.
+- `--label=-x` parses.
 
 ## Story traceability
 
