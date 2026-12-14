@@ -1185,3 +1185,38 @@ Rule 1 check: no requirement or story is affected.
 **Context**: CONSTRUCTION - Build and Test timing decided (A: whole team, after all units)
 
 ---
+
+## U2 C4 Rule Verification - Start
+**Timestamp**: 2026-12-14T07:00:00Z
+**User Input**: "yes, start the verification PR and tag saksham" (after relaying Saksham's request: verify six shortlisted rules in rules/2026-27.yaml as the non-author reviewer, FR-7.2; add prose-only conditions incl. unique_credit on business-minor.financial-accounting; add the BR-C4-LD-9 test; open the PR against master and tag him)
+**AI Response**: Created branch u2-c4-rule-verification from master (48cd22c). Fetching the live catalog pages was blocked in this environment, so compared the six rules with the browser-saved pages in tests/fixtures/catalog/ (saved 2026-12-13): all course lists, choose-N counts and footnotes match. Found the prose-only conditions (Business minor: 12 unique credits, letter grade, C or better; IS BA: letter grade, C- for major courses, C for courses used to declare). Wrote aidlc-docs/construction/plans/u2-cornell-c4-catalog-rule-verification-plan.md with 3 questions (unique_credit scope, grade conditions, ID shortening) and asked the user for answers with reasons, plus a check of the comparison against the live pages. The user approved tagging Saksham on the PR.
+**Context**: CONSTRUCTION - U2 Cornell C4 - rule verification (plan awaiting answers)
+
+---
+
+## U2 C4 Rule Verification - Answers, Edits and Pull Request
+**Timestamp**: 2026-12-14T07:40:00Z
+**User Input**: "1. A — All three Business rules, with the 12-unique-credit qualification.\n2. A — Add grade reminders to all six. Statistics also requires C if used to declare the major.\n3. A — Keep the existing rule IDs.\n\nAll live page checks matched." / then, after the AI asked for reasons (Rule 3) and confirmed the Statistics grade plan: "yes, use those reasons and the statistics grade plan"
+**AI Response**: Recorded the answers with their reasons:
+- Q1 A: the Overview tab's 12-unique-credits rule applies to every core course in the minor.
+- Q2 A: the page states letter-grade and minimum-grade rules for every course, and students should see them as reminders. Statistics gets minimum_grade C, with a basis noting "C if used to declare the major, otherwise C-".
+- Q3 A: the scraped IDs are readable and under the length limit.
+
+Recorded the reviewer's live-page check (all rows matched).
+
+Edits:
+- Edited rules/2026-27.yaml through the C4 writer, so the format stays canonical. Only status, verification and review changed, on the six shortlisted rules.
+- Added test_ld9_each_program_has_two_to_three_verified_rules.
+
+Verification:
+- ruff and format: clean.
+- Strict mypy: clean (125 files).
+- Whole workspace (factor 2, with Postgres): 670 passed.
+- S8 check: AEM 2210 matches business-minor.financial-accounting with the unique_credit assumption, and overriding it to false excludes the course.
+
+Rule 1 check: FR-7.2 and US-2.x/US-7.x are satisfied as written, so no edit is needed.
+
+Updated the C4 code summary. Opening the PR against master and tagging Saksham, with the user's approval.
+**Context**: CONSTRUCTION - U2 Cornell C4 - rule verification complete
+
+---

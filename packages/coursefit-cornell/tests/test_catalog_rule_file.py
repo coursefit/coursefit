@@ -1,9 +1,8 @@
 """CI guard: the committed ``rules/2026-27.yaml`` must load (CG Step 16; NFR Design Q6).
 
-Checks BR-C4-LD-1 to LD-8 and LD-10 on the real file, so a bad edit fails the PR
-before U7's ``catalog check`` exists. LD-9 (2 to 3 verified rules per program) is
-added by the verification PR (Code Generation Question 1 A): until then every rule
-is unverified and the service offers no requirements.
+Checks BR-C4-LD-1 to LD-10 on the real file, so a bad edit fails the PR before U7's
+``catalog check`` exists. LD-9 (2 to 3 verified rules per program) was added by the
+verification PR (Code Generation Question 1 A).
 """
 
 from collections import Counter
@@ -69,3 +68,11 @@ def test_no_interactive_technologies_rule_is_verified() -> None:
     for rule in load_rule_file(RULES_FILE).rules:
         if rule.id.startswith("is-ba.interactive-technologies"):
             assert rule.status != "verified"
+
+
+def test_ld9_each_program_has_two_to_three_verified_rules() -> None:
+    """BR-C4-LD-9: every program offers 2 to 3 verified rules (the demo shortlist)."""
+    rule_file = load_rule_file(RULES_FILE)
+    verified = Counter(r.program for r in rule_file.rules if r.status == "verified")
+    for program in rule_file.programs:
+        assert 2 <= verified[program.id] <= 3, (program.id, verified[program.id])

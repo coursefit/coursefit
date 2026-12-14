@@ -53,6 +53,15 @@ These are the rules a teammate other than Saksham should compare with the publis
 
 The reviewer may shorten an ID before its first verification (BR-C4-ID-2).
 
+**Verified 2026-12-14 by Aryan Patel (`KilroyHere`)**, checked against the live pages. IDs were kept as scraped. Review conditions from the page prose:
+- **All three Business rules:** `unique_credit` (Overview, Academic Policies: 12 unique credits), `letter_grade`, and `minimum_grade: C`.
+- **IS BA:** `letter_grade` on all three, plus a minimum grade:
+  - Programming: `C` (a course used to declare the major).
+  - Statistics: `C`. The basis notes C if used to declare the major, otherwise C-.
+  - Social Data Analytics: `C-`.
+
+`test_catalog_rule_file.py` now checks BR-C4-LD-9. Plan: `aidlc-docs/construction/plans/u2-cornell-c4-catalog-rule-verification-plan.md`.
+
 ## Findings during generation
 - **P2 failed at first (3.3 s for a 1 MiB file).** The minimum-grade check and rule compilation were quadratic in the course list, and both are now linear. Pure-Python YAML alone took 2.3 s, so the loader now uses PyYAML's bundled libyaml (see "Changes from the design" below).
 - **The course-code pattern read "INFO 3000-level" as INFO 3000.** A unit test found this, and the pattern was fixed. The generated file was unaffected, because that row has no code cell.
@@ -88,7 +97,7 @@ No change during Code Generation affects `requirements.md` or `stories.md`. FR-7
 | Rule | Where | Tests |
 |---|---|---|
 | BR-C4-LD-1 to LD-8, LD-10 | `loader.py`, `models.py` | `test_catalog_loader`, `test_catalog_models`, `test_catalog_rule_file` |
-| BR-C4-LD-9 | Verification PR (Question 1 A) | Added with that PR |
+| BR-C4-LD-9 | Verification PR (Question 1 A) | `test_catalog_rule_file.py::test_ld9_each_program_has_two_to_three_verified_rules` |
 | BR-C4-VF, MT, AS | `catalog.py`, `_compiled.py`, `conditions.py` | `test_catalog_catalog`, `test_catalog_examples`, properties (oracle, overrides, keys) |
 | BR-C4-SC-1 to SC-8, ID-1 to ID-3 | `scraper/` | `test_catalog_scraper`, `test_catalog_merge`, `test_catalog_examples`, properties (idempotence, commutativity, merge safety, review preserved, hash) |
 | SECURITY-03, 15 (no values in messages or logs; fail closed) | `errors.py`, `loader.py`, `catalog.py` | Marker-value tests, error-log test |

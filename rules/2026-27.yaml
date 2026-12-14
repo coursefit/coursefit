@@ -17,38 +17,83 @@ rules:
     source_heading: Core Requirements | Finance
     source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
     source_hash: sha256:2793e18e737aef31b932a73c591260882f0f25e34e1ec6c9533b28ed8aba59db
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: AEM 2241
       - key: AEM 5241
       - key: HADM 2250
       - key: NCC 5560
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
   - id: business-minor.financial-accounting
     program: business-minor
     category: Financial Accounting
     source_heading: Core Requirements | Financial Accounting
     source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
     source_hash: sha256:89d970c1b62300d6c2759eeb482f4499984a4dd31bf35a264e9a3c94620b14f6
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: AEM 2210
       - key: HADM 2230
       - key: NCC 5500
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
   - id: business-minor.introduction-to-management
     program: business-minor
     category: Introduction to Management
     source_heading: Core Requirements | Introduction to Management
     source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
     source_hash: sha256:8d42709428e8d5ed8cc75a35730fca1e3245413641bde3a53bec00c90c612a77
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: AEM 1200
       - key: HADM 1810
       - key: ILRID 1700
       - key: NCC 5540
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
   - id: business-minor.introduction-to-marketing
     program: business-minor
     category: Introduction to Marketing
@@ -151,7 +196,10 @@ rules:
     source_heading: 'Behavioral Science | B. Social Data Analytics: Choose One Course'
     source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
     source_hash: sha256:150325e019844bf0e6296e84153d473ec307f4f60921908c2839ae595f6c97e3
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: CS 3780
@@ -165,6 +213,15 @@ rules:
       - key: INFO 4940
         conditions:
           - kind: advisor_approval
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C-
+          basis: 'Overview, Academic Standing: complete all courses for the IS major with a grade of C- or higher'
   - id: is-ba.behavioral-science-understanding-social-behavior
     program: is-ba
     category: 'Behavioral Science: Understanding Social Behavior'
@@ -556,23 +613,47 @@ rules:
     source_heading: Programming and Math Requirements | Programming Courses
     source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
     source_hash: sha256:071ca24cac7e530960bda8d744200a3d799c48b55cde3be4a262e91488ffcf2e
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: CS 1110
       - key: CS 1112
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade & GPA Requirement: C or higher in courses used to declare the major'
   - id: is-ba.statistics-courses
     program: is-ba
     category: Statistics Courses
     source_heading: Programming and Math Requirements | Statistics Courses
     source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
     source_hash: sha256:b5033e29345533cc710529c4a7b22f6a1ccfdf7edb631958379d927f3486d4f2
-    status: unverified
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
     courses_required: 1
     courses:
       - key: ENGRD 2700
       - key: STSCI 2200
       - key: STSCI 3110
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview: C or higher if used to declare the major (Grade & GPA); otherwise C- (Academic Standing)'
   - id: is-ba.ux-user-experience-core-principles-of-design
     program: is-ba
     category: 'UX (User Experience): Core Principles of Design'
