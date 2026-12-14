@@ -14,7 +14,7 @@ from typing import Any
 
 from coursefit_admin.errors import AdminError, Exit
 from coursefit_admin.output import Output
-from coursefit_platform.observability import configure_logging, get_logger
+from coursefit_platform.observability import configure_logging, configure_metrics, get_logger
 
 _log = get_logger("coursefit.admin")
 
@@ -40,8 +40,12 @@ Command = Callable[[argparse.Namespace, Context], Coroutine[Any, Any, int]]
 
 
 def setup_observability(out: Output, *, verbose: bool) -> None:
-    """U1 JSON logs on stderr at WARNING, or INFO with ``--verbose`` (Q12)."""
+    """U1 JSON logs on stderr at WARNING, or INFO with ``--verbose`` (Q12).
+
+    Metric lines never reach stdout (BR-U7-OUT-1): discarded, or on stderr with ``--verbose``.
+    """
     configure_logging(logging.INFO if verbose else logging.WARNING, out.stderr)
+    configure_metrics(out.stderr if verbose else None)
 
 
 def run(command: Command, args: argparse.Namespace, ctx: Context, *, verbose: bool) -> int:

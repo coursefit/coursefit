@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from coursefit_admin.cli import main
 from coursefit_admin.runner import Deps
+from coursefit_platform.observability import configure_metrics
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ def run_cli(
     try:
         code = main(list(argv), env=dict(env or {}), stdout=stdout, stderr=stderr, deps=deps)
     finally:
+        configure_metrics()  # back to the default, so other tests see metrics on stdout
         for handler in list(root.handlers):
             root.removeHandler(handler)
         for handler in saved_handlers:

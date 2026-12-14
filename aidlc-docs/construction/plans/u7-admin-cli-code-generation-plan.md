@@ -71,7 +71,7 @@ packages/coursefit-cornell/tests/test_catalog_rule_file.py                # LD-9
   - The runner maps known errors to one stderr line (`error: <code>: <message>`) and anything else to `internal`. Ctrl-C exits 130.
   - Logging: U1 `configure_logging(WARNING)`, or INFO with `--verbose`.
   - Tests: exit-code table, usage errors, no traceback ever printed, the marker-value safety test (FD §8).
-- [ ] **Step 3. U1 additions** (own commit).
+- [x] **Step 3. U1 additions** (own commit).
   - `configure_metrics(stream | None)`, with the Lambda default unchanged.
   - `ClientInfo` and `Access.list_clients()` in `PostgresAccess` and `FakeAccess`. `FakeAccess` also records labels and creation times.
   - Tests: metric routing; `list_clients` on Postgres (order, revoked rows, no hash column) and on the fake.

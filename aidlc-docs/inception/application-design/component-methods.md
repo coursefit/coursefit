@@ -261,7 +261,7 @@ def register_error(exc_type: type[BaseException], code: ErrorCode,
                    message: str | Callable[[BaseException], str]) -> None       # U6 registers U3/U4 exceptions at startup
 def request_context(request_id: str, tool: ToolName | None) -> ContextManager[None]   # request_id and tool for every log line
 def emit_metric(name: str, value: float, dims: Mapping[str, str]) -> None
-def configure_metrics(stream: TextIO | None) -> None                           # U7 FD: default stdout (EMF for Lambda); None discards
+def configure_metrics(stream: TextIO | None | Literal["stdout"] = "stdout") -> None   # U7: "stdout" = sys.stdout at write time (Lambda EMF); None discards
 ```
 
 > **Update (U7 Functional Design, 2026-12-14):** `configure_metrics` was added because `emit_metric` writes EMF lines to stdout, which would mix with the admin CLI's results (for example, the roster refresher's `roster_*` metrics in `roster snapshot`). The CLI discards metrics, or with `--verbose` sends them to stderr. Lambda behavior is unchanged.

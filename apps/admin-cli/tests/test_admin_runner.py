@@ -109,3 +109,24 @@ def test_command_exit_code_is_returned() -> None:
     assert run(command, argparse.Namespace(), ctx, verbose=False) == 0
     assert out.getvalue() == "ok\n"
     assert err.getvalue() == ""
+
+
+def test_metrics_never_reach_stdout() -> None:
+    """E17: metric lines go nowhere by default, and to stderr with --verbose."""
+    from coursefit_platform.observability import emit_metric
+
+    async def command(args: argparse.Namespace, ctx: Context) -> int:
+        emit_metric("auth_failure", 1)
+        ctx.out.result("result")
+        return 0
+
+    for verbose in (False, True):
+        ctx, out, err = _ctx()
+        try:
+            assert run(command, argparse.Namespace(), ctx, verbose=verbose) == 0
+        finally:
+            from coursefit_platform.observability import configure_metrics
+
+            configure_metrics()
+        assert out.getvalue() == "result\n"
+        assert ('"_aws"' in err.getvalue()) is verbose
