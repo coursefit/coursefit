@@ -1357,3 +1357,22 @@ Found while preparing NFR Requirements: Aditya's open item is "Open items to agr
 **Context**: CONSTRUCTION - U7 Admin CLI, Functional Design approved; NFR Requirements started
 
 ---
+
+## U7 Admin CLI - NFR Requirements Plan
+**Timestamp**: 2026-12-14T17:05:27Z
+**User Input**: (see the FD approval entry above: "In NFR Requirements, please cover how an operator's laptop reaches the private database in AWS mode (Aditya's open item: the admin CLI reaching the private DB, and which of the two DB roles it uses).")
+**AI Response**: Created aidlc-docs/construction/plans/u7-admin-cli-nfr-requirements-plan.md with 9 questions:
+- Q1: AWS-mode database path. A: admin Lambda, recommended. B: SSM port forwarding with libpq hostaddr for TLS. C: public RDS, not recommended (contradicts NFR-2.11).
+- Q2: database role. A: coursefit_app, recommended.
+- Q3: where roster snapshot runs in AWS mode.
+- Q4: operator access (per-person identity with MFA, invoke-only policy).
+- Q5: CLI library (argparse recommended).
+- Q6: install and run (from a checkout via uv).
+- Q7: performance targets.
+- Q8: --json output.
+- Q9: CI gates.
+
+Rule 1 check: the plan itself changes neither requirements.md nor stories.md. Q1 C would contradict NFR-2.11 and is flagged in the option. Q1 A or B changes handoff items owned jointly with Aditya; those are recorded as open items for his confirmation, not assumed.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 1-2
+
+---
