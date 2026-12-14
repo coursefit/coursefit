@@ -12,11 +12,12 @@ from coursefit_platform.observability.logs import (
     get_logger,
     request_context,
 )
-from coursefit_platform.observability.metrics import emit_metric
+from coursefit_platform.observability.metrics import configure_metrics, emit_metric
 
 __all__ = [
     "StructuredLogger",
     "configure_logging",
+    "configure_metrics",
     "emit_metric",
     "error_boundary",
     "get_logger",

@@ -1,0 +1,208 @@
+# CourseFit requirement rules for the 2026-27 catalog (C4).
+# Written by the C4 scraper. Reviewers edit only `review`, `status`, `verification`,
+# an unverified rule's `id`, and `source_heading` (BR-C4-SC-8). Review notes go in the PR.
+schema_version: 1
+catalog_year: 2026-27
+programs:
+  - id: business-minor
+    name: Business (Minor)
+    source_url: https://catalog.cornell.edu/programs/business-minor/
+  - id: is-ba
+    name: Information Science (BA)
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/
+rules:
+  - id: business-minor.finance
+    program: business-minor
+    category: Finance
+    source_heading: Core Requirements | Finance
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:2793e18e737aef31b932a73c591260882f0f25e34e1ec6c9533b28ed8aba59db
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: AEM 2241
+      - key: AEM 5241
+      - key: HADM 2250
+      - key: NCC 5560
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
+  - id: business-minor.financial-accounting
+    program: business-minor
+    category: Financial Accounting
+    source_heading: Core Requirements | Financial Accounting
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:89d970c1b62300d6c2759eeb482f4499984a4dd31bf35a264e9a3c94620b14f6
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: AEM 2210
+      - key: HADM 2230
+      - key: NCC 5500
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
+  - id: business-minor.introduction-to-management
+    program: business-minor
+    category: Introduction to Management
+    source_heading: Core Requirements | Introduction to Management
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:8d42709428e8d5ed8cc75a35730fca1e3245413641bde3a53bec00c90c612a77
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: AEM 1200
+      - key: HADM 1810
+      - key: ILRID 1700
+      - key: NCC 5540
+    review:
+      conditions:
+        - condition:
+            kind: unique_credit
+          basis: 'Overview, Academic Policies: a minimum of 12 unique credits (outside the major''s core) for any minor'
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grade Requirements: all courses must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade Requirements: each course needs a grade of C or better to count'
+  - id: is-ba.behavioral-science-social-data-analytics
+    program: is-ba
+    category: 'Behavioral Science: Social Data Analytics'
+    source_heading: 'Behavioral Science | B. Social Data Analytics: Choose One Course'
+    source_url: https://catalog.cornell.edu/programs/business-minor/
+    source_hash: sha256:150325e019844bf0e6296e84153d473ec307f4f60921908c2839ae595f6c97e3
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: CS 3780
+      - key: CS 4740
+      - key: INFO 3300
+      - key: INFO 3720
+      - key: INFO 3950
+      - key: INFO 4100
+      - key: INFO 4300
+      - key: INFO 4350
+      - key: INFO 4940
+        conditions:
+          - kind: advisor_approval
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C-
+          basis: 'Overview, Academic Standing: complete all courses for the IS major with a grade of C- or higher'
+  - id: is-ba.programming-courses
+    program: is-ba
+    category: Programming Courses
+    source_heading: Programming and Math Requirements | Programming Courses
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:071ca24cac7e530960bda8d744200a3d799c48b55cde3be4a262e91488ffcf2e
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: CS 1110
+      - key: CS 1112
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview, Grade & GPA Requirement: C or higher in courses used to declare the major'
+  - id: is-ba.statistics-courses
+    program: is-ba
+    category: Statistics Courses
+    source_heading: Programming and Math Requirements | Statistics Courses
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:b5033e29345533cc710529c4a7b22f6a1ccfdf7edb631958379d927f3486d4f2
+    status: verified
+    verification:
+      verified_by: KilroyHere
+      verified_on: 2026-12-14
+    courses_required: 1
+    courses:
+      - key: ENGRD 2700
+      - key: STSCI 2200
+      - key: STSCI 3110
+    review:
+      conditions:
+        - condition:
+            kind: letter_grade
+          basis: 'Overview, Grading: all courses in the major must be taken for a letter grade'
+        - condition:
+            kind: minimum_grade
+            grade: C
+          basis: 'Overview: C or higher if used to declare the major (Grade & GPA); otherwise C- (Academic Standing)'
+  - id: is-ba.approved-electives
+    program: is-ba
+    category: Approved Electives
+    source_heading: Approved Electives
+    source_url: https://catalog.cornell.edu/programs/information-science-ba/#curriculumtextcontainer
+    source_hash: sha256:df50667875009e757956afada0c7ea204881076c6ce8b48541f680de6cbdd8bc
+    status: unverified
+    courses:
+      - key: CS 2110
+      - key: CS 3110
+      - key: CS 3410
+      - key: INFO 2300
+      - key: INFO 2310
+      - key: INFO 2770
+      - key: INFO 2921
+      - key: MATH 2310
+      - key: MATH 2940
+    unmapped_notes:
+      - Except for INFO 4910, INFO 4997, and INFO 4998.
+      - INFO 3000-level or higher
+  - id: business-minor.introduction-to-marketing
+    program: business-minor
+    category: Introduction to Marketing
+    source_heading: Core Requirements | Introduction to Marketing
+    source_url: https://catalog.cornell.edu/programs/business-minor/#curriculumtextcontainer
+    source_hash: sha256:8009fa832aa79fa6ce8e02ee1a7cc5f03cb102d3540895f6ef6f1c76e8b438f7
+    status: unverified
+    courses_required: 1
+    courses:
+      - key: AEM 2400
+      - key: HADM 2410
+      - key: NCC 4530
+      - key: NCC 5530

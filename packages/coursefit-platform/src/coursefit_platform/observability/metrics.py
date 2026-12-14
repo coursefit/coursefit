@@ -12,7 +12,7 @@ import math
 import sys
 import time
 from collections.abc import Mapping
-from typing import Final
+from typing import Final, Literal, TextIO
 
 from coursefit_platform.observability.logs import FIELD_VALIDATORS, current_tool, get_logger
 
@@ -46,6 +46,21 @@ _TOOL_DIMENSION_DEFAULT: Final = frozenset(
 )
 
 _log = get_logger("coursefit.metrics")
+
+MetricStream = TextIO | None | Literal["stdout"]
+_stream: MetricStream = "stdout"
+
+
+def configure_metrics(stream: MetricStream = "stdout") -> None:
+    """Where metric lines go (added for U7, the admin CLI; U7 FD domain-entities §5).
+
+    ``"stdout"`` (the default, and the Lambda behavior) writes to whatever ``sys.stdout`` is
+    at the time of each metric, which CloudWatch reads as EMF. ``None`` discards metric
+    lines. A stream (for example ``sys.stderr``) receives them instead. The admin CLI uses
+    ``None``, or stderr with ``--verbose``, so its stdout carries only command output.
+    """
+    global _stream
+    _stream = stream
 
 
 def emit_metric(name: str, value: float, dims: Mapping[str, str] | None = None) -> None:
@@ -86,6 +101,8 @@ def emit_metric(name: str, value: float, dims: Mapping[str, str] | None = None) 
             name: value,
             **{key: dimensions[key] for key in keys},
         }
-        sys.stdout.write(json.dumps(line, separators=(",", ":"), sort_keys=True) + "\n")
+        target = sys.stdout if _stream == "stdout" else _stream
+        if target is not None:
+            target.write(json.dumps(line, separators=(",", ":"), sort_keys=True) + "\n")
     except Exception:  # never fail a request because of a metric
         _log.warning("metric_rejected")

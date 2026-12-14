@@ -1,9 +1,10 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [manifest]
 members = [
+    "coursefit-admin",
     "coursefit-contracts",
     "coursefit-cornell",
     "coursefit-platform",
@@ -84,6 +85,9 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+lambda = [
+    { name = "mypy-boto3-lambda" },
+]
 secretsmanager = [
     { name = "mypy-boto3-secretsmanager" },
 ]
@@ -186,6 +190,25 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44", size = 27697, upload-time = "2022-10-25T02:36:22.414Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
+]
+
+[[package]]
+name = "coursefit-admin"
+version = "0.1.0"
+source = { editable = "apps/admin-cli" }
+dependencies = [
+    { name = "boto3" },
+    { name = "coursefit-contracts" },
+    { name = "coursefit-cornell" },
+    { name = "coursefit-platform" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "boto3", specifier = ">=1.35,<2" },
+    { name = "coursefit-contracts", editable = "packages/coursefit-contracts" },
+    { name = "coursefit-cornell", editable = "packages/coursefit-cornell" },
+    { name = "coursefit-platform", editable = "packages/coursefit-platform" },
 ]
 
 [[package]]
@@ -303,7 +326,8 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
-    { name = "boto3-stubs", extra = ["secretsmanager"] },
+    { name = "boto3-stubs", extra = ["lambda", "secretsmanager"] },
+    { name = "coursefit-admin" },
     { name = "coursefit-contracts", extra = ["testing"] },
     { name = "coursefit-cornell", extra = ["testing"] },
     { name = "coursefit-platform" },
@@ -324,7 +348,8 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "boto3-stubs", extras = ["secretsmanager"], specifier = ">=1.35,<2" },
+    { name = "boto3-stubs", extras = ["lambda", "secretsmanager"], specifier = ">=1.35,<2" },
+    { name = "coursefit-admin", editable = "apps/admin-cli" },
     { name = "coursefit-contracts", extras = ["testing"], editable = "packages/coursefit-contracts" },
     { name = "coursefit-cornell", extras = ["testing"], editable = "packages/coursefit-cornell" },
     { name = "coursefit-platform", editable = "packages/coursefit-platform" },
@@ -610,6 +635,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/3e/0d/47e3c3a0ec2a876e35aeac365df3cac7776c36bbd4ed18cc521e1b9d255b/mypy-1.20.2-cp312-cp312-win_amd64.whl", hash = "sha256:d52ad8d78522da1d308789df651ee5379088e77c76cb1994858d40a426b343b9", size = 10911340, upload-time = "2026-04-21T17:10:49.179Z" },
     { url = "https://files.pythonhosted.org/packages/d6/b2/6c852d72e0ea8b01f49da817fb52539993cde327e7d010e0103dc12d0dac/mypy-1.20.2-cp312-cp312-win_arm64.whl", hash = "sha256:785b08db19c9f214dc37d65f7c165d19a30fcecb48abfa30f31b01b5acaabb58", size = 9833947, upload-time = "2026-04-21T17:09:05.267Z" },
     { url = "https://files.pythonhosted.org/packages/28/9a/f23c163e25b11074188251b0b5a0342625fc1cdb6af604757174fa9acc9b/mypy-1.20.2-py3-none-any.whl", hash = "sha256:a94c5a76ab46c5e6257c7972b6c8cff0574201ca7dc05647e33e795d78680563", size = 2637314, upload-time = "2026-04-21T17:05:54.5Z" },
+]
+
+[[package]]
+name = "mypy-boto3-lambda"
+version = "1.44.22"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/0f/a67dcc2516b6573a477f9a95eab28e7b4dd545164315e2d05585b7b9c3b4/mypy_boto3_lambda-1.44.22.tar.gz", hash = "sha256:ac7600179df0504c116c4ad5c919be5a1b27c98f8094e1ca8178b63326d04794", size = 55726, upload-time = "2026-12-10T08:04:43.66Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/ed/2d87555f34e6159b7ffcfa4c564662138f90bd64c910dbd15d0ab7730b4a/mypy_boto3_lambda-1.44.22-py3-none-any.whl", hash = "sha256:4373ccfc649065ab3af490b3157eb2f97d52daa8383c4c224b9721dd35faedef", size = 64585, upload-time = "2026-12-10T08:04:40.281Z" },
 ]
 
 [[package]]

@@ -356,3 +356,24 @@ def test_recommendation_attempt_logs_allow_only_safe_metadata() -> None:
     assert payload["input_tokens"] == 12
     assert payload["output_tokens"] == 5
     assert "private text" not in records.text
+
+
+# ------------------------------------------------------------------ configure_metrics (U7 FD §5)
+def test_configure_metrics_routes_discards_and_restores(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import io
+
+    from coursefit_platform.observability import configure_metrics
+
+    elsewhere = io.StringIO()
+    try:
+        configure_metrics(elsewhere)
+        emit_metric("auth_failure", 1)
+        configure_metrics(None)
+        emit_metric("auth_failure", 1)
+    finally:
+        configure_metrics()  # back to the Lambda default: sys.stdout at write time
+    emit_metric("auth_failure", 1)
+    assert len(_stdout_lines(elsewhere.getvalue())) == 1
+    assert len(_stdout_lines(capsys.readouterr().out)) == 1

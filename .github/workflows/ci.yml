@@ -35,14 +35,18 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
-      - name: Mypy (strict workspace packages)
-        run: uv run mypy packages/coursefit-contracts packages/coursefit-platform packages/coursefit-cornell packages/coursefit-schedule packages/coursefit-recommend
+      - name: Mypy (strict workspace packages and apps)
+        run: uv run mypy packages/coursefit-contracts packages/coursefit-platform packages/coursefit-cornell packages/coursefit-schedule packages/coursefit-recommend apps/admin-cli
 
       # U1 database tests start a postgres:17 container with testcontainers; the
       # ubuntu runner already has Docker.
 
       - name: Tests (Hypothesis ci profile prints a replay blob on failure)
         run: uv run pytest --hypothesis-show-statistics
+
+      # U7: the shipped command guards the real rule file on every PR (FD BR-U7-CK-5).
+      - name: Catalog rule file check
+        run: uv run coursefit-admin catalog check rules/2026-27.yaml
 
       - name: Dependency vulnerability scan
         run: uv run pip-audit --skip-editable

@@ -143,8 +143,13 @@ coursefit/                                # repo root (workspace root)
 
 ## U7 — Admin CLI (`apps/admin-cli`)
 - **Component**: C13.
-- **Commands**: `keys issue` and `keys revoke`; `catalog scrape` and `catalog check`; `roster inspect-fields` and `roster snapshot`.
-- **Done when**: keys print only once, `catalog check` fails on any unverified demo rule or one missing a `source_url`, and each command has tests.
+- **Commands**: `keys issue`, `keys revoke` and `keys list`; `catalog scrape` and `catalog check`; `roster inspect-fields` and `roster snapshot`.
+- **Done when**:
+  - Keys print only once.
+  - `catalog check` fails when any program has fewer than 2 or more than 3 verified rules, or when the rule file fails to load (which covers a verified rule missing its `source_url` or verification record).
+  - Each command has tests.
+
+  *(Changed 2026-12-14 in U7 FD, Q5 and Q6: the verified rules are the demo set, and `keys list` was added.)*
 
 ## U8 — Benchmark (`apps/benchmark` + `benchmark/scenarios/`)
 - **Components**: C14 Benchmark Harness and S6 (calls U5 services directly, fallback disabled).
@@ -169,7 +174,7 @@ coursefit/                                # repo root (workspace root)
 | U4 Recommend | EXECUTE (interview policy, ranking, prompts) | EXECUTE (latency, prompt safety) | EXECUTE | SKIP | EXECUTE |
 | U5 Planning | EXECUTE (orchestration, transactions) | EXECUTE (light) | EXECUTE (fail closed, concurrency) | SKIP | EXECUTE |
 | U6 MCP Server | SKIP (thin, contract fixed in U0) | EXECUTE | EXECUTE | **EXECUTE** | EXECUTE |
-| U7 Admin CLI | SKIP (thin wrapper) | EXECUTE (light: key handling) | SKIP | SKIP | EXECUTE |
+| U7 Admin CLI | EXECUTE (light: command surface; changed from SKIP 2026-12-14, U7 FD Q1) | EXECUTE (light: key handling) | SKIP | SKIP | EXECUTE |
 | U8 Benchmark | EXECUTE (scenarios, ProfileResponder R5) | EXECUTE (light: cost, reproducibility) | SKIP | SKIP | EXECUTE |
 
 ## Owner Assignments

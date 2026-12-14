@@ -10,7 +10,7 @@ from collections import Counter
 import pytest
 from c4_support import RULES_FILE
 
-from coursefit_cornell.catalog import FileRuleCatalog
+from coursefit_cornell.catalog import FileRuleCatalog, check_rule_file
 from coursefit_cornell.catalog.loader import MAX_FILE_BYTES, load_rule_file
 from coursefit_cornell.catalog.models import page_url
 from coursefit_cornell.catalog.writer import dump_rule_file
@@ -71,8 +71,10 @@ def test_no_interactive_technologies_rule_is_verified() -> None:
 
 
 def test_ld9_each_program_has_two_to_three_verified_rules() -> None:
-    """BR-C4-LD-9: every program offers 2 to 3 verified rules (the demo shortlist)."""
-    rule_file = load_rule_file(RULES_FILE)
-    verified = Counter(r.program for r in rule_file.rules if r.status == "verified")
-    for program in rule_file.programs:
-        assert 2 <= verified[program.id] <= 3, (program.id, verified[program.id])
+    """BR-C4-LD-9: every program offers 2 to 3 verified rules (the demo shortlist).
+
+    Calls ``check_rule_file``, the one LD-9 implementation U7's ``catalog check`` also uses.
+    """
+    result = check_rule_file(load_rule_file(RULES_FILE))
+    assert result.ok, result
+    assert {p.program for p in result.programs} == {"is-ba", "business-minor"}

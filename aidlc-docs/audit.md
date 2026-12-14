@@ -1368,11 +1368,118 @@ The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged a
 
 ---
 
+## U7 Admin CLI - Functional Design Start
+**Timestamp**: 2026-12-14T16:55:12Z
+**User Input**: "Start U7 Admin CLI (owner: Saksham Diwan). U0 to U3 are merged on master, including U2 C4 and C5. Please read unit-of-work.md (U7), component-methods.md, and the C4 and C5 code summaries, then begin Functional Design.
+
+Commands to cover: keys issue/revoke, catalog scrape/check, roster inspect-fields/snapshot. Suggested build order is keys, then catalog, then roster.
+
+Notes:
+
+catalog check should pass against rules/2026-27.yaml, which now has six verified rules. Tests should use fixture rule files.
+The scraper reads browser-saved HTML only. Never fetch catalog.cornell.edu directly.
+No secrets or API keys in the repo.
+Follow the standing rules: requirements and stories impact check, docs before proceeding, and a letter plus a reason on every answer."
+**AI Response**: Read unit-of-work.md (U7 and the stage applicability table), component-methods.md (C2, C4, C5, C13), components.md (C13), the C4 and C5 code summaries, stories US-7.1 to US-7.4, and the U1, C4 and C5 code that U7 wraps (Access.issue_key/revoke_key, PlatformSettings, scrape_into_file, MergeReport, RosterRefresher, the LD-9 test).
+
+Found a conflict: the approved Units Generation table marks U7 Functional Design as SKIP ("thin wrapper"). Did not override it silently. Question 1 of the FD plan asks whether to include the stage, with a reason (Rule 3). Created aidlc-docs/construction/plans/u7-admin-cli-functional-design-plan.md with 12 questions and marked U7 FD as in progress (pending Q1) in aidlc-state.md.
+
+Rule 1 check: starting the plan changes neither requirements.md nor stories.md. Two possible impacts are flagged in the plan and will be raised once answered: Q5 B would add a criterion to US-7.1, and Q6 reinterprets the U7 "done when" wording in unit-of-work.md ("fails on any unverified demo rule").
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 1 (context analysis) and Step 2 (plan with questions)
+
+---
+
+## U7 Admin CLI - Functional Design Answers
+**Timestamp**: 2026-12-14T17:00:00Z
+**User Input**: "Answers are in. Proceed. I approve the three proposed Rule 1 edits when you present them."
+**AI Response**: Read the twelve answers in aidlc-docs/construction/plans/u7-admin-cli-functional-design-plan.md. All twelve are A, each with a reason (Rule 3), so no clarification file was needed:
+- Q1 A: run a light FD.
+- Q2 A: catalog commands offline.
+- Q3 A: database from the environment, AWS or local mode.
+- Q4 A: key alone on stdout.
+- Q5 A: add keys list.
+- Q6 A: the verified rules are the demo set; one LD-9 implementation.
+- Q7 A: fixture tests plus a CI step on the real file.
+- Q8 A: scrape exits 0 and warns on a reset verified rule.
+- Q9 A: inspect-fields is a drift check.
+- Q10 A: snapshot runs the U6 refresh with the lock.
+- Q11 A: exit codes 0/1/2/3/4.
+- Q12 A: WARNING logs, --verbose for INFO.
+
+The reasons are recorded on each [Answer]: line of the plan.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Steps 2-3 (answers collected; no ambiguity)
+
+---
+
+## U7 Admin CLI - Functional Design Decisions (Rule 2)
+**Timestamp**: 2026-12-14T17:03:11Z
+**User Input**: (none; decisions made while writing the design, documented before proceeding)
+**AI Response**: Three design decisions made while writing the artifacts, each documented in domain-entities.md §5 and component-methods.md:
+1. Q6 A says the LD-9 check "moves into the CLI's check function, and the existing C4 test calls that function". A package can't import an app (U7 -> U2 only), so the single implementation is C4 check_rule_file(rule_file) -> RuleFileCheck, which the CLI wraps and the C4 test calls. This keeps the intent of Q6 A (one implementation) but places it differently from the literal answer text, and is flagged to the user. Also noted in C4 business-rules.md BR-C4-LD-9.
+2. U1 Access.list_clients() -> list[ClientInfo] (needed by Q5 A). It never returns the hash. coursefit_app already has SELECT on clients (0004).
+3. U1 configure_metrics(stream | None). emit_metric writes EMF to sys.stdout, which would break BR-U7-OUT-1 (stdout carries only command output) and the Q4 pipe; the roster refresher emits roster_* metrics. Lambda default unchanged.
+
+Also found: the existing model already enforces "verified rule has a verification record" (BR-C4-LD-6) and "source_url under its program page" (url_outside_program), so catalog check adds only LD-9 on top of loading. field-mapping.md doesn't record the full roster key set (it uses wildcards), so inspect-fields' baseline is C5's Raw* model fields (read set) plus field-mapping.md's ignore list; new keys are information only, and missing read keys or skipped classes fail.
+
+Updated: component-methods.md (C2 list_clients, C4 check_rule_file, C11 configure_metrics, C13 command lines), components.md (C13), u2-cornell/c4-catalog/functional-design/business-rules.md (LD-9 note).
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Steps 4-7
+
+---
+
+## U7 Admin CLI - Rule 1 Edits (pre-approved)
+**Timestamp**: 2026-12-14T17:03:11Z
+**User Input**: "I approve the three proposed Rule 1 edits when you present them."
+**AI Response**: Applied the three edits proposed in the plan, under the user's advance approval:
+1. unit-of-work.md applicability table: U7 Functional Design changed from "SKIP (thin wrapper)" to "EXECUTE (light: command surface; changed from SKIP 2026-12-14, U7 FD Q1)". Reason (user, Q1 A): Questions 3 to 12 are real decisions that Code Generation shouldn't make silently, and the light version is cheap.
+2. unit-of-work.md U7 "done when": "fails on any unverified demo rule or one missing a source_url" became "fails when any program has fewer than 2 or more than 3 verified rules, or when the rule file fails to load (which covers a verified rule missing its source_url or verification record)". keys list was added to the command list. Reason (user, Q6 A): the verified rules are the demo set, with no second list to keep in sync, and 29 unverified rules are expected.
+3. stories.md US-7.1: added the criterion "One command lists clients (ID, label, created and revoked times, never the key or its hash), so a key can be revoked even if its client ID wasn't noted." Reason (user, Q5 A): without it, a leaked key with a lost client ID can't be revoked without hand-written SQL.
+
+requirements.md: no change needed. FR-1.1 and NFR-2.3 already cover issuing, revoking and hash-only storage, and keys list never exposes a key or hash. FR-7.1, FR-7.2, FR-7.4 and FR-7.5 are unchanged by the design.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 7 (Rule 1 impact check)
+
+---
+
+## U7 Admin CLI - Functional Design Approval Prompt
+**Timestamp**: 2026-12-14T17:03:11Z
+**AI Response**: Presented the Functional Design completion message with the two options: Request Changes or Continue to Next Stage (NFR Requirements).
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design Step 7-8 (awaiting approval)
+
+---
+
 ## U4 Recommend - Code Generation Completion Review
 **Timestamp**: 2026-12-14T17:05:12Z
 **User Input**: (none; executing the approved U4 plan)
 **AI Response**: Implemented all nine steps on the updated 5797785 base. U4 provides BM25, shared model timing, the fake and live gateway implementations, interview updates, evidence validation, and recommendations using U2 and U3. During generation updated the design and handoff to exclude selected courses from the shortlist while allowing section switches, account for the caller deadline in the ranking reserve, and document typed attempt logs. Used httpx MockTransport and corrected two inherited U0 strict mypy findings with typing-only casts. Recorded carry-back item 22 and confirmed no additional requirements or story wording changes were needed. The existing section-options cap question remains in item 8. Locked sync, Ruff, strict mypy, and dependency scanning passed. U4 passed 21 tests in both profiles. The full Docker-backed CI-profile regression passed 692 tests. Live OpenRouter verification lacked credentials and model configuration. The code and results are ready for completion approval. A approves the implementation and B requests changes. Both options require a reason.
 **Context**: CONSTRUCTION - U4 Recommend - Code Generation implemented, awaiting completion approval
+
+---
+
+## U7 Admin CLI - Functional Design Approval
+**Timestamp**: 2026-12-14T17:05:27Z
+**User Input**: "Continue to NFR Requirements: the Functional Design is approved. Reason: it reflects all twelve answers, the Q6 location change is justified by the dependency direction, and the three Rule 1 edits match what I pre-approved. In NFR Requirements, please cover how an operator's laptop reaches the private database in AWS mode (Aditya's open item: the admin CLI reaching the private DB, and which of the two DB roles it uses). Per the course rules, commit these docs on a u7-admin-cli branch and push it at this gate."
+**AI Response**: Recorded the approval with the user's reason (Rule 3). Marked U7 FD complete in aidlc-state.md and NFR-R in progress. Committed the FD docs on a new branch u7-admin-cli and pushed it (no PR opened; not requested).
+
+Found while preparing NFR Requirements: Aditya's open item is "Open items to agree, A" in u1-platform/nfr-requirements/database-handoff.md (option 1: run admin commands as a Lambda invocation; option 2: SSM port forwarding through a small instance; both owners leaned to option 1). The handoff (section 6) puts RDS in private subnets, accepting 5432 only from the Lambda security group, and (section 7) lets only the Lambdas read the app secret. FD Q3 A's "AWS mode" assumed the laptop connects directly, which this network rules out. The NFR plan asks how to resolve it. Its answer will revise FD domain-entities §2 and BR-U7-CF-1 to CF-4 (Rule 2), and possibly the handoff, before Code Generation.
+**Context**: CONSTRUCTION - U7 Admin CLI, Functional Design approved; NFR Requirements started
+
+---
+
+## U7 Admin CLI - NFR Requirements Plan
+**Timestamp**: 2026-12-14T17:05:27Z
+**User Input**: (see the FD approval entry above: "In NFR Requirements, please cover how an operator's laptop reaches the private database in AWS mode (Aditya's open item: the admin CLI reaching the private DB, and which of the two DB roles it uses).")
+**AI Response**: Created aidlc-docs/construction/plans/u7-admin-cli-nfr-requirements-plan.md with 9 questions:
+- Q1: AWS-mode database path. A: admin Lambda, recommended. B: SSM port forwarding with libpq hostaddr for TLS. C: public RDS, not recommended (contradicts NFR-2.11).
+- Q2: database role. A: coursefit_app, recommended.
+- Q3: where roster snapshot runs in AWS mode.
+- Q4: operator access (per-person identity with MFA, invoke-only policy).
+- Q5: CLI library (argparse recommended).
+- Q6: install and run (from a checkout via uv).
+- Q7: performance targets.
+- Q8: --json output.
+- Q9: CI gates.
+
+Rule 1 check: the plan itself changes neither requirements.md nor stories.md. Q1 C would contradict NFR-2.11 and is flagged in the option. Q1 A or B changes handoff items owned jointly with Aditya; those are recorded as open items for his confirmation, not assumed.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 1-2
 
 ---
 
@@ -1384,6 +1491,55 @@ The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged a
 
 ---
 
+## U7 Admin CLI - NFR Requirements Answers
+**Timestamp**: 2026-12-14T17:12:08Z
+**User Input**: "answers are in"
+**AI Response**: Read the nine answers in aidlc-docs/construction/plans/u7-admin-cli-nfr-requirements-plan.md. All nine are A, each with a reason (Rule 3); no clarification file was needed:
+- Q1 A: admin Lambda.
+- Q2 A: coursefit_app.
+- Q3 A: async invoke of the roster-refresh Lambda.
+- Q4 A: per-person identity with MFA, invoke-only policy.
+- Q5 A: argparse.
+- Q6 A: run from a checkout with uv.
+- Q7 A: light targets, measured once.
+- Q8 A: text output only.
+- Q9 A: the same CI gates as U0-U3, plus the catalog check step.
+
+The reasons are recorded on each [Answer]: line of the plan.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 2-3
+
+---
+
+## U7 Admin CLI - NFR Requirements Artifacts and Design Updates (Rule 2)
+**Timestamp**: 2026-12-14T17:12:08Z
+**User Input**: (none; documentation updates made before proceeding)
+**AI Response**: Wrote u7-admin-cli/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md.
+
+Two requirements derived from Q1 A:
+- U7-NFR-S2: no SDK retry on keys.issue, since a retried invoke could create a client whose key nobody receives.
+- U7-NFR-R2: an uncertain keys issue tells the operator to run keys list and revoke any unknown client.
+
+Rule 2 updates, because Q1 A revises the approved FD's AWS mode (laptop reading the app secret and connecting to RDS, which handoff §6 and §7 rule out):
+- FD domain-entities.md: the §1 Needs column; §2 rewritten as RunMode (AWS = COURSEFIT_ADMIN_FUNCTION and COURSEFIT_REFRESH_FUNCTION; local unchanged), adding the AdminEvent and AdminResponse shapes; exit codes in §6; new error codes in §7 (not_configured, mode_conflict, aws_unavailable, aws_access_denied, admin_unavailable).
+- FD business-rules.md: CF-1 and CF-2 revised, CF-6 added; RS-4 and RS-6 split by mode.
+- FD business-logic-model.md: run flow §0, AWS-mode snapshot in §7, examples E18-E22.
+- component-methods.md C13: the mode line, and the admin handler interface (coursefit_admin.lambda_handler.handler, AdminEvent, AdminResponse).
+- database-handoff.md: open item A decided on the U7 side and waiting for Aditya to confirm; §1 connection cap 13 -> 14; §7 coursefit_app secret readers include the admin Lambda.
+
+Rule 1 check: no change needed to requirements.md or stories.md. NFR-2.11 (RDS not public) and NFR-2.3 (secrets only in Secrets Manager) still hold, and US-7.1 ("prints a new key once") holds in both modes.
+
+Cross-owner open items, recorded in nfr-requirements.md §7: Aditya creates the admin function and the operator policy; Uday and Aditya add the bundle entry point; Aditya reconfirms 0 async retries on the refresh function.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Steps 4-7
+
+---
+
+## U7 Admin CLI - NFR Requirements Approval Prompt
+**Timestamp**: 2026-12-14T17:12:08Z
+**AI Response**: Presented the NFR Requirements completion message with the two options: Request Changes or Continue to Next Stage.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements Step 7-8 (awaiting approval)
+
+---
+
 ## U4 Recommend - Pull Request Handoff
 **Timestamp**: 2026-12-14T17:16:23Z
 **User Input**: "ok proceed for now with the next of pushing the code and opening a PR"
@@ -1392,10 +1548,128 @@ The demo set itself (2-3 IS BA and 2-3 Business minor categories) is unchanged a
 
 ---
 
+## U7 Admin CLI - NFR Requirements Approval
+**Timestamp**: 2026-12-14T17:16:40Z
+**User Input**: "Continue to Code Generation: NFR Requirements is approved. Reason: the access path matches the handoff (RDS stays private, app role only, no new secret access), the no-retry rule on keys.issue protects against orphaned keys, and the open items for Aditya and Uday are recorded and not assumed. In the Code Generation plan, order the steps so local mode for keys, catalog and roster is built first, and the admin Lambda handler, AdminTransport and AWS mode come last. Commit and push to u7-admin-cli at this gate."
+**AI Response**: Recorded the approval with the user's reason (Rule 3). Marked U7 NFR-R complete in aidlc-state.md. NFR Design and Infrastructure Design stay SKIP, as planned. Committed and pushed to u7-admin-cli. Started Code Generation Part 1, with the build order the user gave: local mode for keys, catalog and roster first; the admin Lambda handler, AdminTransport and AWS mode last.
+**Context**: CONSTRUCTION - U7 Admin CLI, NFR Requirements approved; Code Generation Part 1 started
+
+---
+
+## U7 Admin CLI - Code Generation Plan (Part 1) and Approval Prompt
+**Timestamp**: 2026-12-14T17:16:40Z
+**User Input**: (see the NFR approval entry above: "order the steps so local mode for keys, catalog and roster is built first, and the admin Lambda handler, AdminTransport and AWS mode come last.")
+**AI Response**: Created aidlc-docs/construction/plans/u7-admin-cli-code-generation-plan.md with 16 steps:
+- Part A (local mode), Steps 1-10: skeleton; CLI core; U1 additions (configure_metrics, list_clients); keys; C4 check_rule_file; catalog; CI catalog check; roster inspect-fields; roster snapshot (local); local-mode checkpoint.
+- Part B, Steps 11-16: admin event and handler; AdminTransport; AWS mode; README; full verification; code summary.
+
+Three questions:
+- Q1: one PR or two (two recommended: local mode after Step 10).
+- Q2: how the U1 and C4 additions are committed.
+- Q3: where the Postgres test fixture comes from.
+
+Presented the plan for approval of Part 1. Code generation does not start until the questions are answered with reasons (Rule 3) and the plan is approved.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Part 1 (Steps 1-6 of the rules), awaiting approval
+
+---
+
+## U7 Admin CLI - Code Generation Plan Approval
+**Timestamp**: 2026-12-14T17:19:21Z
+**User Input**: "Answers: Q1 A: two PRs, the first after Step 10, because local mode is the demo fallback and should reach master early while AWS work can't block it. Q2 A: separate commits in this branch, with Uday asked to look at the Access change, because it's a small addition to code I own that U6 builds on. Q3 A: U7's own Postgres fixture module like C5's c5_db.py, so no shared fixture others rely on can break. I approve the plan. Start Step 1, and commit and push to u7-admin-cli at the Step 10 checkpoint."
+**AI Response**: Recorded the three answers with their reasons on the plan's [Answer]: lines (Rule 3). Plan approved, and Part 2 (Generation) started at Step 1. Commits: the U1 and C4 additions get their own commits (Q2 A), so work is committed locally at step boundaries and pushed at the Step 10 checkpoint, as instructed.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation plan approved; Part 2 started
+
+---
+
+## U7 Admin CLI - Code Generation Steps 1-2
+**Timestamp**: 2026-12-14T17:21:56Z
+**User Input**: (none)
+**AI Response**:
+- Step 1 (skeleton): apps/admin-cli; root dev group, sources, mypy_path and pytest pythonpath; boto3-stubs gains the lambda extra; CI mypy covers apps/admin-cli; `uv lock` added only coursefit-admin and mypy-boto3-lambda.
+- Step 2 (core): errors.py (code and exit table), output.py (the only terminal writer), runner.py (run flow, Context, Deps), cli.py (argparse tree with all seven commands, stubbed bodies); 17 tests pass; ruff and strict mypy clean.
+
+Rule 2 decisions, documented before Step 3:
+1. BR-U7-ER-2 and U7-NFR-S4 now say unexpected errors are logged at ERROR with U1's exception_type and frames (module:function:line). U1's logger takes an exception only through error(exc=...); the message is still never logged.
+2. New BR-U7-ER-5: usage errors use the one-line format and scrub the value argparse would echo.
+
+Rule 1: neither change affects requirements.md or stories.md.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Steps 1-2
+
+---
+
 ## U4 Recommend - Resolve PR #15 Merge Conflict
 **Timestamp**: 2026-12-14T17:29:08Z
 **User Input**: "i think there are conflicts in PR, can u resolve it"
 **AI Response**: Merged origin/master at 025f5cd into u4-recommend. Resolved the append-only audit conflict by preserving the common history once and keeping every entry from master and U4. Reconciled the shared status summary with U4's recorded approval. The merge adds no code or dependency changes to the U4 branch.
 **Context**: CONSTRUCTION - U4 Recommend - PR #15 conflict resolution
+
+---
+
+## U7 Admin CLI - Code Generation Steps 3-10 (Part A, local mode) and Checkpoint
+**Timestamp**: 2026-12-14T17:42:01Z
+**User Input**: (none since the plan approval; the user asked to commit and push at the Step 10 checkpoint)
+**AI Response**: Steps 3-10 done, each committed locally. The U1 and C4 additions have their own commits (Q2 A).
+- Step 3 (U1): Access.list_clients and ClientInfo (PostgresAccess and FakeAccess); configure_metrics. 121 U1 tests pass on Postgres.
+- Step 4: keys issue, revoke and list in local mode; U7's own Postgres fixture (Q3 A).
+- Step 5 (C4): check_rule_file; the LD-9 test now calls it. 303 non-db U2 tests pass.
+- Steps 6-7: catalog scrape and catalog check; fixture rule files; the CI catalog check step.
+- Step 8: roster inspect-fields drift check.
+- Step 9: roster snapshot in local mode.
+- Step 10: checkpoint, with results recorded in the plan.
+  - Whole workspace: 739 passed, 0 failed (ci profile, Postgres).
+  - ruff, format, strict mypy (146 files, fresh cache) and pip-audit are clean.
+  - Every local command was run by hand against a throwaway Postgres 17, including a live inspect-fields (217 classes) and a live snapshot (174 requests in 174.2 s; 4,607 courses).
+
+Rule 2 decisions during these steps, each documented before the next step:
+- configure_metrics gained a "stdout" default (component-methods.md, FD domain-entities §5), so Lambda behavior and U1's capture-based tests are unchanged.
+- keys list prints tab-separated rows under a header (FD domain-entities §3).
+- BR-U7-SC-2 warning wording corrected: one reset verified rule doesn't always fail catalog check (3 to 2 verified still passes). Found by test E9.
+- inspect-fields baseline adds section.exploreCriteriaIds and section.instrModeDescrshort, which are present in real SP27 data but not named in field-mapping.md (FD domain-entities §4). Raised with Aryan; his doc was not edited.
+- The snapshot seam is two Deps factories (roster_client, snapshot_store) instead of one SnapshotDeps (plan Step 9 text updated).
+- A Hypothesis case showed that a label starting with "-" needs --label=VALUE (argparse). Tested; to be noted in the README (Step 14).
+
+Rule 1 check: none of these changes affects requirements.md or stories.md. US-7.1 (key printed once, hash only, revocation), US-7.2 (same file on unchanged pages: confirmed byte-identical on the real pages), US-7.3 (verified-only gate) and US-7.4 (snapshot, at most 1 request per second) are met in local mode. Their criteria will be proposed for ticking at Step 16, after AWS mode.
+
+Items raised with teammates:
+- Aryan: the two unlisted section keys, and 14 live classes skipped as invalid_model.
+- Uday: the Access protocol change (list_clients).
+
+Housekeeping: started Docker Desktop (it wasn't running) for the Postgres tests. The throwaway container and its scratch credentials were removed after the manual runs.
+
+Committed and pushed to u7-admin-cli. PR 1 (Q1 A) is not opened yet; awaiting the user's go-ahead.
+**Context**: CONSTRUCTION - U7 Admin CLI, Code Generation Part A complete (Steps 1-10)
+
+---
+
+## U7 Admin CLI - Merge origin/master (U4, PR #15) into u7-admin-cli
+**Timestamp**: 2026-12-14T17:51:13Z
+**User Input**: "Sai's U4 (PR #15) merged to master while we were building. Before opening PR 1, please merge origin/master into u7-admin-cli. I checked and these conflict: .github/workflows/ci.yml, pyproject.toml, aidlc-docs/audit.md and packages/coursefit-platform/tests/test_platform_observability.py. Resolve them so both sides survive:
+ci.yml and pyproject.toml: keep U4's additions and our U7 additions (the apps/admin-cli mypy path, workspace member and source, and the catalog check step).
+audit.md: keep both histories, append-only, in time order.
+observability test and logs.py: keep both the log fields U4 added and the ones C4 and U7 added.
+uv.lock: regenerate it with uvx --from uv==0.11.32 uv lock and confirm uv lock --check passes.
+Then re-run the full verification: ruff, format check, strict mypy (now including U4), pip-audit, and the whole workspace tests with Postgres and CI=1. Report the counts. Check also whether U4 implements or uses Access, so the new list_clients method doesn't break anything. Log the merge and any decision in audit.md. Then open PR 1 against master and ask Aryan to review the roster commands and Uday the Access change. Tag Sai too, since the merge touched the shared files."
+**AI Response**: "Merged origin/master (3f6efa4) into u7-admin-cli and resolved the four conflicts so both sides survive:
+- `.github/workflows/ci.yml`: the mypy step covers contracts, platform, cornell, schedule, recommend (U4) and apps/admin-cli (U7), and the U7 catalog rule file check step is kept.
+- `pyproject.toml`: the sources keep both coursefit-recommend and coursefit-admin, mypy_path has both src dirs, and both conftest excludes are kept. The dev group merged automatically.
+- `test_platform_observability.py`: U4's recommendation attempt log test and U7's configure_metrics test are both kept. `logs.py` merged automatically with U4's model_task, model_outcome, input_tokens and output_tokens beside the C4 and C5 fields. U7 adds no log fields.
+- `audit.md`: the U4 entries (14) and the U7 entries (15) are interleaved by timestamp, and on equal times U4 comes first. Every entry is byte-for-byte unchanged. A script checked that no line of either parent is missing and that the timestamps are in order.
+- `component-methods.md` and `stories.md` merged automatically, and the U7 additions are confirmed present (list_clients, check_rule_file, configure_metrics, C13; the US-7.1 list criterion).
+- `uv.lock`: regenerated with uv 0.11.32. It came out identical to the merge result, and `uv lock --check` passes. It has coursefit-recommend, coursefit-admin and mypy-boto3-lambda.
+- Access check: U4 (packages/coursefit-recommend) does not import, implement or fake Access. The only implementers are U1's PostgresAccess and FakeAccess, and both have list_clients, so the protocol addition breaks nothing.
+- Verification:
+  - `uv sync --locked`: ok.
+  - ruff: clean.
+  - Format check: 166 files.
+  - Strict mypy, with U4 now included: 163 source files, no issues (fresh cache).
+  - Whole workspace, with HYPOTHESIS_PROFILE=ci, COURSEFIT_PERF_FACTOR=2, CI=1 and Postgres: 761 passed. That is contracts 167, platform 122, cornell 314, schedule 80, recommend 21 and admin-cli 57.
+  - `catalog check rules/2026-27.yaml`: ok.
+  - pip-audit: no known vulnerabilities.
+- GitHub logins taken from the repository's collaborators and PR authors: Aryan is KilroyHere, Uday is heyuday, Sai is Sai-Vamsi."
+**Context**: CONSTRUCTION - U7 Code Generation, between Part A and PR 1.
+- Decision: interleave the audit histories by timestamp instead of appending one block after the other, as the user asked. Entries are not edited.
+- Rule 1: the merge changes nothing in requirements.md or stories.md beyond what each side already had approved, so no edit is proposed.
+- Rule 2: there are no interface changes beyond those recorded earlier.
+- Not changed: the aidlc-state.md lines from master still say U4 is in PR #15 review. They are U4's lines, so they are left for Sai to update.
 
 ---

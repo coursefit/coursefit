@@ -10,6 +10,7 @@ from uuid import uuid4
 from coursefit_contracts import ClientId, PlanId
 from coursefit_platform.access import rate_limit, throttle
 from coursefit_platform.access.keys import (
+    ClientInfo,
     IssuedKey,
     clean_label,
     generate_key,
@@ -37,6 +38,8 @@ class Access(Protocol):
     async def issue_key(self, label: str) -> IssuedKey: ...
 
     async def revoke_key(self, client_id: ClientId) -> None: ...
+
+    async def list_clients(self) -> list[ClientInfo]: ...
 
 
 class PostgresAccess:
@@ -112,3 +115,18 @@ class PostgresAccess:
         if not updated:
             raise NotFound
         _log.info("key_revoked", client_id=client_id)
+
+    async def list_clients(self) -> list[ClientInfo]:
+        """Every client, oldest first, revoked ones included; never the hash (U7 FD Q5)."""
+        rows = await self._db.fetch_all(
+            "SELECT id, label, created_at, revoked_at FROM clients ORDER BY created_at, id"
+        )
+        return [
+            ClientInfo(
+                client_id=row["id"],
+                label=row["label"],
+                created_at=row["created_at"],
+                revoked_at=row["revoked_at"],
+            )
+            for row in rows
+        ]
