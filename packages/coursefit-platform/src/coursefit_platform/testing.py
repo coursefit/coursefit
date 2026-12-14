@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from coursefit_contracts import ClientId, Goal, Plan, PlanId, PlanListItem
-from coursefit_platform.access.keys import IssuedKey, clean_label, generate_key
+from coursefit_platform.access.keys import ClientInfo, IssuedKey, clean_label, generate_key
 from coursefit_platform.db.secrets import SecretStr
 from coursefit_platform.errors import (
     NotFound,
@@ -137,6 +137,7 @@ class FakeAccess:
     ) -> None:
         self._tokens: dict[str, ClientId] = dict(tokens or {})
         self._revoked: set[ClientId] = set()
+        self._clients: dict[ClientId, ClientInfo] = {}  # issued through issue_key
         self._plans = plans
         self._max_calls = max_calls
         self._calls: dict[ClientId, int] = {}
@@ -161,20 +162,30 @@ class FakeAccess:
             raise NotFound
 
     async def issue_key(self, label: str) -> IssuedKey:
+        cleaned = clean_label(label)
         key = generate_key()
         client_id = uuid4()
+        created_at = _utc_now()
         self._tokens[key] = client_id
+        self._clients[client_id] = ClientInfo(client_id, cleaned, created_at, None)
         return IssuedKey(
-            client_id=client_id,
-            api_key=SecretStr(key),
-            label=clean_label(label),
-            created_at=_utc_now(),
+            client_id=client_id, api_key=SecretStr(key), label=cleaned, created_at=created_at
         )
 
     async def revoke_key(self, client_id: ClientId) -> None:
         if client_id not in self._tokens.values():
             raise NotFound
         self._revoked.add(client_id)
+        info = self._clients.get(client_id)
+        if info is not None and info.revoked_at is None:
+            self._clients[client_id] = ClientInfo(
+                info.client_id, info.label, info.created_at, _utc_now()
+            )
+
+    async def list_clients(self) -> list[ClientInfo]:
+        """Clients issued through ``issue_key``, oldest first (tokens given to the constructor
+        have no label or creation time, so they aren't listed)."""
+        return sorted(self._clients.values(), key=lambda c: (c.created_at, str(c.client_id)))
 
 
 __all__ = ["FakeAccess", "InMemoryPlanRepository"]

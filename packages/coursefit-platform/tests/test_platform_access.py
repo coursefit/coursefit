@@ -248,3 +248,24 @@ async def test_require_plan_owner_records_activity_and_denies_others(app_db: Dat
     denied = [line for line in logs.lines if line["event"] == "authz_denied"]
     assert len(denied) == 1  # an unknown plan is not an authorization failure
     assert denied[0]["client_id"] == str(other) and denied[0]["plan_id"] == str(plan.id)
+
+
+# ------------------------------------------------------------------ list_clients (U7 FD Q5)
+async def test_list_clients_oldest_first_with_revoked_and_no_hash(app_db: Database) -> None:
+    access = PostgresAccess(app_db)
+    first = await access.issue_key("first")
+    second = await access.issue_key("second")
+    await access.revoke_key(first.client_id)
+    clients = await access.list_clients()
+    assert [c.client_id for c in clients] == [first.client_id, second.client_id]
+    assert [c.label for c in clients] == ["first", "second"]
+    assert clients[0].revoked_at is not None and clients[1].revoked_at is None
+    assert clients[0].created_at <= clients[1].created_at
+    keys = (first.api_key.get_secret_value(), second.api_key.get_secret_value())
+    for client in clients:
+        assert not hasattr(client, "key_hash")
+        assert not any(key in repr(client) for key in keys)
+
+
+async def test_list_clients_empty(app_db: Database) -> None:
+    assert await PostgresAccess(app_db).list_clients() == []

@@ -46,6 +46,16 @@ def clean_label(label: str) -> str:
 
 
 @dataclass(frozen=True)
+class ClientInfo:
+    """One client as ``list_clients`` shows it: never the key or its hash (U7 FD Q5)."""
+
+    client_id: ClientId
+    label: str
+    created_at: datetime
+    revoked_at: datetime | None
+
+
+@dataclass(frozen=True)
 class IssuedKey:
     """Returned once by ``issue_key``. The key is masked in ``repr`` and ``str`` (BR-KEY-3)."""
 
