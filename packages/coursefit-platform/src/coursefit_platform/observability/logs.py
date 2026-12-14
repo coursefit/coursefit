@@ -122,6 +122,18 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
     "unverified_count": _count,
     "removed_count": _count,
     "rules_sha256": _matching(re.compile(r"^sha256:[0-9a-f]{64}$")),
+    # U2 C5 roster refresh and cache events (NFR-C5-M1 to M4): codes and counts only.
+    "term": _member(frozenset({"SP27"})),
+    "outcome": _member(frozenset({"swapped", "failed_kept_previous", "already_running"})),
+    "reason": _matching(re.compile(r"^[a-z][a-z0-9_]{0,40}$")),
+    "subject": _matching(re.compile(r"^[A-Z]{2,6}$")),
+    "snapshot_id": _count,
+    "course_count": _count,
+    "subject_count": _count,
+    "failed_count": _count,
+    "skipped_count": _count,
+    "carried_count": _count,
+    "request_count": _count,
 }
 """The allow-listed caller fields and their checks (domain-entities.md, LogEvent).
 
@@ -129,7 +141,9 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
 ``exception_frames``, and ``dropped_fields`` are added by the filter itself. ``sqlstate``
 (a five-character Postgres error code) and ``applied_count`` were added in Code Generation.
 ``verified_count``, ``unverified_count``, ``removed_count``, and ``rules_sha256`` were added
-in U2 C4 Code Generation for the ``catalog_rules_loaded`` event (C4-NFR-O1).
+in U2 C4 Code Generation for the ``catalog_rules_loaded`` event (C4-NFR-O1). ``term``,
+``outcome``, ``reason`` (a short snake_case code), ``subject`` (a public roster subject code),
+and the roster counts were added in U2 C5 Code Generation (NFR-C5-M1 to M4).
 """
 
 _FIELDS_ATTR = "coursefit_fields"
