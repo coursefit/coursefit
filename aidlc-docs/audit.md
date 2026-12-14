@@ -1185,3 +1185,11 @@ Rule 1 check: no requirement or story is affected.
 **Context**: CONSTRUCTION - Build and Test timing decided (A: whole team, after all units)
 
 ---
+
+## U2 C4 Rule Verification - Start
+**Timestamp**: 2026-12-14T07:00:00Z
+**User Input**: "yes, start the verification PR and tag saksham" (after relaying Saksham's request: verify six shortlisted rules in rules/2026-27.yaml as the non-author reviewer, FR-7.2; add prose-only conditions incl. unique_credit on business-minor.financial-accounting; add the BR-C4-LD-9 test; open the PR against master and tag him)
+**AI Response**: Created branch u2-c4-rule-verification from master (48cd22c). Fetching the live catalog pages was blocked in this environment, so compared the six rules with the browser-saved pages in tests/fixtures/catalog/ (saved 2026-12-13): all course lists, choose-N counts and footnotes match. Found the prose-only conditions (Business minor: 12 unique credits, letter grade, C or better; IS BA: letter grade, C- for major courses, C for courses used to declare). Wrote aidlc-docs/construction/plans/u2-cornell-c4-catalog-rule-verification-plan.md with 3 questions (unique_credit scope, grade conditions, ID shortening) and asked the user for answers with reasons, plus a check of the comparison against the live pages. The user approved tagging Saksham on the PR.
+**Context**: CONSTRUCTION - U2 Cornell C4 - rule verification (plan awaiting answers)
+
+---
