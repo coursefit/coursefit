@@ -16,7 +16,7 @@ refresh(term="SP27", deadline)
   release lock; return RefreshReport (counts only)                                BR-C5-RF-7
 ```
 
-At about 100–110 subjects plus one subject-list request, a refresh makes about 110 requests. That's roughly 2 minutes at 1 per second, plus retries. The job's Lambda timeout and database limits are set in NFR Requirements (U1 placeholders: 15 minutes and 120 s).
+The real SP27 subject list has **173 subjects** (fetched 2026-12-14), so a refresh makes about 174 requests: roughly 3 minutes at 1 per second, or 5–6 minutes with retries, inside the 7-minute fetch cutoff. The job's Lambda timeout and database limits are in NFR Requirements (10 minutes and 60 s). *(Corrected in Code Generation from the first estimate of about 110 subjects.)*
 
 ## 2. Reads (request path; no Cornell calls)
 

@@ -9,7 +9,7 @@ C5 is the system's only client of Cornell's servers, the owner of its largest ta
 | NFR-C5-J1 | Roster-refresh Lambda timeout (Aditya, U6 infrastructure; replaces U1's 15-minute placeholder) | **10 minutes**; reserved concurrency 1 (U1 handoff) |
 | NFR-C5-J2 | Fetch-phase cutoff: no new Cornell request starts after this point, and the refresh fails cleanly (`failed_kept_previous`) | **7 minutes** after start |
 | NFR-C5-J3 | Swap transaction `JobTimeouts` (replaces U1's 120 s placeholder) | statement **60 s**, lock wait **5 s**, idle in transaction **10 s**, all inside the remaining Lambda deadline |
-| NFR-C5-J4 | Expected normal run | About 110 requests, about 2 minutes, or up to about 5 minutes with retries. The swap takes well under 10 s. |
+| NFR-C5-J4 | Expected normal run | **About 174 requests** (the real SP27 subject list has **173 subjects**, checked 2026-12-14; first estimate was about 110), **about 3 minutes**, or 5–6 minutes with retries, inside the 7-minute cutoff. The swap takes well under 10 s. *(Corrected in Code Generation.)* |
 
 ## Cornell requests (Q2; FR-7.4, SECURITY-01)
 - **NFR-C5-H1**: `httpx` with **TLS verification always on**. Never disabled, not even in tests, which use respx and touch no network.

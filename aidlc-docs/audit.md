@@ -1070,3 +1070,11 @@ Rule 1 check: FR-5.2 ("verified cross-listings are joined") is supported, not ch
 **Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Part 1 approved
 
 ---
+
+## U2 C5 Roster Data - Code Generation: Real Subject List Findings
+**Timestamp**: 2026-12-14T02:10:00Z
+**User Input**: (none; executing the approved plan, Step 10)
+**AI Response**: Fetched the real SP27 subject list once (config/subjects.json, 1 request, public data) for the subjects fixture. Findings: (1) 173 subjects, not about 110; corrected NFR-C5-J4 and business-logic-model.md (about 174 requests, about 3 minutes, 5-6 with retries, inside the 7-minute cutoff). (2) Subject code UNILWYL ("Learning Where You Live") has 7 letters, but U0's Subject type, U0 strategies, the U1 log allow-list's subject field, and C4's scraper and rule-key patterns all allow 2-6 letters, so every UNILWYL class would be skipped. Paused Code Generation to ask the user for a decision (letter plus reason).
+**Context**: CONSTRUCTION - U2 Cornell C5 - Code Generation Step 10 (paused for a contract decision)
+
+---
