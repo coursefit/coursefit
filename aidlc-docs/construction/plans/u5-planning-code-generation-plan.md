@@ -7,6 +7,8 @@
 
 **Approval** (2026-12-15): Approved. "It covers every design document, keeps application code in packages/coursefit-planning/, and isolates the U0 and U4 changes as separate commits for review." Q1 A, Q2 A.
 
+**Code approval** (2026-12-15): Continue to Next Stage. "Code generation matches the approved plan and design, CI is green on PR #18, and the design changes made while coding were documented first per Rule 2."
+
 ## Unit context
 
 - **Unit:** U5 Planning, services S1–S4.

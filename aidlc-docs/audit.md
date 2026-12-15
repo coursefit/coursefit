@@ -1860,3 +1860,11 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning, Code Generation complete; awaiting approval
 
 ---
+
+## U5 Planning - Code Generation approval
+**Timestamp**: 2026-12-15T03:25:27Z
+**User Input**: "Continue to Next Stage. Code generation matches the approved plan and design, CI is green on PR #18, and the design changes made while coding were documented first per Rule 2. Commit and push any remaining changes, then stop before starting U6. I'll start U6 in a fresh session."
+**AI Response**: "Recorded approval with the user's reason. Marked U5 CG [x] (approved 2026-12-15, PR #18) in aidlc-state.md; all U5 stages are complete (ID skipped). Committed and pushed to u5-planning. Stopped before U6, as asked; the user will start U6 in a fresh session."
+**Context**: CONSTRUCTION - U5 Planning complete; next unit U6 MCP Server (not started)
+
+---
