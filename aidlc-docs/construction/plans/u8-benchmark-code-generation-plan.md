@@ -83,7 +83,7 @@ benchmark/
 - [x] **Step 3. Scenario models and loader** (BR-SCN-1, 2, 4, 5; NFR-U8-S3).
   - Pydantic models that forbid extra fields; `goal` and `busy` validated with U0 `StartPlanInput` and `SetBusyBlocksInput`; `yaml.safe_load`; IDs match file names; unknown `--scenarios` ID is an error. `ScenarioError` names the file and field, never the content.
   - Tests: valid file, unknown field, bad busy block, ID mismatch, too many messages, answer over 2,000 characters.
-- [ ] **Step 4. Responder** (BR-RESP-1 to 4).
+- [x] **Step 4. Responder** (BR-RESP-1 to 4).
   - `ScriptedResponder`: case-insensitive whole-word or phrase match, file order, first match wins, `default_answer` with `matched = "default"`, no state, no model.
   - Tests: word boundaries ("time" doesn't match "sometimes"), phrase keywords, first-match order, default.
 - [ ] **Step 5. Records and usage** (domain-entities §3; BR-MET-3).
