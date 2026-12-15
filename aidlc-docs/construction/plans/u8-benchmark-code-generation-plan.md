@@ -108,7 +108,7 @@ benchmark/
   - `report.py`: `ModelSummary` (median and range with repeats), provenance (git commit and dirty flag via `subprocess` with fixed args and no shell, `unknown` if git is missing; hashes of snapshot, scenarios and rule file; settings; versions; times), `report.json` and `report.md` (settings, per-model summary, per-run table with 60-second margin, side-by-side shortlists with turns and revealed notes, production-overhead note, "Done when" line). New folder per run, never overwritten.
   - `cli.py`: `run` and `snapshot`; `--models`, `--scenarios`, `--snapshot`, `--repeat` (1-5), `--max-cost` (> 0); exit 0, 1 (violation or budget skip), 2 (setup errors, before any model call), 130 (Ctrl-C after writing the partial report). Output goes through one reviewed stdout helper (Ruff T20).
   - Tests: exit codes, missing key gives 2 and names the variable only, no overwrite, markdown sections present.
-- [ ] **Step 10. Properties and cross-cutting tests** (FD §6; NFR-U8-M3, S1, S4, P2, P3).
+- [x] **Step 10. Properties and cross-cutting tests** (FD §6; NFR-U8-M3, S1, S4, P2, P3).
   - Properties with Hypothesis and the shared profiles: P-U8-1 responder determinism and default (PBT-03), P-U8-2 checker, P-U8-3 cost sum, P-U8-6 report JSON round trip (PBT-02). Generators live in the test module (PBT-07).
   - P-U8-7: a full fake benchmark with a known fake key; the key appears in no report file, log record or exception text. Logs hold no message text.
   - Speed: harness overhead per run at most 1 s with the fake gateway and the shipped snapshot; scenario load plus snapshot load at most 5 s (scaled by `COURSEFIT_PERF_FACTOR` like the other units).
