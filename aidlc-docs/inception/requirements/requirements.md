@@ -153,7 +153,7 @@ The team's answers overrode parts of the original vision and technical-environme
   - number of questions asked
   - what each answer revealed
   - the final shortlist
-- **FR-9.2 Candidate models.** The initial candidates are `google/gemini-3.1-flash-lite`, `deepseek/deepseek-v4-flash`, `anthropic/claude-sonnet-4.6`, and `anthropic/claude-opus-4.8`. Other models can be added.
+- **FR-9.2 Candidate models.** The initial candidates are `google/gemini-3.1-flash-lite`, `deepseek/deepseek-v4-flash`, `anthropic/claude-sonnet-4.6`, and `anthropic/claude-opus-4.8`. Other models can be added. The MVP benchmark runs `google/gemini-3.1-flash-lite` and `anthropic/claude-sonnet-4.6` (U8 FD Q1); the other candidates can be added with `--models`.
 
 ---
 

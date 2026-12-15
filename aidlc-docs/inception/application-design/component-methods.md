@@ -360,9 +360,14 @@ U6 registers `PlanningInputError` with `register_error(PlanningInputError, Error
 ## C14 — Benchmark Harness
 
 ```python
-class ProfileResponder(Protocol):
-    async def answer(self, profile: StudentProfile, question: str) -> str
-async def run_scenario(scenario: Scenario, model_id: str, responder: ProfileResponder) -> RunRecord
-async def run_benchmark(models: list[str], scenarios: list[Scenario]) -> BenchmarkReport  # fallback disabled
-def check_hard_constraints(record: RunRecord) -> list[Violation]
+class ProfileResponder(Protocol):                                       # MVP: ScriptedResponder (U8 FD Q3)
+    def answer(self, profile: StudentProfile, question: str) -> ResponderAnswer   # text + matched keyword or "default"
+async def run_scenario(scenario: Scenario, model_id: str, responder: ProfileResponder, *,
+                       roster: RosterRepository, catalog: RuleCatalog,
+                       gateway: ModelGateway, usage: UsageCollector) -> RunRecord
+async def run_benchmark(models: list[str], scenarios: list[Scenario], *,
+                        snapshot: Path) -> BenchmarkReport                 # fallback disabled; in-memory plans
+def check_hard_constraints(record: RunRecord, plan: Plan) -> list[Violation]   # U3 check on the stored plan
 ```
+
+*(U8 FD, 2026-12-15: the responder is synchronous and returns which keyword matched (Q3 A). `run_scenario` takes the shared roster snapshot (Q5 A) and the per-model gateway. `check_hard_constraints` needs the stored plan for its busy blocks and constraints. Types are in `construction/u8-benchmark/functional-design/domain-entities.md`.)*

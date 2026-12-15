@@ -1868,3 +1868,40 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning complete; next unit U6 MCP Server (not started)
 
 ---
+
+## U8 Benchmark - Functional Design start
+**Timestamp**: 2026-12-15T04:46:07Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U8 Benchmark, and start its Functional Design. Work on the u8-benchmark branch, based on u5-planning. Keep the scope small: two models and a few scenarios are enough for the MVP."
+**AI Response**: "Confirmed u8-benchmark is at the u5-planning tip (0bfce0d). Read the U8 unit definition, US-7.6, FR-9, C14, S6, risk R5, and the U4 gateway (allow_fallback, on_attempt, cost_usd) and U5 PlanningServices. Wrote the U8 Functional Design plan with questions (aidlc-docs/construction/plans/u8-benchmark-functional-design-plan.md) and asked them in chat. Rule 1: the 'two models, a few scenarios' scope differs from FR-9.2 (four candidates) and the story map ('U8 runs all ten'); edits will be proposed once the scenarios are chosen."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Steps 1-4
+
+---
+
+## U8 Benchmark - Functional Design answers (Q1-Q5)
+**Timestamp**: 2026-12-15T04:56:47Z
+**User Input**: "Q1: Comparing one cheap, fast model with one strong model answers the question that matters for our product: whether paying more buys better follow-up questions and shortlists. So Gemini flas with sonnet makes sense. Two cheap models can't show that, and two expensive ones put the 60-second target at risk.
+Q2: S1, S2 and S7 are the scenarios where the model's questions and ranking actually matter, including how it handles a correction. The other scenarios mostly test deterministic code that U5's tests already cover with a fake model.
+Q3: Scripted answers are free, repeatable and identical across models, so the comparison is fair. A simulated student would add cost and its own randomness, and fixed-order answers can mismatch the questions asked.
+Q4: Hard-constraint and timing checks catch real failures automatically, and expected course IDs give a simple relevance number for the report. Reading shortlists side by side covers what numbers miss, without an LLM judge's cost and bias.
+Q5: A saved Spring 2027 snapshot makes every run see the same courses, works offline and needs no Postgres, so results are comparable and the benchmark is easy to rerun. Falling back to U2's fixtures keeps us unblocked."
+**AI Response**: "Recorded Q1 A (gemini-3.1-flash-lite + claude-sonnet-4.6), Q2 A (S1, S2, S7), Q3 A (scripted keyword responder; resolves R5), Q4 A (hard-constraint and 60 s checks plus expected course IDs), Q5 A (roster snapshot JSON in memory, in-memory plans), each with its reason, in the plan file. No ambiguity; no follow-ups needed."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Step 5 (answers)
+
+---
+
+## U8 Benchmark - Functional Design artifacts and Rule 1 approvals
+**Timestamp**: 2026-12-15T04:56:47Z
+**User Input**: "FR-9.2: Apply: the requirement should match what the MVP actually runs, so graders and teammates see the real scope, and the wording still allows the other two candidates to be added later as model entries.
+Scenario docs: Apply: keeps the Inception docs consistent with the approved U8 scope instead of describing work we didn't do, and U5's tests already cover all ten scenarios with the fake model."
+**AI Response**: "Wrote u8-benchmark/functional-design/{domain-entities,business-rules,business-logic-model}.md. Updated component-methods.md C14 (sync responder returning ResponderAnswer; run_scenario takes roster, catalog, gateway, usage collector; run_benchmark takes the snapshot path; check_hard_constraints takes the stored plan) and services.md S6 (in-memory repos, snapshot file, up to three student messages). Applied the approved Rule 1 edits: FR-9.2 names the MVP pair; the story map and unit-of-work.md U8 say S1, S2 and S7 against two models. US-7.6 unchanged. Design notes: the snapshot file is built from U2's INFO and BIOG fixtures because U7 roster snapshot writes to Postgres, not a file (the Q5 fallback); S7's scripted correction is 'until 2pm' rather than the story's 5pm example so the expected-course check has Friday mid-afternoon sections to find. Extensions: Security Baseline SECURITY-03 and SECURITY-12 addressed (no key in records or logs, BR-REP-4); SECURITY-05 addressed by validating scenarios with U0 input models (BR-SCN-2); others N/A for an offline benchmark app. PBT Partial: P-U8-1 (responder determinism) and P-U8-6 (report round trip) planned. Resiliency disabled, skipped. Presented the completion message."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Steps 6-8; awaiting approval
+
+---
+
+## U8 Benchmark - Functional Design approval
+**Timestamp**: 2026-12-15T04:57:40Z
+**User Input**: "Continue to Next Stage. The functional design matches our Q1–Q5 answers. We accept both decisions: building the snapshot from U2's saved INFO and BIOG responses is the Q5 fallback we approved, and S7 using \"until 2pm\" tests the same correction behavior with more real courses to match. Commit and push all changes to u8-benchmark before starting NFR Requirements."
+**AI Response**: "Recorded approval with the user's reasons. Marked U8 FD [x] (approved 2026-12-15) in aidlc-state.md and plan step 9. Committed and pushed all changes to u8-benchmark, then started NFR Requirements."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design approved; next NFR Requirements
+
+---

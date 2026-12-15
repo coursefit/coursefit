@@ -154,7 +154,7 @@ coursefit/                                # repo root (workspace root)
 ## U8 — Benchmark (`apps/benchmark` + `benchmark/scenarios/`)
 - **Components**: C14 Benchmark Harness and S6 (calls U5 services directly, fallback disabled).
 - **Responsibilities**:
-  - Scenario and profile files for S1–S10.
+  - Scenario and profile files. MVP: S1, S2 and S7 against two models (U8 FD Q1, Q2); the rest can be added as scenario files.
   - `ProfileResponder`, whose design resolves risk R5.
   - Per-model run records: model, latency, cost, questions, what each answer revealed, the shortlist, and whether it met the 60-second target.
   - Hard-constraint checks.
