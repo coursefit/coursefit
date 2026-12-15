@@ -10,11 +10,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from coursefit_cornell.roster import RosterRequestError
-
 from coursefit_bench.errors import BenchSetupError
 from coursefit_bench.output import Output
 from coursefit_bench.snapshot import DEFAULT_SNAPSHOT, DEFAULT_SUBJECTS, build_snapshot
+from coursefit_cornell.roster import RosterRequestError
 
 EXIT_OK = 0
 EXIT_FINDINGS = 1

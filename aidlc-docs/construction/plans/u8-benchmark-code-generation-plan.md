@@ -80,7 +80,7 @@ benchmark/
   - Tests (respx, no network): mapping output loads back through `load_snapshot`; bad JSON and a missing file give `SnapshotError`; no overwrite.
   - **Network, once:** run `coursefit-bench snapshot` for INFO, CS, STSCI, COMM, ORIE (about 5 requests at one per second), write `benchmark/data/roster-SP27.json`, record the course count and hash here.
   - **Result (2026-12-15):** 5 requests, 304 classes fetched, 304 courses, 0 skipped (COMM 36, CS 99, INFO 72, ORIE 50, STSCI 47); 556 KB; SHA-256 `436f3ba7fad8d93278d228f9122e8518c3dc4cf965b47932c73d6b5795c80b46`.
-- [ ] **Step 3. Scenario models and loader** (BR-SCN-1, 2, 4, 5; NFR-U8-S3).
+- [x] **Step 3. Scenario models and loader** (BR-SCN-1, 2, 4, 5; NFR-U8-S3).
   - Pydantic models that forbid extra fields; `goal` and `busy` validated with U0 `StartPlanInput` and `SetBusyBlocksInput`; `yaml.safe_load`; IDs match file names; unknown `--scenarios` ID is an error. `ScenarioError` names the file and field, never the content.
   - Tests: valid file, unknown field, bad busy block, ID mismatch, too many messages, answer over 2,000 characters.
 - [ ] **Step 4. Responder** (BR-RESP-1 to 4).
