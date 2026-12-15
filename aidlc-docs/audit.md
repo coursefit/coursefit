@@ -1673,3 +1673,68 @@ Then re-run the full verification: ruff, format check, strict mypy (now includin
 - Not changed: the aidlc-state.md lines from master still say U4 is in PR #15 review. They are U4's lines, so they are left for Sai to update.
 
 ---
+
+## U5 Planning - Functional Design start
+**Timestamp**: 2026-12-14T22:39:57Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U5 Planning, and start its Functional Design. Use FakeModelGateway per packages/coursefit-recommend/README.md. Standing rules: every time you update a document, check whether it impacts the requirements and user stories and prompt me; when you make a design decision during code generation, update the docs before proceeding. Work on the u5-planning branch."
+**AI Response**: "Confirmed branch u5-planning (clean, based on master 39af999 with U0-U4 and U7 Part A merged). Read the unit definition, story map, services.md, component-methods.md, requirements, the U5-primary stories (US-1.1, 1.3, 2.1, 2.3, 3.3, 5.1), and the handoffs other units left for U5 (U1 FD Q10/Q13, U3 FD Q4/Q9, C4 code summary, U4 README, NFR design and code summary, carry-back rows 7, 8 and 22). Created aidlc-docs/construction/plans/u5-planning-functional-design-plan.md with 10 questions. Asking them in chat per the user's standing preference, with a recommended option and reasons."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Steps 1-4 (analyze, plan, questions, store plan)
+
+---
+
+## U5 Planning - Functional Design answers (Q1-Q10)
+**Timestamp**: 2026-12-14T23:01:30Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"recompute keys, no model call and no U0 contract change\". Q2: \"always recompute so the shortlist refreshes per FR-3.5 and FR-5.7\". Q3: \"small backward-compatible field so the interpretation is visible with the follow-up question\". Q4: \"save the valid selection first so a model outage never loses the student's choice\".
+Batch 2: Q5: \"When the credit target is hit, just say \"target met\"\". Q6: \"show an error listing the supported requirements, and leave the plan alone.\". Q7: \"if a picked course now clashes, add a note and keep the pick.\". Q8: \"reject busy times from the wrong year\".
+Batch 3 (reasons and scope, asked under Team Standing Rule 3): Q5 reason: \"Reaching the credit target is the student's goal, so the reply should confirm success, not show a conflict that reads as an error. Skipping the refresh also saves a model call. The student can raise the target or remove a course to see more options.\" Q6 reason: \"Changing a saved plan without the student asking would be surprising and could hide why the results changed. Returning invalid_input with the supported requirement IDs keeps the plan intact and lets the student choose another requirement or clear it, consistent with US-1.3 and the C4 handoff.\" Q7 scope: \"Students need to know when a chosen course no longer fits, but the choice is theirs, so we never remove it automatically. Short notes on the turns they already see deliver the warning without a U0 contract change. Silently ignoring the clash until they reselect would mislead them.\" Q8 scope: \"A host sending 2026 dates is a likely mistake. Accepting those blocks would make every course look free and produce wrong recommendations. Rejecting the whole set with nothing written follows FR-3.4, and partial overlap stays allowed for blocks that legitimately start before or end after the term.\"
+Batch 4: Q7 roster changes: \"Yes, note it too (Recommended)\". Q9: \"A goal smaller than what's already selected leaves the plan in a state that makes no sense. A clear message like \"6 credits are already selected; remove a course first\" tells the student exactly what to do. Changing only the requirement still keeps their selections, since those are their choice.\" Q10: \"Silently retrying could repeat model work or apply a change twice behind the student's back. Passing the version conflict to the host keeps behaviour predictable. The host assistant can simply resend the request, and the message already tells the student to try again.\""
+**AI Response**: "Recorded Q1-Q10 as A with the user's reasons in the plan's [Answer] lines. Q5-Q8 arrived without reasons, so reasons were asked for before recording (Rule 3). Q7's scope was ambiguous (clashes only, or roster changes too) and was confirmed as both. Q8 was read as the term window (Jan 25 - May 22, 2027), based on the reason's allowance for blocks that start before or end after the term. No ambiguity remains. Proceeding to generate the functional design artifacts."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 5 (collect and analyze answers)
+
+---
+
+## U5 Planning - Functional Design artifacts and Rule 1 impact check
+**Timestamp**: 2026-12-14T23:05:35Z
+**User Input**: "(none; continuing from the Q1-Q10 answers)"
+**AI Response**: "Wrote aidlc-docs/construction/u5-planning/functional-design/domain-entities.md, business-rules.md and business-logic-model.md. Updated component-methods.md (added the S1-S4 section; C1 TurnResult notes for ack and the proposed QuestionTurn.interpretation_notes) and services.md (location line; S1 goal guard and term window; S2 pipeline with assumption keys, edit-only results, notes on question turns and selection warnings; S4 save-before-refresh, target met, warnings, unsupported requirement; cross-cutting fail-closed exception and no retry on conflict). Interface requests recorded for other owners: I-U0-1 QuestionTurn.interpretation_notes (Aryan), I-U4-1 public assumption-key computation (Sai). Rule 1 impact check found proposed edits to FR-2.5, FR-3.4, FR-6.4, FR-8.2, NFR-3.2, US-1.1, US-1.3, US-2.3 and US-5.1. They were not applied; the user was prompted."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Steps 6-7
+
+---
+
+## U5 Planning - Requirements and stories edits (Team Standing Rule 1)
+**Timestamp**: 2026-12-14T23:09:28Z
+**User Input**: "Apply all 9 now (Recommended)". Reason (asked under Rule 3): "Applying them now keeps the requirements, stories and U5 design in sync before NFR and code generation, so later stages and Build and Test work from correct documents. All nine follow directly from answers we already approved (Q4–Q9), and teammates can review them in the U5 PR."
+**AI Response**: "Applied: requirements.md FR-2.5 (goal can't drop below picks, Q9), FR-3.4 (block entirely outside SP27 rejected, Q8), FR-6.4 (target-met confirmation, Q5; snapshot and roster-change note, Q7), FR-8.2 and NFR-3.2 (a valid selection is kept if the refresh fails, Q4). stories.md: US-1.1 new criterion (Q9), US-1.3 new criterion (Q6), US-2.3 example added (Q8), US-5.1 three new criteria (Q4, Q5, Q7). Each edit is tagged '(U5 FD Qn, 2026-12-14)'. Noted in inception-carry-back-plan.md row #7 that its requirements and story part is done. Marked plan step 7 done; aidlc-state.md U5 FD shows 'design written, awaiting approval'."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 7
+
+---
+
+## U5 Planning - Functional Design approval prompt
+**Timestamp**: 2026-12-14T23:09:28Z
+**AI Response**: "Presented the Functional Design completion message with the two-option review gate (Request Changes / Continue to NFR Requirements)."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 7 (completion message)
+
+---
+
+## U5 Planning - Functional Design extension check
+**Timestamp**: 2026-12-14T23:09:36Z
+**AI Response**: "Security Baseline (enabled): SECURITY-05, 08, 03/14, 09/15 and 11 are compliant (BR-BUSY-2/3, BR-TX-2, BR-ERR-3, BR-TX-3 and BR-ERR-1/2, and the misuse handling in BR-TX-5 and BR-GOAL-7). SECURITY-01, 06, 07, 10 and 12 are N/A for functional design. Property-Based Testing (Partial): properties identified (business-logic-model section 8). The blocking rules PBT-02, 03, 07, 08 and 09 target the deterministic core (U0, U3), so they are N/A here; NFR Requirements decides which U5 properties are required. Resiliency Baseline: disabled in aidlc-state.md, skipped."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, extension compliance
+
+---
+
+## U5 Planning - Functional Design change request (how I-U0-1 and I-U4-1 land)
+**Timestamp**: 2026-12-15T02:11:20Z
+**User Input**: "Request changes: for the two teammate changes in domain-entities.md §5 (I-U0-1 for Aryan, I-U4-1 for Sai), plan to make both inside the U5 PR as separate commits, with Aryan and Sai as reviewers, the same way PR #16 handled U1 and C4 changes. Record that in §5 and in audit.md. This keeps U5 from waiting on two other PRs."
+**AI Response**: "Decision recorded (reason given by the user: it keeps U5 from waiting on two other PRs; it follows the PR #16 precedent). Updated domain-entities.md §5. I-U0-1 (coursefit-contracts) and I-U4-1 (coursefit-recommend) will be made inside the U5 PR on u5-planning during Code Generation. Each is its own commit, touching only the owning package and its tests, and comes before the U5 code that uses it. Aryan and Sai Vamsi are reviewers on the U5 PR, each for their own commit, and the PR description names the commits. If an owner asks for a different shape, the design docs and component-methods.md are updated first (Rule 2). component-methods.md: the two 'pending review' notes now say the change is a commit in the U5 PR. Rule 1 check: this changes how the work is delivered, not behavior, so requirements.md and stories.md are unaffected. Re-presented the Functional Design completion message."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, change request at the review gate
+
+---
+
+## U5 Planning - Functional Design approval
+**Timestamp**: 2026-12-15T02:13:18Z
+**User Input**: "Continue to Next Stage. The design matches our Q1–Q10 answers, and keeping the teammate changes inside the U5 PR avoids blocking on other branches. Before starting NFR Requirements, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval (Continue to Next Stage, with the user's reason). Marked plan step 9 done and U5 FD [x] (approved 2026-12-15) in aidlc-state.md; NFR-R marked in progress. Committing and pushing all current changes to u5-planning before starting NFR Requirements."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design approved; next stage NFR Requirements
+
+---

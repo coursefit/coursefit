@@ -19,6 +19,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** a request for any term other than SP27, **when** a plan is started, **then** CourseFit rejects it and names SP27 as the supported term.
 - **Given** a per-course credit limit of 4, **when** the plan is created, **then** it is stored separately from the 9-credit total.
 - **Given** target credits that are zero, negative, or above a sane maximum (e.g., 30), **when** a plan is started, **then** the input is rejected with a clear validation message.
+- **Given** a plan with 6 credits already selected, **when** the target is lowered to 3, **then** CourseFit rejects the change and says to remove a course first. *(U5 FD Q9, 2026-12-14)*
 
 ### US-1.2 Browse supported requirements
 **As** a student with a major or minor goal, **I want** to see which requirement categories CourseFit can check, **so that** I know what it can and can't verify for me.
@@ -35,6 +36,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** a plan with the Business minor financial accounting category, **when** results are produced, **then** every course matches that category's verified rule and names the category.
 - **Given** a plan with no requirement, **when** results are produced, **then** candidates come from every SP27 offering.
 - **Given** a student asks for a requirement that isn't supported, **when** the assistant tries to set it, **then** CourseFit says it can't check that requirement, lists what it does support, and leaves the plan unchanged. *(Demo scenario S4)*
+- **Given** a saved plan whose requirement is no longer supported, **when** results are requested, **then** CourseFit says it can't check that requirement, lists what it does support, and leaves the plan unchanged. *(U5 FD Q6, 2026-12-14)*
 
 ---
 
@@ -60,7 +62,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 **Personas**: P1, P3 · **Requirements**: FR-3.4, NFR-3.2
 
 - **Given** existing busy blocks, **when** a valid new set is submitted, **then** the old set is fully replaced.
-- **Given** existing busy blocks, **when** an invalid set is submitted (e.g., end before start, an unknown day, too many blocks), **then** CourseFit rejects it and the previous set is unchanged.
+- **Given** existing busy blocks, **when** an invalid set is submitted (e.g., end before start, an unknown day, too many blocks, a block entirely outside Spring 2027 *(U5 FD Q8, 2026-12-14)*), **then** CourseFit rejects it and the previous set is unchanged.
 
 ### US-2.4 Add a constraint in plain language
 **As** a student, **I want** to say things like "I work Fridays after noon," **so that** I don't have to translate my life into a form.
@@ -163,6 +165,9 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** 9 target credits, **when** the student selects a 3-credit course's recommended section set, **then** CourseFit rechecks fit, records the selection, adds its meetings to the plan, shows 6 credits remaining, and refreshes the shortlist.
 - **Given** a first selection, **when** the shortlist refreshes, **then** courses that now conflict with the selected meetings are gone. *(Demo scenario S5)*
 - **Given** a selection that no longer fits (e.g., busy blocks changed), **when** it is submitted, **then** it is rejected with the reason and the plan is unchanged.
+- **Given** 3 credits remaining, **when** the student selects a 3-credit course, **then** CourseFit records it and confirms the credit target is met instead of refreshing the shortlist. *(U5 FD Q5, 2026-12-14)*
+- **Given** a selected course whose sections changed in the roster, or that now clashes with new busy times or constraints, **when** results are shown, **then** CourseFit notes it and keeps the selection. *(U5 FD Q7, 2026-12-14)*
+- **Given** the model is unavailable, **when** a valid selection is submitted, **then** the selection is saved and CourseFit says the shortlist couldn't be refreshed. *(U5 FD Q4, 2026-12-14)*
 
 ### US-5.2 Selecting twice doesn't double-count
 **As** a student whose assistant retried a request, **I want** a repeated selection to have no extra effect, **so that** my credits stay correct.
