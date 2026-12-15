@@ -89,7 +89,7 @@ Passed through unchanged, with the mapping U1, U3 and U6 already define: `NotFou
 | # | Unit (owner) | Change | Why |
 |---|---|---|---|
 | I-U0-1 | U0 (Aryan) | Add `interpretation_notes: tuple[Note, ...] = Field(default=(), max_length=10)` to `QuestionTurn`. Default empty, so existing JSON and tests still validate. | Q3: show how a constraint was read when the turn asks a follow-up (FR-3.5). |
-| I-U4-1 | U4 (Sai Vamsi) | Add a public `async Recommender.assumption_keys(plan) -> tuple[str, ...]`: the distinct assumption keys from U4's eligibility over the plan's roster, first-seen order, at most 50, `()` with no requirement. `eligible_courses` and `EligibleCourse` stay private (decided in CG Q1, 2026-12-15). | Q1: U5 recomputes the assumption keys deterministically, with no model call. |
+| I-U4-1 | U4 (Sai Vamsi) | Add a public `async Recommender.assumption_keys(plan) -> tuple[str, ...]`: the distinct keys of the overridable assumptions from U4's eligibility over the plan's roster, first-seen order, at most 50, `()` with no requirement. `eligible_courses` and `EligibleCourse` stay private (decided in CG Q1, 2026-12-15). | Q1: U5 recomputes the assumption keys deterministically, with no model call. |
 
 Neither change alters existing behavior.
 

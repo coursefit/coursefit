@@ -248,7 +248,7 @@ class Recommender:
     async def recommend(self, plan: Plan, *, budget: TurnBudget,
                         limit: int = 5) -> ResultsTurn | ConflictTurn
     async def section_options(self, plan: Plan, course_id: CourseId) -> FeasibleSet
-    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # I-U4-1 (U5 CG Q1): eligibility keys, no model call; <= 50
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # I-U4-1 (U5 CG Q1): overridable eligibility keys, no model call; <= 50
 # FeasibleSet includes up to 50 options and the full feasible total from U3.
 def choose_combination(combinations: Iterable[SectionCombination],
                        preferences: Preferences) -> SectionCombination

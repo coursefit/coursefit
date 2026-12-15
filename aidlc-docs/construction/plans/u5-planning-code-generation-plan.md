@@ -80,7 +80,7 @@ packages/coursefit-planning/
     - the old JSON without the field still validates
     - 11 notes are rejected
     - the existing round-trip property covers the new field (PBT-02)
-- [ ] **Step 3. I-U4-1: assumption keys without a model call.** Own commit, Sai reviews. Then push and open the **draft PR** (Q2 A). Shape (Q1 A): `async Recommender.assumption_keys(plan) -> tuple[str, ...]`.
+- [x] **Step 3. I-U4-1: assumption keys without a model call.** Own commit, Sai reviews. Then push and open the **draft PR** (Q2 A). Shape (Q1 A): `async Recommender.assumption_keys(plan) -> tuple[str, ...]`.
   - Add the method or export, and update the U4 README's U5 integration section.
   - Tests:
     - the keys match those `recommend` attaches

@@ -1820,3 +1820,11 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning, Code Generation Part 1 approved (Steps 7-9)
 
 ---
+
+## U5 Planning - Code Generation Steps 1-3
+**Timestamp**: 2026-12-15T02:51:16Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Step 1: created packages/coursefit-planning and registered it in the workspace and CI mypy. The lock was regenerated with uv 0.11.32 (the CI pin) and keeps revision 5; uv lock --check passes. Committed d7fe624. Step 2 (I-U0-1, for Aryan): moved Note above QuestionTurn and added interpretation_notes (default (), max 10). The turn strategy generates notes, so the round-trip property covers the field. Added an example test (old JSON validates; 11 notes and a 501-character note rejected). U0: ruff, mypy and 168 tests pass. Updated U0 domain-entities.md and component-methods.md C1. Committed c4d8ee3. Step 3 (I-U4-1, for Sai): added async Recommender.assumption_keys(plan) with 4 tests (keys equal the overridable assumptions recommend attaches, no model call; no requirement gives (); unsupported raises; distinct and at most 50). U4: ruff, mypy and 25 tests pass. Updated the U4 README integration example and the U4 code summary. Design decision during coding (Rule 2): the method returns only overridable assumption keys (today only unique_credit is overridable), because a student can't override the others. Updated BR-ASM-1, domain-entities.md §5 and component-methods.md C10 first. Rule 1: no requirement or story is affected (US-4.5 is about overridable assumptions). Next: commit Step 3, push, and open the draft PR (CG Q2 A) with KilroyHere (Aryan) and Sai-Vamsi (Sai) as reviewers."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 1-3
+
+---
