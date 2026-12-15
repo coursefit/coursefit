@@ -112,7 +112,7 @@ benchmark/
   - Properties with Hypothesis and the shared profiles: P-U8-1 responder determinism and default (PBT-03), P-U8-2 checker, P-U8-3 cost sum, P-U8-6 report JSON round trip (PBT-02). Generators live in the test module (PBT-07).
   - P-U8-7: a full fake benchmark with a known fake key; the key appears in no report file, log record or exception text. Logs hold no message text.
   - Speed: harness overhead per run at most 1 s with the fake gateway and the shipped snapshot; scenario load plus snapshot load at most 5 s (scaled by `COURSEFIT_PERF_FACTOR` like the other units).
-- [ ] **Step 11. README.** `apps/benchmark/README.md`: what it measures, the two commands, how to set the key (environment only, `.env` loading), cost cap, reading the report, adding a scenario or model (NFR-U8-M4), running the tests.
+- [x] **Step 11. README.** `apps/benchmark/README.md`: what it measures, the two commands, how to set the key (environment only, `.env` loading), cost cap, reading the report, adding a scenario or model (NFR-U8-M4), running the tests.
 - [ ] **Step 12. Full verification.** `uv lock --check`, `uv sync --locked --all-packages`, ruff, ruff format, strict mypy (CI list plus `apps/benchmark`), whole-workspace pytest (`ci` profile), pip-audit. Record the results here.
 - [ ] **Step 13. Live run** (CG Q4; unit "Done when").
   - Load `.env` into the shell environment without printing it, then `uv run coursefit-bench run` with the defaults: 2 models × 3 scenarios = 6 runs, cap $5.
