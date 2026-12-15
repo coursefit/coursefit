@@ -43,7 +43,9 @@
 - [x] 3. Resolve any ambiguity.
 - [x] 4. Write `u6-mcp-server/nfr-design/nfr-design-patterns.md` and `logical-components.md`, with the handoff to Aditya (entry points, environment variables, timeout).
 - [x] 5. Rule 1 impact check, Rule 2 updates (component-methods.md C1, C12), and the extension compliance check. Present the completion message.
-- [ ] 6. Record approval and update aidlc-state.md.
+- [x] 6. Record approval and update aidlc-state.md.
+
+**Approval** (2026-12-15): Continue to Next Stage. The NFR design matches the Q1–Q5 answers. Rule 1 follow-up approved: NFR-2.5 now says the body size is limited before parsing, in the MCP server's request gate.
 
 **Answers** (2026-12-15): Q1–Q5 all A. The user gave reasons in chat, and each reason matched one option. Q5 was a follow-up to Q1 and amends NFR-R Q8 (tech-stack-decisions.md updated). No ambiguity remained.
 

@@ -1908,3 +1908,11 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U6 MCP Server, NFR Design Steps 1-7
 
 ---
+
+## U6 MCP Server - NFR Design approval
+**Timestamp**: 2026-12-15T04:35:56Z
+**User Input**: "Yes, change NFR-2.5 to \"limited before parsing, in the MCP server's request gate\", since that's how it actually works. Continue to Next Stage: the NFR design matches our Q1–Q5 answers. Commit and push everything to u6-mcp-server, then stop. Aditya will run Infrastructure Design next in his own session."
+**AI Response**: "Rule 1 edit approved and applied: requirements.md NFR-2.5 now reads 'Request body size is limited before parsing, in the MCP server's request gate.' Recorded approval in the plan file and marked U6 NFR-D [x] in aidlc-state.md; ID is next for Aditya in his own session. Committed and pushed to u6-mcp-server, then stopped."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Design approved; next stage Infrastructure Design (Aditya)
+
+---
