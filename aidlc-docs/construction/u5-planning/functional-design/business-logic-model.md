@@ -59,7 +59,7 @@ end_plan(client_id, id)      -> plans.delete(...) or raise NotFound; EndPlanResu
 say(client_id, req, deadline)
   1. plan   = load(client_id, req.plan_id)
   2. check_stored_requirement(plan)                                         # BR-REQ-1, before any model call
-  3. budget = TurnBudget(deadline=deadline)                                 # one per request (BR-TURN-5)
+  3. budget = TurnBudget(deadline=deadline - SAVE_RESERVE)                   # one per request (BR-TURN-5)
   4. keys   = assumption_keys(plan)                                         # BR-ASM-1: deterministic, no model
   5. interp = interview.interpret(plan, req.message, budget=budget, assumption_keys=keys)
   6. updated = interview.apply(plan, interp)
@@ -117,7 +117,7 @@ Text alternative: the tool calls `say`. S2 loads the plan, checks the requiremen
 ```text
 get_recommendations(client_id, plan_id, deadline)
   1. plan = load(...); check_stored_requirement(plan)                       # BR-REQ-1
-  2. turn = shortlist(plan, budget=TurnBudget(deadline=deadline))
+  2. turn = shortlist(plan, budget=TurnBudget(deadline=deadline - SAVE_RESERVE))
   3. return add_notes(turn, BR-REC-2 note, warnings(plan))                  # never saves (BR-TX-6)
 
 shortlist(plan, budget)                                                     # no load, no save
@@ -149,7 +149,7 @@ remove_course(client_id, req, deadline)
 
 refresh(saved, deadline)
   if remaining_credits(saved) == 0: return AckTurn("target met" note)       # Q5, no model call
-  try:    turn = shortlist(saved, budget=TurnBudget(deadline=deadline))
+  try:    turn = shortlist(saved, budget=TurnBudget(deadline=deadline - SAVE_RESERVE))
   except ModelUnavailable or UnsupportedRequirement:
           return AckTurn("saved, couldn't refresh" note) + warnings          # Q4, BR-REQ-3
   return add_notes(turn, warnings(saved))

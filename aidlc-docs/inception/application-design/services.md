@@ -101,4 +101,4 @@ The service runs each scenario:
 - **Fail closed.** Any error before `save` leaves the plan unchanged. Authorization errors return `not_found`. The one deliberate exception is S4: a valid selection is saved before the shortlist refresh, so a later model failure doesn't lose it (U5 FD Q4).
 - **No silent retry on a version conflict.** `VersionConflict` is returned to the host as `invalid_input` ("Please try again"); U5 never reloads and repeats a request (U5 FD Q10).
 - **Model failures.** When the primary model and the fallback both fail, the service returns `model_unavailable` and the plan is not saved (FR-8.2, NFR-3.2).
-- **Latency budget (target 60 s).** Model work shares a 45-second turn budget. Preserve 15 seconds of that budget for ranking while recommendations may be needed. Clamp attempts to the overall caller deadline.
+- **Latency budget (target 60 s).** Model work shares a 45-second turn budget. Preserve 15 seconds of that budget for ranking while recommendations may be needed. Clamp attempts to the overall caller deadline. U5 gives U4 a deadline 3 s before the caller's, so the save and the reply always fit (U5 NFR-U5-P2).

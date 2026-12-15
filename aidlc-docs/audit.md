@@ -1738,3 +1738,36 @@ Batch 4: Q7 roster changes: \"Yes, note it too (Recommended)\". Q9: \"A goal sma
 **Context**: CONSTRUCTION - U5 Planning, Functional Design approved; next stage NFR Requirements
 
 ---
+
+## U5 Planning - NFR Requirements start
+**Timestamp**: 2026-12-15T02:15:02Z
+**User Input**: "(continuing from the Functional Design approval above)"
+**AI Response**: "Committed and pushed all Functional Design changes to u5-planning (commit 5a1367c, new remote branch origin/u5-planning). Loaded construction/nfr-requirements.md. Reviewed the U5 functional design and the inherited NFRs (NFR-1 to NFR-5), U1 (request-path timeouts T2/T5, allow-listed logs and metrics S8, Postgres test fixture Q1/Q3), U2 C5 (roster cache P1/P2) and U4 (45 s budget, deadline owned by U5). Found that PlanRepository.get and save are single autocommit statements, so no transaction is held during model calls. Created aidlc-docs/construction/plans/u5-planning-nfr-requirements-plan.md with 6 questions: U5 non-model time target, deadline split and save reserve, U5 metrics (with a possible U1 allow-list commit), required properties, test layers, new dependencies. Asking in chat."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 1-2
+
+---
+
+## U5 Planning - NFR Requirements answers (Q1-Q6)
+**Timestamp**: 2026-12-15T02:20:59Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"A 2-second budget for U5's own work is testable with FakeModelGateway and leaves most of the turn for model calls. A looser target hides slow code, and having no U5 target means problems only show up late in the U8 benchmark.\" Q2: \"Giving U4 a deadline 3 seconds earlier guarantees time to save the plan and reply once the model work finishes. Passing the deadline through unchanged risks a slow ranking using all the time, leaving a correct answer unsaved.\" Q3: \"U6 already records latency and errors per tool, and U4 records every model attempt, which is enough for our MVP and demo. Adding metrics needs another U1 change and another reviewer for little benefit. We'd rather keep U5's scope tight and revisit if Build and Test shows gaps.\" Q4: \"All six protect rules students depend on: nothing saved on failure, no double-counted selections, and wrong-year rejection. Property tests catch edge cases examples miss, and the AI writes them, so the cost is small. Postgres-backed ones use the smaller example counts to keep CI fast.\"
+Batch 2: Q5: \"The scenarios and concurrency test need real Postgres to prove saving and version conflicts actually work. Rule-level tests don't touch the database, so running them in memory keeps the suite fast without losing coverage.\" Q6: \"Everything U5 needs already exists in the workspace packages and our standard test tools. No new dependencies means nothing new to review, secure or lock.\""
+**AI Response**: "The answers were given as reasons. Each matched exactly one option, so the letters were recorded from them: Q1 A (2 s warm for U5's own work), Q2 A (U4 deadline 3 s before the caller's 60 s deadline), Q3 B (no new U5 metrics or logs; no U1 allow-list change), Q4 A (all six properties required; Postgres ones on U1's database profile), Q5 A (S1-S10, conflict, concurrency and P-U5-1 to 3 on Postgres; rule tests in memory), Q6 A (no new dependencies). Recorded in the plan's [Answer] lines."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 2-3
+
+---
+
+## U5 Planning - NFR Requirements artifacts, design updates and Rule 1 check
+**Timestamp**: 2026-12-15T02:20:59Z
+**User Input**: "(none; continuing from the Q1-Q6 answers)"
+**AI Response**: "Wrote u5-planning/nfr-requirements/nfr-requirements.md (NFR-U5-P1 to P4, R1 to R3, S1 to S4, T1 to T4, M1 to M2, handoffs, extension applicability) and tech-stack-decisions.md. Q2 changes the design, so updated it: domain-entities.md (TurnBudget(deadline=deadline - SAVE_RESERVE), SAVE_RESERVE = 3 s), business-rules.md BR-TURN-5, business-logic-model.md (the say, get_recommendations and refresh pipelines), component-methods.md (S1-S4 intro: U6 sets request start + 60 s; U4 gets a model deadline 3 s earlier) and services.md (latency budget). Handoffs: U6 (Uday) sets the deadline; U6 infrastructure (Aditya) keeps the MCP Lambda timeout above 60 s. Rule 1 check: NFR-1.1 (60 s) is unchanged, and the 3 s reserve sits within it. Q3 adds nothing to log. No requirement or story is affected, so requirements.md and stories.md are unchanged. Extension check: Security Baseline SECURITY-03/14, 05, 08, 09/15, 10 and 11 compliant; 01, 06, 07 and 12 N/A for this unit (U1/U6). PBT Partial: PBT-03, 07, 08 and 09 planned; PBT-02 N/A (no new serialized types; I-U0-1 covered by U0's round-trip property). Resiliency disabled, skipped. Presented the NFR Requirements completion message."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 4-6
+
+---
+
+## U5 Planning - NFR Requirements approval
+**Timestamp**: 2026-12-15T02:24:03Z
+**User Input**: "Continue to Next Stage. The NFR requirements match our Q1–Q6 answers, and the 3-second save reserve is a good catch. Before starting NFR Design, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval with the user's reason. Marked plan step 7 done and U5 NFR-R [x] (approved 2026-12-15) in aidlc-state.md; NFR-D marked in progress. Committing and pushing all current changes to u5-planning before starting NFR Design."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements approved; next stage NFR Design
+
+---

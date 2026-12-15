@@ -319,7 +319,7 @@ def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys
 
 ## S1–S4 — Planning Services (U5)
 
-> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` and build one `TurnBudget` per request. Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
+> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier so the save and the reply always fit (U5 NFR-U5-P2). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
 
 ```python
 # coursefit_planning

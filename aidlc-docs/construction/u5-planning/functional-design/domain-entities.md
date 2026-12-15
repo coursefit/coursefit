@@ -44,7 +44,7 @@ class SelectionService:
                             deadline: float) -> SelectionResult
 ```
 
-- `deadline` is the caller's absolute **monotonic** deadline (D3). Each model-backed method builds exactly one `TurnBudget(deadline=deadline)` and passes it to every U4 call in that request.
+- `deadline` is the caller's absolute **monotonic** deadline (D3). Each model-backed method builds exactly one `TurnBudget(deadline=deadline - SAVE_RESERVE)` and passes it to every U4 call in that request. `SAVE_RESERVE` is 3 s, so the save and the reply always fit after the model work (U5 NFR-U5-P2, NFR Q2).
 - `Recommender` and `InterviewEngine` are U4 objects. Both are built with the same `ModelGateway`: `OpenRouterGateway` in production, `FakeModelGateway` in U5 and U8 tests, and a fallback-disabled gateway in U8 runs.
 - A convenience bundle `PlanningServices(plan, conversation, recommendation, selection)` plus a factory `PlanningServices.build(plans, roster, catalog, gateway)` wires the four services together for U6 and U8.
 

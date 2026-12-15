@@ -45,7 +45,7 @@ Rule IDs are `BR-<area>-<n>`. "Q" refers to the answers in `aidlc-docs/construct
 - **BR-TURN-2 (edit-only message; Q2)**: The message is edit-only when `interp.constraint_operations` or `interp.verified_overrides` is non-empty, **and** the interpretation adds no interests, learning objectives, career goals, must-haves or inferences, sets no `time_of_day` or `avoid_days`, and doesn't answer the pending question (`answered_question` is false). A message with any of that content continues the interview normally.
 - **BR-TURN-3 (question turn)**: When asking, U5 records the question with `record_question` and returns `QuestionTurn{question, why_it_matters, questions_asked, interpretation_notes}`. The notes are `interp.notes` plus any selection warnings, within the limit (Q3, needs I-U0-1).
 - **BR-TURN-4 (results turn)**: When results are due, U5 calls `RecommendationService.shortlist(updated_plan, budget)` and adds `interp.notes` and the selection warnings to the turn's notes (BR-NOTE-1).
-- **BR-TURN-5 (one budget)**: One `TurnBudget` built from the caller's deadline is shared by `interpret`, `decide_next` and `recommend` in the same `say` (D3; U4 NFR design).
+- **BR-TURN-5 (one budget)**: One `TurnBudget`, built with a model deadline 3 s before the caller's deadline (`SAVE_RESERVE`, NFR-U5-P2), is shared by `interpret`, `decide_next` and `recommend` in the same `say` (D3; U4 NFR design).
 - **BR-TURN-6 (save after the result is ready)**: The plan (constraints, preferences, overrides, interview state, and any recorded question) is saved only after the whole turn result is built. A `ModelUnavailable` at any point saves nothing (BR-TX-3).
 
 ## Assumptions (ASM)
