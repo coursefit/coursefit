@@ -283,10 +283,12 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 **As** an operator, **I want** one command that runs the fixed scenarios against each candidate model, **so that** we pick the demo model using evidence.
 **Personas**: P4 · **Requirements**: FR-9.1, FR-9.2, NFR-1.1
 
-- [ ] The harness runs each scenario per model with the fallback disabled.
-- [ ] Per run, it records model ID, latency, cost from OpenRouter usage, question count, what each answer revealed, and the final shortlist.
-- [ ] Scenario follow-ups are answered from a fixed student profile, so runs are comparable.
-- [ ] Results are written to a file that compares models, including whether the 60-second shortlist target was met.
+- [x] The harness runs each scenario per model with the fallback disabled.
+- [x] Per run, it records model ID, latency, cost from OpenRouter usage, question count, what each answer revealed, and the final shortlist.
+- [x] Scenario follow-ups are answered from a fixed student profile, so runs are comparable.
+- [x] Results are written to a file that compares models, including whether the 60-second shortlist target was met.
+
+*(Ticked 2026-12-15 on U8 Code Generation approval: proven by the live run in `benchmark/results/2026-12-15T06-15-04Z/`. Demo model: `google/gemini-3.1-flash-lite`.)*
 
 ---
 

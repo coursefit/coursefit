@@ -7,6 +7,8 @@
 
 **Approval** (2026-12-15): Approved. "It covers every design decision, keeps code in apps/benchmark/ and benchmark/, reuses U2's roster client instead of writing a new one, and the live run is capped at $5 with a check that the key never appears in results." Stop and report if the live run finds a violation.
 
+**Code approval** (2026-12-15): Continue to Next Stage. "The code matches the plan, CI is green on PR #19, and the U4 schema fix is isolated for Sai's review." US-7.6 criteria ticked. Demo model: `google/gemini-3.1-flash-lite`, based on the committed report. Build and Test is not started: it runs once for the whole team after U6.
+
 ## Unit context
 
 - **Unit:** U8 Benchmark, component C14 Benchmark Harness and service S6.

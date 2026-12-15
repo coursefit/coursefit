@@ -2126,3 +2126,11 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation; awaiting approval
 
 ---
+
+## U8 Benchmark - Code Generation approval
+**Timestamp**: 2026-12-15T06:32:23Z
+**User Input**: "Yes, tick the four US-7.6 criteria in stories.md, since the live run proves each one. Approve Code Generation: the code matches the plan, CI is green on PR #19, and the U4 schema fix is isolated for Sai's review. Gemini Flash Lite is our demo model, based on this report. Do NOT start Build & Test; it runs once for the whole team after U6. Commit and push, then stop."
+**AI Response**: "Confirmed CI passes on PR #19. Ticked the four US-7.6 criteria in stories.md with a note citing the committed report (Rule 1, approved). Recorded the Code Generation approval and its reason in the plan, and marked U8 CG [x] in aidlc-state.md. Recorded the demo model decision, google/gemini-3.1-flash-lite, in the state, the plan and the code summary. Did not start Build and Test. Committed and pushed to u8-benchmark, then stopped."
+**Context**: CONSTRUCTION - U8 Benchmark complete (NFR-D and ID skipped); Build and Test waits for the whole team after U6
+
+---

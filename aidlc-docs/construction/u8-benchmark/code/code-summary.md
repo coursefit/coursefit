@@ -91,5 +91,5 @@ An earlier attempt (05:51 UTC) failed all six runs because of the I-U4-2 schema 
 ## Open items
 
 - Sai should review the I-U4-2 commit (`ec06c95`).
-- The team chooses the demo model from the committed report. Gemini 3.1 Flash Lite is the only model that completed every scenario within the 60 s target.
+- **Demo model chosen (2026-12-15): `google/gemini-3.1-flash-lite`**, based on the committed report. It is the only model that completed every scenario within the 60 s target. U6 should set `COURSEFIT_MODEL` to it.
 - Optional: add requirement and program answers to the profiles, then rerun with `--repeat 3` for steadier numbers.
