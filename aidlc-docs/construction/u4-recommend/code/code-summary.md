@@ -10,7 +10,7 @@
 | C10 Recommendation | `catalog.py` and `recommender.py` use the merged U2 roster and catalog interfaces and U3's scheduling engine. The reranker sees at most 20 verified feasible courses. C10 verifies quotes and assembles up to five recommendations with section counts, credits, and rule metadata. |
 | Workspace and observability | The package is in the locked uv workspace and strict mypy CI check. U1 logs have typed attempt metadata fields. Two U0 annotated-union adapter casts preserve runtime schemas while making the types explicit for the pinned mypy version. |
 
-U5 creates the turn budget, supplies any previously displayed assumption keys, and saves after model-dependent work succeeds. U8 can disable fallback and collect safe attempt records. The package README includes both handoffs.
+U5 creates the turn budget, supplies the assumption keys (from `Recommender.assumption_keys`, added by I-U4-1 in the U5 PR on 2026-12-15), and saves after model-dependent work succeeds. U8 can disable fallback and collect safe attempt records. The package README includes both handoffs.
 
 ## Design decisions during generation
 

@@ -239,7 +239,7 @@ There is one input model per MCP tool (component-methods.md, C1). Each is frozen
 ### TurnResult (a discriminated union on `kind`; Q14)
 | `kind` | Model | Fields |
 |---|---|---|
-| `question` | `QuestionTurn` | `question`, `why_it_matters`, `questions_asked` |
+| `question` | `QuestionTurn` | `question`, `why_it_matters`, `questions_asked`, `interpretation_notes` (up to 10 notes, each at most 500 characters, default empty; added by I-U0-1 in U5, 2026-12-15) |
 | `results` | `ResultsTurn` | `recommendations: tuple[Recommendation, ...]` (at most 5, FR-5.9), `interpretation_notes: tuple[str, ...]`, `can_refine: bool` |
 | `conflict` | `ConflictTurn` | `blocking_constraints: tuple[BlockingConstraint, ...]` (at least 1), `suggestions: tuple[str, ...]` |
 | `ack` | `AckTurn` | `interpretation_notes: tuple[str, ...]` |

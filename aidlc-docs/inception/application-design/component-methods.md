@@ -24,10 +24,10 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 | 12 | `end_plan` | `plan_id` | `{deleted: true}` | US-6.4 |
 
 **`TurnResult`** is a discriminated union on `kind`:
-- `question`: `{question, why_it_matters, questions_asked}`
+- `question`: `{question, why_it_matters, questions_asked, interpretation_notes}` (`interpretation_notes` added by I-U0-1, U5 FD Q3: optional, default empty, at most 10; its own commit in the U5 PR, for Aryan's review)
 - `results`: `{recommendations: list[Recommendation] (≤5), interpretation_notes, can_refine: bool}`
 - `conflict`: `{blocking_constraints: list[BlockingConstraint], suggestions}`
-- `ack`: `{interpretation_notes}`, returned when a message only updated constraints and results weren't requested
+- `ack`: `{interpretation_notes}`. U5 returns it from `select_course` and `remove_course` when the credit target is met, or when the shortlist couldn't be refreshed after a saved selection (U5 FD Q4, Q5). A `say` message that only edits constraints or overrides returns refreshed results, not `ack` (U5 FD Q2).
 
 **`Recommendation`** has these fields:
 - `course_id`, `subject`, `number`, `title`, `credits`, `assumed_credits`
@@ -248,6 +248,7 @@ class Recommender:
     async def recommend(self, plan: Plan, *, budget: TurnBudget,
                         limit: int = 5) -> ResultsTurn | ConflictTurn
     async def section_options(self, plan: Plan, course_id: CourseId) -> FeasibleSet
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # I-U4-1 (U5 CG Q1): overridable eligibility keys, no model call; <= 50
 # FeasibleSet includes up to 50 options and the full feasible total from U3.
 def choose_combination(combinations: Iterable[SectionCombination],
                        preferences: Preferences) -> SectionCombination
@@ -320,6 +321,45 @@ def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys
 - *Arguments, exit codes and the database configuration are now fixed.*
 
 *Design: `aidlc-docs/construction/u7-admin-cli/functional-design/`.*
+
+## S1–S4 — Planning Services (U5)
+
+> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
+
+```python
+# coursefit_planning
+class PlanService:                                                         # S1
+    def __init__(self, plans: PlanRepository, catalog: RuleCatalog) -> None
+    async def start_plan(self, client_id: ClientId, request: StartPlanInput) -> PlanSummary
+    async def update_goal(self, client_id: ClientId, request: UpdateGoalInput) -> PlanSummary
+    async def set_busy_blocks(self, client_id: ClientId, request: SetBusyBlocksInput) -> BusyBlocksSummary
+    async def list_plans(self, client_id: ClientId) -> tuple[PlanListItem, ...]
+    async def get_plan(self, client_id: ClientId, plan_id: PlanId) -> PlanDetail
+    async def end_plan(self, client_id: ClientId, plan_id: PlanId) -> EndPlanResult
+class ConversationService:                                                 # S2
+    async def say(self, client_id: ClientId, request: SayInput, *, deadline: float) -> TurnResult
+class RecommendationService:                                               # S3
+    async def get_recommendations(self, client_id: ClientId, plan_id: PlanId, *,
+                                  deadline: float) -> ResultsTurn | ConflictTurn
+    async def list_section_options(self, client_id: ClientId, plan_id: PlanId,
+                                   course_id: CourseId) -> FeasibleSet      # up to 50 plus the total; U6 maps it (carry-back #8)
+    async def shortlist(self, plan: Plan, *, budget: TurnBudget) -> ResultsTurn | ConflictTurn   # for S2 and S4
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # for S2; wraps Recommender.assumption_keys (I-U4-1)
+class SelectionService:                                                    # S4
+    async def select_course(self, client_id: ClientId, request: SelectCourseInput, *,
+                            deadline: float) -> SelectionResult
+    async def remove_course(self, client_id: ClientId, request: RemoveCourseInput, *,
+                            deadline: float) -> SelectionResult
+class PlanningServices:                                                    # wiring for U6 and U8
+    @classmethod
+    def build(cls, plans: PlanRepository, roster: RosterRepository, catalog: RuleCatalog,
+              gateway: ModelGateway, *, clock: Callable[[], float] = time.monotonic,
+              ) -> "PlanningServices"                                     # .plan, .conversation, .recommendation, .selection; clock for tests (U5 NFR Design Q4)
+class PlanningInputError(Exception):                                       # public_message (<= 300 chars) -> invalid_input
+    ...                                                                    # RequirementNotSupported, GoalBelowSelections, BusyBlocksOutsideTerm
+```
+
+U6 registers `PlanningInputError` with `register_error(PlanningInputError, ErrorCode.INVALID_INPUT, lambda e: e.public_message)`. The U1, U3 and U4 errors pass through with their existing mappings. U5 needs one addition from U4 (I-U4-1): a public way to compute a plan's eligible-course assumption keys without a model call (`Recommender.assumption_keys(plan)`, chosen in U5 CG Q1), made as its own commit in the U5 PR, pending Sai's review.
 
 ## C14 — Benchmark Harness
 

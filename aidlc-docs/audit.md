@@ -1782,3 +1782,200 @@ Don't force-push if it isn't permitted; use a normal push after the rebase."
 **Context**: CONSTRUCTION - U7 Code Generation Part B. The Part B approval waits for PR #17 to merge.
 
 ---
+
+## U5 Planning - Functional Design start
+**Timestamp**: 2026-12-14T22:39:57Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U5 Planning, and start its Functional Design. Use FakeModelGateway per packages/coursefit-recommend/README.md. Standing rules: every time you update a document, check whether it impacts the requirements and user stories and prompt me; when you make a design decision during code generation, update the docs before proceeding. Work on the u5-planning branch."
+**AI Response**: "Confirmed branch u5-planning (clean, based on master 39af999 with U0-U4 and U7 Part A merged). Read the unit definition, story map, services.md, component-methods.md, requirements, the U5-primary stories (US-1.1, 1.3, 2.1, 2.3, 3.3, 5.1), and the handoffs other units left for U5 (U1 FD Q10/Q13, U3 FD Q4/Q9, C4 code summary, U4 README, NFR design and code summary, carry-back rows 7, 8 and 22). Created aidlc-docs/construction/plans/u5-planning-functional-design-plan.md with 10 questions. Asking them in chat per the user's standing preference, with a recommended option and reasons."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Steps 1-4 (analyze, plan, questions, store plan)
+
+---
+
+## U5 Planning - Functional Design answers (Q1-Q10)
+**Timestamp**: 2026-12-14T23:01:30Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"recompute keys, no model call and no U0 contract change\". Q2: \"always recompute so the shortlist refreshes per FR-3.5 and FR-5.7\". Q3: \"small backward-compatible field so the interpretation is visible with the follow-up question\". Q4: \"save the valid selection first so a model outage never loses the student's choice\".
+Batch 2: Q5: \"When the credit target is hit, just say \"target met\"\". Q6: \"show an error listing the supported requirements, and leave the plan alone.\". Q7: \"if a picked course now clashes, add a note and keep the pick.\". Q8: \"reject busy times from the wrong year\".
+Batch 3 (reasons and scope, asked under Team Standing Rule 3): Q5 reason: \"Reaching the credit target is the student's goal, so the reply should confirm success, not show a conflict that reads as an error. Skipping the refresh also saves a model call. The student can raise the target or remove a course to see more options.\" Q6 reason: \"Changing a saved plan without the student asking would be surprising and could hide why the results changed. Returning invalid_input with the supported requirement IDs keeps the plan intact and lets the student choose another requirement or clear it, consistent with US-1.3 and the C4 handoff.\" Q7 scope: \"Students need to know when a chosen course no longer fits, but the choice is theirs, so we never remove it automatically. Short notes on the turns they already see deliver the warning without a U0 contract change. Silently ignoring the clash until they reselect would mislead them.\" Q8 scope: \"A host sending 2026 dates is a likely mistake. Accepting those blocks would make every course look free and produce wrong recommendations. Rejecting the whole set with nothing written follows FR-3.4, and partial overlap stays allowed for blocks that legitimately start before or end after the term.\"
+Batch 4: Q7 roster changes: \"Yes, note it too (Recommended)\". Q9: \"A goal smaller than what's already selected leaves the plan in a state that makes no sense. A clear message like \"6 credits are already selected; remove a course first\" tells the student exactly what to do. Changing only the requirement still keeps their selections, since those are their choice.\" Q10: \"Silently retrying could repeat model work or apply a change twice behind the student's back. Passing the version conflict to the host keeps behaviour predictable. The host assistant can simply resend the request, and the message already tells the student to try again.\""
+**AI Response**: "Recorded Q1-Q10 as A with the user's reasons in the plan's [Answer] lines. Q5-Q8 arrived without reasons, so reasons were asked for before recording (Rule 3). Q7's scope was ambiguous (clashes only, or roster changes too) and was confirmed as both. Q8 was read as the term window (Jan 25 - May 22, 2027), based on the reason's allowance for blocks that start before or end after the term. No ambiguity remains. Proceeding to generate the functional design artifacts."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 5 (collect and analyze answers)
+
+---
+
+## U5 Planning - Functional Design artifacts and Rule 1 impact check
+**Timestamp**: 2026-12-14T23:05:35Z
+**User Input**: "(none; continuing from the Q1-Q10 answers)"
+**AI Response**: "Wrote aidlc-docs/construction/u5-planning/functional-design/domain-entities.md, business-rules.md and business-logic-model.md. Updated component-methods.md (added the S1-S4 section; C1 TurnResult notes for ack and the proposed QuestionTurn.interpretation_notes) and services.md (location line; S1 goal guard and term window; S2 pipeline with assumption keys, edit-only results, notes on question turns and selection warnings; S4 save-before-refresh, target met, warnings, unsupported requirement; cross-cutting fail-closed exception and no retry on conflict). Interface requests recorded for other owners: I-U0-1 QuestionTurn.interpretation_notes (Aryan), I-U4-1 public assumption-key computation (Sai). Rule 1 impact check found proposed edits to FR-2.5, FR-3.4, FR-6.4, FR-8.2, NFR-3.2, US-1.1, US-1.3, US-2.3 and US-5.1. They were not applied; the user was prompted."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Steps 6-7
+
+---
+
+## U5 Planning - Requirements and stories edits (Team Standing Rule 1)
+**Timestamp**: 2026-12-14T23:09:28Z
+**User Input**: "Apply all 9 now (Recommended)". Reason (asked under Rule 3): "Applying them now keeps the requirements, stories and U5 design in sync before NFR and code generation, so later stages and Build and Test work from correct documents. All nine follow directly from answers we already approved (Q4–Q9), and teammates can review them in the U5 PR."
+**AI Response**: "Applied: requirements.md FR-2.5 (goal can't drop below picks, Q9), FR-3.4 (block entirely outside SP27 rejected, Q8), FR-6.4 (target-met confirmation, Q5; snapshot and roster-change note, Q7), FR-8.2 and NFR-3.2 (a valid selection is kept if the refresh fails, Q4). stories.md: US-1.1 new criterion (Q9), US-1.3 new criterion (Q6), US-2.3 example added (Q8), US-5.1 three new criteria (Q4, Q5, Q7). Each edit is tagged '(U5 FD Qn, 2026-12-14)'. Noted in inception-carry-back-plan.md row #7 that its requirements and story part is done. Marked plan step 7 done; aidlc-state.md U5 FD shows 'design written, awaiting approval'."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 7
+
+---
+
+## U5 Planning - Functional Design approval prompt
+**Timestamp**: 2026-12-14T23:09:28Z
+**AI Response**: "Presented the Functional Design completion message with the two-option review gate (Request Changes / Continue to NFR Requirements)."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, Step 7 (completion message)
+
+---
+
+## U5 Planning - Functional Design extension check
+**Timestamp**: 2026-12-14T23:09:36Z
+**AI Response**: "Security Baseline (enabled): SECURITY-05, 08, 03/14, 09/15 and 11 are compliant (BR-BUSY-2/3, BR-TX-2, BR-ERR-3, BR-TX-3 and BR-ERR-1/2, and the misuse handling in BR-TX-5 and BR-GOAL-7). SECURITY-01, 06, 07, 10 and 12 are N/A for functional design. Property-Based Testing (Partial): properties identified (business-logic-model section 8). The blocking rules PBT-02, 03, 07, 08 and 09 target the deterministic core (U0, U3), so they are N/A here; NFR Requirements decides which U5 properties are required. Resiliency Baseline: disabled in aidlc-state.md, skipped."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, extension compliance
+
+---
+
+## U5 Planning - Functional Design change request (how I-U0-1 and I-U4-1 land)
+**Timestamp**: 2026-12-15T02:11:20Z
+**User Input**: "Request changes: for the two teammate changes in domain-entities.md §5 (I-U0-1 for Aryan, I-U4-1 for Sai), plan to make both inside the U5 PR as separate commits, with Aryan and Sai as reviewers, the same way PR #16 handled U1 and C4 changes. Record that in §5 and in audit.md. This keeps U5 from waiting on two other PRs."
+**AI Response**: "Decision recorded (reason given by the user: it keeps U5 from waiting on two other PRs; it follows the PR #16 precedent). Updated domain-entities.md §5. I-U0-1 (coursefit-contracts) and I-U4-1 (coursefit-recommend) will be made inside the U5 PR on u5-planning during Code Generation. Each is its own commit, touching only the owning package and its tests, and comes before the U5 code that uses it. Aryan and Sai Vamsi are reviewers on the U5 PR, each for their own commit, and the PR description names the commits. If an owner asks for a different shape, the design docs and component-methods.md are updated first (Rule 2). component-methods.md: the two 'pending review' notes now say the change is a commit in the U5 PR. Rule 1 check: this changes how the work is delivered, not behavior, so requirements.md and stories.md are unaffected. Re-presented the Functional Design completion message."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design, change request at the review gate
+
+---
+
+## U5 Planning - Functional Design approval
+**Timestamp**: 2026-12-15T02:13:18Z
+**User Input**: "Continue to Next Stage. The design matches our Q1–Q10 answers, and keeping the teammate changes inside the U5 PR avoids blocking on other branches. Before starting NFR Requirements, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval (Continue to Next Stage, with the user's reason). Marked plan step 9 done and U5 FD [x] (approved 2026-12-15) in aidlc-state.md; NFR-R marked in progress. Committing and pushing all current changes to u5-planning before starting NFR Requirements."
+**Context**: CONSTRUCTION - U5 Planning, Functional Design approved; next stage NFR Requirements
+
+---
+
+## U5 Planning - NFR Requirements start
+**Timestamp**: 2026-12-15T02:15:02Z
+**User Input**: "(continuing from the Functional Design approval above)"
+**AI Response**: "Committed and pushed all Functional Design changes to u5-planning (commit 5a1367c, new remote branch origin/u5-planning). Loaded construction/nfr-requirements.md. Reviewed the U5 functional design and the inherited NFRs (NFR-1 to NFR-5), U1 (request-path timeouts T2/T5, allow-listed logs and metrics S8, Postgres test fixture Q1/Q3), U2 C5 (roster cache P1/P2) and U4 (45 s budget, deadline owned by U5). Found that PlanRepository.get and save are single autocommit statements, so no transaction is held during model calls. Created aidlc-docs/construction/plans/u5-planning-nfr-requirements-plan.md with 6 questions: U5 non-model time target, deadline split and save reserve, U5 metrics (with a possible U1 allow-list commit), required properties, test layers, new dependencies. Asking in chat."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 1-2
+
+---
+
+## U5 Planning - NFR Requirements answers (Q1-Q6)
+**Timestamp**: 2026-12-15T02:20:59Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"A 2-second budget for U5's own work is testable with FakeModelGateway and leaves most of the turn for model calls. A looser target hides slow code, and having no U5 target means problems only show up late in the U8 benchmark.\" Q2: \"Giving U4 a deadline 3 seconds earlier guarantees time to save the plan and reply once the model work finishes. Passing the deadline through unchanged risks a slow ranking using all the time, leaving a correct answer unsaved.\" Q3: \"U6 already records latency and errors per tool, and U4 records every model attempt, which is enough for our MVP and demo. Adding metrics needs another U1 change and another reviewer for little benefit. We'd rather keep U5's scope tight and revisit if Build and Test shows gaps.\" Q4: \"All six protect rules students depend on: nothing saved on failure, no double-counted selections, and wrong-year rejection. Property tests catch edge cases examples miss, and the AI writes them, so the cost is small. Postgres-backed ones use the smaller example counts to keep CI fast.\"
+Batch 2: Q5: \"The scenarios and concurrency test need real Postgres to prove saving and version conflicts actually work. Rule-level tests don't touch the database, so running them in memory keeps the suite fast without losing coverage.\" Q6: \"Everything U5 needs already exists in the workspace packages and our standard test tools. No new dependencies means nothing new to review, secure or lock.\""
+**AI Response**: "The answers were given as reasons. Each matched exactly one option, so the letters were recorded from them: Q1 A (2 s warm for U5's own work), Q2 A (U4 deadline 3 s before the caller's 60 s deadline), Q3 B (no new U5 metrics or logs; no U1 allow-list change), Q4 A (all six properties required; Postgres ones on U1's database profile), Q5 A (S1-S10, conflict, concurrency and P-U5-1 to 3 on Postgres; rule tests in memory), Q6 A (no new dependencies). Recorded in the plan's [Answer] lines."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 2-3
+
+---
+
+## U5 Planning - NFR Requirements artifacts, design updates and Rule 1 check
+**Timestamp**: 2026-12-15T02:20:59Z
+**User Input**: "(none; continuing from the Q1-Q6 answers)"
+**AI Response**: "Wrote u5-planning/nfr-requirements/nfr-requirements.md (NFR-U5-P1 to P4, R1 to R3, S1 to S4, T1 to T4, M1 to M2, handoffs, extension applicability) and tech-stack-decisions.md. Q2 changes the design, so updated it: domain-entities.md (TurnBudget(deadline=deadline - SAVE_RESERVE), SAVE_RESERVE = 3 s), business-rules.md BR-TURN-5, business-logic-model.md (the say, get_recommendations and refresh pipelines), component-methods.md (S1-S4 intro: U6 sets request start + 60 s; U4 gets a model deadline 3 s earlier) and services.md (latency budget). Handoffs: U6 (Uday) sets the deadline; U6 infrastructure (Aditya) keeps the MCP Lambda timeout above 60 s. Rule 1 check: NFR-1.1 (60 s) is unchanged, and the 3 s reserve sits within it. Q3 adds nothing to log. No requirement or story is affected, so requirements.md and stories.md are unchanged. Extension check: Security Baseline SECURITY-03/14, 05, 08, 09/15, 10 and 11 compliant; 01, 06, 07 and 12 N/A for this unit (U1/U6). PBT Partial: PBT-03, 07, 08 and 09 planned; PBT-02 N/A (no new serialized types; I-U0-1 covered by U0's round-trip property). Resiliency disabled, skipped. Presented the NFR Requirements completion message."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements, Steps 4-6
+
+---
+
+## U5 Planning - NFR Requirements approval
+**Timestamp**: 2026-12-15T02:24:03Z
+**User Input**: "Continue to Next Stage. The NFR requirements match our Q1–Q6 answers, and the 3-second save reserve is a good catch. Before starting NFR Design, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval with the user's reason. Marked plan step 7 done and U5 NFR-R [x] (approved 2026-12-15) in aidlc-state.md; NFR-D marked in progress. Committing and pushing all current changes to u5-planning before starting NFR Design."
+**Context**: CONSTRUCTION - U5 Planning, NFR Requirements approved; next stage NFR Design
+
+---
+
+## U5 Planning - NFR Design start
+**Timestamp**: 2026-12-15T02:25:26Z
+**User Input**: "(continuing from the NFR Requirements approval above)"
+**AI Response**: "Committed and pushed the NFR Requirements changes to u5-planning (commit 7041a5d). Loaded construction/nfr-design.md. Reviewed the U5 NFR requirements, U4's TurnBudget (injectable clock), the gateway's fail-fast on no time, FakeModelGateway (doesn't record budgets), eligible_courses cost, and the C5 and U7 test patterns (own Postgres fixture modules; C5 speed test with ~4,000 cloned courses, best of 3, COURSEFIT_PERF_FACTOR). Found that U1's Postgres fixtures are in U1's tests/conftest.py and can't be imported by U5, so NFR-U5-T1's 'through U1's test fixture' needs a design choice (Q2). Created aidlc-docs/construction/plans/u5-planning-nfr-design-plan.md with 6 questions (eligibility twice per turn, U5 Postgres fixture, measuring 2 s, testing the 3 s reserve, the concurrency test, constant or setting) and the category evaluation (scalability, security and logical components need no question; reasons given). Asking in chat."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 1-2
+
+---
+
+## U5 Planning - NFR Design answers (Q1-Q6)
+**Timestamp**: 2026-12-15T02:34:34Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"One extra pass over the cached roster is cheap, and the 2-second speed test will tell us if it matters. Passing results into U4 would need another interface change for Sai, so we keep the code simple and optimize only if the test fails.\" Q2: \"Following the same fixture pattern as C5 and U7 keeps U5 self-contained and needs no changes to other owners' tests. A shared helper would remove some duplication but risks breaking every unit at once this late in the project.\" Q3: \"C5's pattern already works reliably on our CI runners. Timing whole turns at realistic roster size, best of 3 with the perf factor, tests what students actually feel without maintaining many fragile per-step limits.\" Q4: \"A small wrapper inside U5's tests proves the 3-second reserve without touching U4. Changing FakeModelGateway would add to Sai's review load for a feature only this test needs right now.\"
+Batch 2: Q5: \"Two separate connections reproduce what actually happens with two Lambda instances. A shared connection serializes statements, so the test would pass without proving that version conflicts are detected.\" Q6: \"The NFR fixes the reserve at 3 seconds, and U8 already controls time through the deadline it passes. A setting would just be one more value that can drift from the documented requirement.\""
+**AI Response**: "The answers were given as reasons. Each matched exactly one option, so all six were recorded as A in the plan's [Answer] lines: eligibility runs twice, U5's own u5_db.py fixture, C5's speed-test pattern, a test-only RecordingGateway with an injectable clock, two connections for the concurrency test, and SAVE_RESERVE as a module constant."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 2-3
+
+---
+
+## U5 Planning - NFR Design artifacts, design updates and Rule 1 check
+**Timestamp**: 2026-12-15T02:34:34Z
+**User Input**: "(none; continuing from the Q1-Q6 answers)"
+**AI Response**: "Wrote u5-planning/nfr-design/nfr-design-patterns.md (deadline and reserve, load-compute-save with no open transaction, optimistic concurrency, performance, security with no U5 logging, test design: fixtures, layers, reserve test, concurrency test, speed test, properties, traceability) and logical-components.md. Interface change from Q4: S2, S3 and S4 constructors and PlanningServices.build take an optional keyword clock (default time.monotonic) passed to each TurnBudget, so tests can fix time. Recorded in domain-entities.md and component-methods.md (S1-S4 section), along with SAVE_RESERVE = 3.0 as a module constant (Q6). Corrected the approved NFR-U5-T1 and tech-stack-decisions.md wording from 'U1's test fixture' to U5's own u5_db.py (Q2), because U1's fixtures can't be imported from another package. Checked against U4's TurnBudget: remaining() is also capped by the 45 s model allowance and the 15 s ranking reserve, so the reserve test uses a 30 s caller deadline and remaining(ranking=True) to assert exactly 27 s. Rule 1 check: test and wiring details only, so requirements.md and stories.md are unaffected. Extension check: Security Baseline SECURITY-03/14 (no U5 logging, with a test), 05, 08, 09/15, 10 and 11 compliant; 01, 06, 07 and 12 N/A (U1/U6). PBT Partial: PBT-03, 07, 08 and 09 designed (section 6.6); PBT-02 N/A. Resiliency disabled, skipped. Presented the NFR Design completion message."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 4-5
+
+---
+
+## U5 Planning - NFR Design approval
+**Timestamp**: 2026-12-15T02:39:55Z
+**User Input**: "Continue to Next Stage. The NFR design matches our Q1–Q6 answers, and correcting the fixture wording to U5's own u5_db.py keeps the docs accurate. Before starting Code Generation, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval with the user's reason. Marked plan step 6 done and U5 NFR-D [x] (approved 2026-12-15) in aidlc-state.md; Infrastructure Design stays SKIP; CG marked in progress. Committing and pushing all current changes to u5-planning before starting Code Generation."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design approved; next stage Code Generation
+
+---
+
+## U5 Planning - Code Generation Part 1 (planning)
+**Timestamp**: 2026-12-15T02:41:12Z
+**User Input**: "(continuing from the NFR Design approval above)"
+**AI Response**: "Committed and pushed the NFR Design changes to u5-planning (commit 1b96455). Loaded construction/code-generation.md. Checked the interfaces the plan builds on: U0 tool inputs and outputs (all present; Note is defined after QuestionTurn, so I-U0-1 moves it), U1 PlanRepository protocol, U4 exports and README (Recommender(roster, catalog, gateway), decide_next), root pyproject and CI. Created aidlc-docs/construction/plans/u5-planning-code-generation-plan.md with 17 steps (skeleton; I-U0-1 and I-U4-1 as own commits; errors and helpers; S1, S3, S2, S4; wiring; Postgres fixture; S1-S10 scenarios; concurrency, deadline and no-logging tests; properties; speed test; README; verification; code summary), story traceability, and two questions (I-U4-1 shape; when to open the PR). Asking in chat; approval of the plan is requested with the answers."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 1, Steps 1-6
+
+---
+
+## U5 Planning - Code Generation plan approval and answers
+**Timestamp**: 2026-12-15T02:48:26Z
+**User Input**: "Q1: \"One small method keeps U4's internals private and gives Sai a tiny, stable surface to review. Exporting eligible_courses would make U5 depend on U4's internal types and widen what Sai must keep stable.\" Q2: \"A draft PR after Step 3 lets Aryan and Sai review their commits in parallel while U5 is built, so review doesn't become the bottleneck at the end. We're on a tight deadline.\" Plan: \"Approve the code generation plan. It covers every design document, keeps application code in packages/coursefit-planning/, and isolates the U0 and U4 changes as separate commits for review.\""
+**AI Response**: "Recorded Q1 A (I-U4-1 is async Recommender.assumption_keys(plan) -> tuple[str, ...]) and Q2 A (draft PR after Step 3; push at Steps 10 and 16; ready after Step 17), letters recorded from the reasons, plus plan approval. Rule 2: updated BR-ASM-1, the business logic model (say step 4, helper table), domain-entities.md §5, logical-components.md and component-methods.md (C10 gains assumption_keys; S1-S4 note). Rule 1: no requirement or story names this interface, so requirements.md and stories.md are unaffected. aidlc-state.md: CG plan approved, generating. Starting Part 2 at Step 1."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 1 approved (Steps 7-9)
+
+---
+
+## U5 Planning - Code Generation Steps 1-3
+**Timestamp**: 2026-12-15T02:51:16Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Step 1: created packages/coursefit-planning and registered it in the workspace and CI mypy. The lock was regenerated with uv 0.11.32 (the CI pin) and keeps revision 5; uv lock --check passes. Committed d7fe624. Step 2 (I-U0-1, for Aryan): moved Note above QuestionTurn and added interpretation_notes (default (), max 10). The turn strategy generates notes, so the round-trip property covers the field. Added an example test (old JSON validates; 11 notes and a 501-character note rejected). U0: ruff, mypy and 168 tests pass. Updated U0 domain-entities.md and component-methods.md C1. Committed c4d8ee3. Step 3 (I-U4-1, for Sai): added async Recommender.assumption_keys(plan) with 4 tests (keys equal the overridable assumptions recommend attaches, no model call; no requirement gives (); unsupported raises; distinct and at most 50). U4: ruff, mypy and 25 tests pass. Updated the U4 README integration example and the U4 code summary. Design decision during coding (Rule 2): the method returns only overridable assumption keys (today only unique_credit is overridable), because a student can't override the others. Updated BR-ASM-1, domain-entities.md §5 and component-methods.md C10 first. Rule 1: no requirement or story is affected (US-4.5 is about overridable assumptions). Next: commit Step 3, push, and open the draft PR (CG Q2 A) with KilroyHere (Aryan) and Sai-Vamsi (Sai) as reviewers."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 1-3
+
+---
+
+## U5 Planning - Draft PR opened
+**Timestamp**: 2026-12-15T02:51:39Z
+**User Input**: "(none; CG Q2 A: draft PR after Step 3)"
+**AI Response**: "Pushed u5-planning (7502c9a) and opened draft PR #18 (https://github.com/coursefit/coursefit/pull/18) against master. Requested reviews from KilroyHere (Aryan, I-U0-1 commit c4d8ee3) and Sai-Vamsi (Sai, I-U4-1 commit 7502c9a). The description names each commit, links the approved design, and lists the U6 deadline notes. No @-mentions in the body."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation, after Step 3
+
+---
+
+## U5 Planning - Code Generation Steps 4-7
+**Timestamp**: 2026-12-15T02:58:30Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Step 4 (1697d88): errors.py (PlanningInputError and 3 subclasses; RequirementNotSupported lists as many IDs as fit in 300 characters) and _shared.py (load, save_if_changed, check_supported, within_term, selection_warnings, merge_notes, add_notes; SAVE_RESERVE and new_budget). Step 5 (4590c9a): S1 PlanService. Step 6 (932766a): S3 RecommendationService. Step 7: S2 ConversationService.say. Tests: 51 pass in memory; ruff and strict mypy are clean. Design decisions made while coding, with the docs updated first (Rule 2): (1) the per-course goal message names the course by ID ('Course 900001-1 ...'), because S1 has no roster dependency (domain-entities §4 example). (2) S3 gains assumption_keys(plan), a pass-through to U4's I-U4-1 that translates UnsupportedRequirement, because S2 holds RecommendationService, not the Recommender (domain-entities §1, component-methods S3, logic model step 4). (3) The internal TurnOutcome type is dropped; S2 uses U4's Ask | Stop (domain-entities §3). (4) add_notes returns a validated copy (model_validate), because model_copy would skip U0's limits. Rule 1: none of these changes a requirement or story."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 4-7
+
+---
+
+## U5 Planning - Code Generation Steps 8-17 and completion
+**Timestamp**: 2026-12-15T03:16:50Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Steps 8-15: S4 SelectionService, PlanningServices wiring and exports, the u5_db.py Postgres fixture (pushed at the Step 10 checkpoint), the S1-S10 scenarios on Postgres, concurrency tests with two sessions (one say wins and the other gets VersionConflict; a selection saved during a say wins), the 3 s reserve test (exactly 27 s for a 30 s caller deadline; fail-fast saves nothing), the no-logging tests, properties P-U5-1 to 6, the speed test (4,000 courses: results say about 0.01 s, tenth select about 0.03 s), and the README. Step 16: lock and sync OK (uv 0.11.32), ruff and format pass, strict mypy clean (187 files), pip-audit clean, catalog check ok, whole-workspace pytest under the ci profile with Postgres: 851 passed. Step 17: wrote u5-planning/code/code-summary.md. Findings while testing, with no design change: an override with holds=False excludes the course while holds=True keeps the assumption (S8 tests holds=False); U0's busy_sets strategy can produce a dated block that falls on Jan 24 in New York time, which BR-BUSY-3 correctly rejects, so U5 properties filter it (a note for Aryan). Rule 1: no requirement or story text changes; U5 story criteria have no checkboxes to tick. Extensions: Security Baseline SECURITY-03/14 (no-logging tests), 05, 08 (ownership tests on every method), 09/15, 10 (no new dependency; pip-audit clean) and 11 compliant; 01, 06, 07 and 12 N/A (U1/U6). PBT Partial: PBT-02 (U0 round trip covers I-U0-1), PBT-03, 07, 08 and 09 met. Resiliency disabled, skipped. Presented the Code Generation completion message."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2 complete (Steps 8-17)
+
+---
+
+## U5 Planning - PR #18 ready for review
+**Timestamp**: 2026-12-15T03:17:13Z
+**User Input**: "(none; CG Q2 A: mark ready after Step 17)"
+**AI Response**: "Pushed 3bd39de, updated the PR #18 title and description (interface commits, U6 notes, verification), and marked it ready for review. Reviewers: KilroyHere (Aryan) and Sai-Vamsi (Sai). No @-mentions."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation complete; awaiting approval
+
+---
+
+## U5 Planning - Code Generation approval
+**Timestamp**: 2026-12-15T03:25:27Z
+**User Input**: "Continue to Next Stage. Code generation matches the approved plan and design, CI is green on PR #18, and the design changes made while coding were documented first per Rule 2. Commit and push any remaining changes, then stop before starting U6. I'll start U6 in a fresh session."
+**AI Response**: "Recorded approval with the user's reason. Marked U5 CG [x] (approved 2026-12-15, PR #18) in aidlc-state.md; all U5 stages are complete (ID skipped). Committed and pushed to u5-planning. Stopped before U6, as asked; the user will start U6 in a fresh session."
+**Context**: CONSTRUCTION - U5 Planning complete; next unit U6 MCP Server (not started)
+
+---
+
+---

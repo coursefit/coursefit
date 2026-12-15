@@ -54,7 +54,7 @@ The team's answers overrode parts of the original vision and technical-environme
 - **FR-2.2 Requirement picker.** CourseFit lists supported requirement categories with program, catalog year, and source URL. Each category must already be verified (see FR-7.2).
 - **FR-2.3 Coverage.** The demo includes a small fixed set: **2–3 Information Science BA categories and 2–3 Business minor categories.** The team chooses them and records them with their source URLs before the demo.
 - **FR-2.4 Optional requirement.** A student can search without choosing a requirement. In that case CourseFit considers every SP27 offering.
-- **FR-2.5 Credits.** The student gives total desired credits. A per-course credit limit is optional and kept separate from the total.
+- **FR-2.5 Credits.** The student gives total desired credits. A per-course credit limit is optional and kept separate from the total. The total can't be set below the credits already selected, and the per-course limit can't be set below a selected course's credits. *(U5 FD Q9, 2026-12-14)*
 
 ### 1.3 Availability and constraints
 
@@ -71,7 +71,7 @@ The team's answers overrode parts of the original vision and technical-environme
   - send only times, with no titles, attendees, locations, or notes
 
   CourseFit's input schema has no fields that could hold event details.
-- **FR-3.4 Replacing busy blocks.** Submitting a new busy-block set replaces the previous one. If a submission fails validation, the previous set stays unchanged.
+- **FR-3.4 Replacing busy blocks.** Submitting a new busy-block set replaces the previous one. If a submission fails validation, the previous set stays unchanged. A set containing a block that lies entirely outside Spring 2027 (Jan 25 – May 22, 2027) is rejected as a likely wrong-year mistake; partial overlap is allowed. *(U5 FD Q8, 2026-12-14)*
 - **FR-3.5 Natural-language constraints.** A statement like "I work Fridays after noon" is parsed by CourseFit's model into a structured constraint and **binds immediately**. The response shows how it was interpreted. The student can change or remove it with a follow-up, and the shortlist is recomputed.
 - **FR-3.6 Constraint types.** Calendar busy blocks and explicit must-haves are **binding**. Statements such as "I prefer mornings" are **preferences** that ranking can trade off.
 
@@ -116,9 +116,11 @@ The team's answers overrode parts of the original vision and technical-environme
   - records the selection and its credits once (repeating the same selection is idempotent)
   - updates the remaining credits
   - adds the meetings to the plan
-  - refreshes the shortlist
+  - refreshes the shortlist, or confirms the plan meets its credit target when no credits remain *(U5 FD Q5, 2026-12-14)*
 
   The student can also remove a selection.
+
+  A selection stores a snapshot of its sections. If the roster later changes those sections, or new busy times or constraints clash with them, CourseFit keeps the selection and tells the student. *(U5 FD Q7, 2026-12-14; carry-back #7)*
 
 ### 1.7 Cornell data
 
@@ -139,7 +141,7 @@ The team's answers overrode parts of the original vision and technical-environme
 ### 1.8 Model access
 
 - **FR-8.1 Primary model.** Inference goes through OpenRouter. The primary model is set with `COURSEFIT_MODEL`.
-- **FR-8.2 Retry and fallback.** A failed or timed-out call is retried once, then sent to `COURSEFIT_FALLBACK_MODEL`. If OpenRouter is down entirely, CourseFit returns a clear error and leaves the session unchanged.
+- **FR-8.2 Retry and fallback.** A failed or timed-out call is retried once, then sent to `COURSEFIT_FALLBACK_MODEL`. If OpenRouter is down entirely, CourseFit returns a clear error and leaves the session unchanged. One exception: a selection that passed every check is kept, and the reply says the shortlist couldn't be refreshed. *(U5 FD Q4, 2026-12-14)*
 - **FR-8.3 Model recording.** Every model call records which model actually answered.
 
 ### 1.9 Benchmark harness
@@ -176,7 +178,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 2.3 Reliability
 - **NFR-3.1** The Resiliency Baseline extension is **not enabled**. High availability and disaster recovery are out of scope. Use single-AZ defaults and standard RDS automated backups.
-- **NFR-3.2** Failed busy-block updates, selections, and model calls leave the session in its previous consistent state.
+- **NFR-3.2** Failed busy-block updates, selections, and model calls leave the session in its previous consistent state. A valid selection is saved before the shortlist refresh, so a model failure during the refresh doesn't undo it. *(U5 FD Q4, 2026-12-14)*
 
 ### 2.4 Maintainability and testability
 - **NFR-4.1 Stack.** Python 3.12+, uv, the official Python MCP SDK, Pydantic, httpx, and Beautiful Soup. The prohibited-library rules in the technical-environment document still apply: no LangChain or CrewAI, no self-hosted models, and no browser automation for roster data. The persistent-store prohibition is lifted only for the session store defined here.

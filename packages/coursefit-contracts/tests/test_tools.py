@@ -15,6 +15,7 @@ from coursefit_contracts import (
     EndPlanResult,
     ErrorCode,
     ListPlansInput,
+    QuestionTurn,
     Recommendation,
     ResultsTurn,
     SayInput,
@@ -160,6 +161,25 @@ def test_turn_result_dispatches_on_kind() -> None:
         }
     )
     assert isinstance(conflict, ConflictTurn)
+
+
+def test_question_turn_notes_default_empty_and_cap_at_ten() -> None:
+    # I-U0-1: a question turn written before the field existed still validates.
+    old = {
+        "kind": "question",
+        "question": "Mornings?",
+        "why_it_matters": "Labs",
+        "questions_asked": 1,
+    }
+    turn = TURN_RESULT_ADAPTER.validate_python(old)
+    assert isinstance(turn, QuestionTurn)
+    assert turn.interpretation_notes == ()
+    noted = QuestionTurn.model_validate(old | {"interpretation_notes": ["Read as: no Fridays"]})
+    assert noted.interpretation_notes == ("Read as: no Fridays",)
+    with pytest.raises(ValidationError):
+        QuestionTurn.model_validate(old | {"interpretation_notes": ["n"] * 11})
+    with pytest.raises(ValidationError):
+        QuestionTurn.model_validate(old | {"interpretation_notes": ["x" * 501]})
 
 
 def test_tool_error_codes() -> None:

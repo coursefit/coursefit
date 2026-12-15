@@ -46,6 +46,7 @@ from coursefit_schedule import (
 
 RANKING_POOL_LIMIT = 20
 SECTION_OPTIONS_LIMIT = 50
+ASSUMPTION_KEYS_LIMIT = 50
 
 
 @dataclass(frozen=True)
@@ -299,6 +300,24 @@ class Recommender:
             )
             notes = (reason,)
         return ResultsTurn(recommendations=results, interpretation_notes=notes)
+
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]:
+        """The overridable assumption keys the plan's eligible courses carry, with no model call.
+
+        I-U4-1 (U5 Code Generation Q1): U5 passes these to ``InterviewEngine.interpret`` so a
+        student can override an assumption they were shown. Keys are distinct, in first-seen
+        order over the roster, and at most 50 (the ``InterpretPrompt`` limit). A plan with no
+        requirement has none. An unsupported requirement raises ``UnsupportedRequirement``.
+        """
+        if plan.goal.requirement_id is None:
+            return ()
+        snapshot = await self._roster.all_courses(plan.term)
+        keys: dict[str, None] = {}
+        for entry in eligible_courses(snapshot, plan, self._catalog).values():
+            for assumption in entry.assumptions:
+                if assumption.overridable:
+                    keys.setdefault(assumption.key, None)
+        return tuple(keys)[:ASSUMPTION_KEYS_LIMIT]
 
     async def section_options(self, plan: Plan, course_id: str) -> FeasibleSet:
         course = await self._roster.get_course(plan.term, course_id)

@@ -56,8 +56,8 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U4 Recommend (owner: Sai Vamsi Allada)
 - [x] FD (approved 2026-12-13)  - [x] NFR-R (approved 2026-12-13)  - [x] NFR-D (approved 2026-12-13)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-14)
 - U4 Construction is complete on `u4-recommend`. The [code summary](construction/u4-recommend/code/code-summary.md) records 692 passing tests and the pending live OpenRouter check.
-#### U5 Planning (owner: Uday Tyagi)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID (SKIP)  - [ ] CG
+#### U5 Planning (owner: Uday Tyagi; branch `u5-planning`)
+- [x] FD (approved 2026-12-15, in `u5-planning/functional-design/`)  - [x] NFR-R (approved 2026-12-15, in `u5-planning/nfr-requirements/`)  - [x] NFR-D (approved 2026-12-15, in `u5-planning/nfr-design/`)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-15, PR #18)
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
 #### U7 Admin CLI (owner: Saksham Diwan)
