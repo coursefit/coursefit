@@ -374,4 +374,6 @@ async def build_snapshot(subjects: list[str], *, term: str, out: Path) -> int   
 
 *(U8 FD, 2026-12-15: the responder is synchronous and returns which keyword matched (Q3 A). `run_scenario` takes the shared roster snapshot (Q5 A) and the per-model gateway. `check_hard_constraints` needs the stored plan for its busy blocks and constraints. Types are in `construction/u8-benchmark/functional-design/domain-entities.md`.)*
 
+*(I-U4-2, U8 CG, 2026-12-15: C8 `OpenRouterGateway` sends providers `provider_schema(schema)`, a simplified schema with every field required and no validation-only keywords, and still validates every reply against the full model. Every provider had rejected the full `Interpretation` schema as too complex.)*
+
 *(U8 CG, 2026-12-15: `check_hard_constraints` takes the final shortlist and the snapshot's courses by ID instead of the whole `RunRecord`, because the record stores a trimmed `ShortlistItem` without the section combination U3 needs. `build_snapshot` added. It fetches the snapshot file once with C5's client (CG Q1 and Q2), because U2's saved fixtures are too small.)*

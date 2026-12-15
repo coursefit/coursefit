@@ -4,6 +4,7 @@ import json
 import httpx
 import pytest
 
+from coursefit_contracts._base import ContractModel
 from coursefit_contracts.fixtures import BUSY_PLAN
 from coursefit_recommend import (
     AttemptUsage,
@@ -12,8 +13,16 @@ from coursefit_recommend import (
     OpenRouterGateway,
     TurnBudget,
 )
-from coursefit_recommend.gateway import OPENROUTER_URL
-from coursefit_recommend.model_types import PreferenceContext, SearchTerms, TaskName, TermPrompt
+from coursefit_recommend.gateway import OPENROUTER_URL, provider_schema
+from coursefit_recommend.model_types import (
+    FollowUp,
+    Interpretation,
+    PreferenceContext,
+    Ranking,
+    SearchTerms,
+    TaskName,
+    TermPrompt,
+)
 
 PROMPT = TermPrompt(preferences=PreferenceContext(interests=("design",)))
 
@@ -134,3 +143,69 @@ async def test_live_payload_projection_omits_saved_calendar_and_identity() -> No
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         gateway = OpenRouterGateway(client, api_key="fake-key", primary_model="primary")
         await InterviewEngine(gateway).interpret(BUSY_PLAN, "Show results", budget=TurnBudget())
+
+
+# ---------------------------------------------------------------- I-U4-2 provider schema
+
+
+def _walk(node: object) -> list[dict[str, object]]:
+    found: list[dict[str, object]] = []
+    if isinstance(node, dict):
+        found.append(node)
+        for value in node.values():
+            found += _walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            found += _walk(value)
+    return found
+
+
+@pytest.mark.parametrize("model", [Interpretation, FollowUp, SearchTerms, Ranking])
+def test_provider_schema_keeps_structure_but_drops_validation_only_keywords(
+    model: type[ContractModel],
+) -> None:
+    full = model.model_json_schema()
+    slim = provider_schema(model)
+    nodes = _walk(slim)
+    for node in nodes:
+        properties = node.get("properties")
+        if isinstance(properties, dict):
+            assert node["required"] == list(properties)  # every field asked for
+    keywords = {key for node in nodes for key in node if key not in ("properties", "$defs")}
+    assert not keywords & {"maxLength", "maxItems", "pattern", "format", "minimum", "title"}
+    slim_defs = slim.get("$defs", {})
+    slim_properties = slim["properties"]
+    assert isinstance(slim_defs, dict) and isinstance(slim_properties, dict)
+    assert set(slim_defs) == set(full.get("$defs", {}))
+    assert set(slim_properties) == set(full["properties"])
+
+
+def test_provider_schema_keeps_properties_named_like_keywords() -> None:
+    proposal = provider_schema(Interpretation)["$defs"]["ConstraintProposal"]  # type: ignore[index]
+    assert {"start", "end", "time"} <= set(proposal["properties"])
+
+
+async def test_request_sends_the_provider_schema_and_still_validates_in_full() -> None:
+    sent: list[object] = []
+    too_many_terms = json.dumps({"terms": [f"t{i}" for i in range(100)]})
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content)["response_format"]["json_schema"]["schema"])
+        return httpx.Response(200, json={"choices": [{"message": {"content": too_many_terms}}]})
+
+    attempts: list[AttemptUsage] = []
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        gateway = OpenRouterGateway(
+            client,
+            api_key="fake-key",
+            primary_model="primary",
+            allow_fallback=False,
+            on_attempt=lambda task, usage: attempts.append(usage),
+        )
+        with pytest.raises(ModelUnavailable):
+            await gateway.complete_structured(
+                "expand_terms", PROMPT, SearchTerms, budget=TurnBudget()
+            )
+    assert sent[0] == provider_schema(SearchTerms)
+    # The provider was not told the 20-item limit, but the reply is still rejected by it.
+    assert [a.outcome for a in attempts] == ["invalid_response", "invalid_response"]
