@@ -24,7 +24,7 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 | 12 | `end_plan` | `plan_id` | `{deleted: true}` | US-6.4 |
 
 **`TurnResult`** is a discriminated union on `kind`:
-- `question`: `{question, why_it_matters, questions_asked, interpretation_notes}` (`interpretation_notes` proposed in U5 FD Q3 as I-U0-1: optional, default empty, at most 10; pending Aryan's review; made as its own commit in the U5 PR)
+- `question`: `{question, why_it_matters, questions_asked, interpretation_notes}` (`interpretation_notes` added by I-U0-1, U5 FD Q3: optional, default empty, at most 10; its own commit in the U5 PR, for Aryan's review)
 - `results`: `{recommendations: list[Recommendation] (≤5), interpretation_notes, can_refine: bool}`
 - `conflict`: `{blocking_constraints: list[BlockingConstraint], suggestions}`
 - `ack`: `{interpretation_notes}`. U5 returns it from `select_course` and `remove_course` when the credit target is met, or when the shortlist couldn't be refreshed after a saved selection (U5 FD Q4, Q5). A `say` message that only edits constraints or overrides returns refreshed results, not `ack` (U5 FD Q2).

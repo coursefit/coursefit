@@ -73,7 +73,7 @@ packages/coursefit-planning/
     - an empty `__init__`
   - Add the package to the root dev group, the uv sources, `mypy_path` and pytest `pythonpath`, and to the CI mypy step. Run `uv lock`.
   - Check: `uv run python -c "import coursefit_planning"`.
-- [ ] **Step 2. I-U0-1: `QuestionTurn.interpretation_notes`.** Own commit, Aryan reviews.
+- [x] **Step 2. I-U0-1: `QuestionTurn.interpretation_notes`.** Own commit, Aryan reviews.
   - Move `Note` above `QuestionTurn`, then add `interpretation_notes: tuple[Note, ...] = Field(default=(), max_length=10)`.
   - Update the `QuestionTurn` strategy to generate notes.
   - Tests:

@@ -502,6 +502,7 @@ def turn_results() -> st.SearchStrategy[Any]:
             question=text(120),
             why_it_matters=text(120),
             questions_asked=st.integers(0, 10),
+            interpretation_notes=notes,
         ),
         st.builds(
             ResultsTurn,

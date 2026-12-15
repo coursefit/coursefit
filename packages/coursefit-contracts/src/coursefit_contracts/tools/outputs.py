@@ -125,14 +125,17 @@ class Recommendation(ContractModel):
 
 
 # ---------------------------------------------------------------- TurnResult (Q14)
+Note = Annotated[NoteText, Field(max_length=500)]
+
+
 class QuestionTurn(ContractModel):
     kind: Literal["question"] = "question"
     question: NoteText
     why_it_matters: NoteText
     questions_asked: int = Field(ge=0)
-
-
-Note = Annotated[NoteText, Field(max_length=500)]
+    # I-U0-1 (U5 FD Q3): how the student's message was read, shown with the follow-up.
+    # Defaults to empty, so JSON written before this field still validates.
+    interpretation_notes: tuple[Note, ...] = Field(default=(), max_length=10)
 
 
 class ResultsTurn(ContractModel):
