@@ -88,6 +88,13 @@ def app_db(env: dict[str, Any]) -> Database:
     )
 
 
+async def open_app_db(env: dict[str, Any]) -> Database:
+    """A ready session, as a separate Lambda instance would hold (U1 begin-invocation check)."""
+    db = app_db(env)
+    await db.ensure_ready()
+    return db
+
+
 async def reset_tables(db: Database) -> None:
     for table in ("plans", "clients", "roster_active", "roster_snapshot"):
         await db.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names

@@ -1,11 +1,13 @@
 """Shared builders for U5 tests (NFR Design §6.1). Step 10 adds the Postgres helpers."""
 
-from collections.abc import Sequence
+import asyncio
+from collections.abc import Iterable, Sequence
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
 
 from coursefit_contracts import ClientId, Course, Plan, StartPlanInput
+from coursefit_contracts._base import ContractModel
 from coursefit_contracts.fixtures import CLIENT_ID, LECTURE_WITH_LAB
 from coursefit_cornell.catalog import FileRuleCatalog
 from coursefit_cornell.roster import PostgresRosterRepository
@@ -13,7 +15,14 @@ from coursefit_planning.plan import PlanService
 from coursefit_platform.access.service import PostgresAccess
 from coursefit_platform.db.database import Database
 from coursefit_platform.plans import PlanRepository
-from coursefit_recommend.model_types import RankedItem, Ranking
+from coursefit_recommend import FakeModelGateway, ModelUnavailable, TurnBudget
+from coursefit_recommend.model_types import (
+    ModelResult,
+    PromptPayload,
+    RankedItem,
+    Ranking,
+    TaskName,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 RULES = FileRuleCatalog.from_file(ROOT / "rules/2026-27.yaml")
@@ -91,3 +100,74 @@ async def pg_plan(
     plan = await plans.get(client_id, summary.plan_id)
     assert plan is not None
     return plan
+
+
+# ---------------------------------------------------------------- test gateways (Step 12)
+
+
+class FakeClock:
+    """A monotonic clock the test moves by hand."""
+
+    def __init__(self, now: float = 1000.0) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class RecordingGateway(FakeModelGateway):
+    """Records each budget. With no time left it fails like the real gateway (NFR Design §6.3)."""
+
+    def __init__(
+        self, responses: Iterable[tuple[TaskName, ContractModel | Exception]] = ()
+    ) -> None:
+        super().__init__(responses)
+        self.budgets: list[TurnBudget] = []
+
+    async def complete_structured[T: ContractModel](
+        self,
+        task: TaskName,
+        prompt: PromptPayload,
+        schema: type[T],
+        *,
+        budget: TurnBudget,
+        allow_fallback: bool = True,
+    ) -> ModelResult[T]:
+        self.budgets.append(budget)
+        if budget.remaining(ranking=True) <= 0:
+            raise ModelUnavailable()
+        return await super().complete_structured(
+            task, prompt, schema, budget=budget, allow_fallback=allow_fallback
+        )
+
+
+class GatedGateway(FakeModelGateway):
+    """Waits at its first call until released, so two requests overlap (NFR Design §6.4)."""
+
+    def __init__(
+        self,
+        responses: Iterable[tuple[TaskName, ContractModel | Exception]],
+        arrived: asyncio.Semaphore,
+        release: asyncio.Event,
+    ) -> None:
+        super().__init__(responses)
+        self._arrived = arrived
+        self._release = release
+        self._waited = False
+
+    async def complete_structured[T: ContractModel](
+        self,
+        task: TaskName,
+        prompt: PromptPayload,
+        schema: type[T],
+        *,
+        budget: TurnBudget,
+        allow_fallback: bool = True,
+    ) -> ModelResult[T]:
+        if not self._waited:
+            self._waited = True
+            self._arrived.release()
+            await self._release.wait()
+        return await super().complete_structured(
+            task, prompt, schema, budget=budget, allow_fallback=allow_fallback
+        )

@@ -136,7 +136,7 @@ packages/coursefit-planning/
   - the version changes
   - the gateway call sequence
   - FD §7's extra examples are included.
-- [ ] **Step 12. Concurrency, deadline and no-logging tests.**
+- [x] **Step 12. Concurrency, deadline and no-logging tests.**
   - Concurrency (§6.4): two connections and `GatedGateway`, for `say` against `say` and for `select_course` against `say`.
   - Deadline (§6.3): `RecordingGateway`, the exact 27 s, and fail-fast with nothing saved.
   - No-logging (§5): the S1–S10 runs leave no `coursefit_planning` log records.
