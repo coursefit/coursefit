@@ -1,0 +1,33 @@
+# S1: a busy schedule plus a plain-language work constraint (US-2.4, US-4.1).
+# Synthetic student text only (BR-SCN-4). Expected courses were picked from
+# benchmark/data/roster-SP27.json and fit MWF 08:00-10:00 plus Fridays from 12:00.
+id: S1
+title: Busy schedule plus a plain-language constraint
+story_refs: [US-2.4, US-4.1]
+busy:
+  weekly:
+    - {day: MO, start: "08:00", end: "10:00"}
+    - {day: WE, start: "08:00", end: "10:00"}
+    - {day: FR, start: "08:00", end: "10:00"}
+messages:
+  - "I work Fridays after noon, and I'm interested in data analysis."
+profile:
+  answers:
+    - keywords: [interest, interests, interested, topic, topics, subject, subjects, area, areas, enjoy]
+      answer: "Data analysis and data science: working with real datasets, statistics and visualization."
+    - keywords: [morning, mornings, afternoon, afternoons, evening, evenings, time of day, early, late, times]
+      answer: "Late mornings or afternoons are best. I have commitments on Monday, Wednesday and Friday mornings until 10."
+    - keywords: [workload, hours, demanding, challenging, difficulty, rigorous, heavy, intensity, effort, hard]
+      answer: "A moderate workload. I can handle one demanding course, but not several."
+    - keywords: [credits, credit, how many courses, how many classes, course load, units]
+      answer: "About 15 credits, so four or five courses."
+    - keywords: [in person, in-person, online, remote, format, hybrid, virtual]
+      answer: "In person, please."
+    - keywords: [lab, labs, discussion, discussions, section, sections, recitation]
+      answer: "Discussion sections are fine. I'd rather avoid long labs."
+    - keywords: [major, year, background, experience, prerequisite, prerequisites, programming, coding, math, level]
+      answer: "I'm a sophomore. I know some Python and have taken one statistics course."
+  default_answer: "No strong preference."
+expected_courses: ["INFO 2950", "INFO 3300", "INFO 3950"]
+expected_constraints:
+  - {kind: blocked_time, days: [FR], start: "12:00"}
