@@ -1868,3 +1868,27 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning complete; next unit U6 MCP Server (not started)
 
 ---
+
+## U6 MCP Server - NFR Requirements start
+**Timestamp**: 2026-12-15T03:35:09Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U6 MCP Server, and start its first stage for my part (tools and handler). Work on the u6-mcp-server branch, which is based on u5-planning; PR #18 will merge into master soon. Aditya owns the infrastructure and the Infrastructure Design stage. The U5 wiring is in packages/coursefit-planning/README.md."
+**AI Response**: "U6 Functional Design is SKIP (contract fixed in U0), so the first stage is NFR Requirements. Loaded construction/nfr-requirements.md. Reviewed C1 in component-methods.md, the U5 README wiring, requirements NFR-1 to NFR-5 and R1/R2, U1 NFR requirements and NFR Design (T-3 one event loop per instance, awaiting Uday's confirmation), U1 rate-limit rules and U0 busy-block limits. The official MCP SDK is not yet in uv.lock, and no R2 spike result is recorded. Created aidlc-docs/construction/plans/u6-mcp-server-nfr-requirements-plan.md with scope (Uday: tools and handler; Aditya: infra), agreed constraints, and 8 questions: Lambda-to-MCP adapter, deadline vs host timeouts, U6 time budget, Function URL access logging (SECURITY-02), body size limit, API key when a host can't send a header (R2), test layers and properties, new dependencies. Asking in chat with recommended options."
+**Context**: CONSTRUCTION - U6 MCP Server (Uday's part), NFR Requirements Steps 1-4
+
+---
+
+## U6 MCP Server - NFR Requirements answers Q1-Q4
+**Timestamp**: 2026-12-15T03:42:00Z
+**User Input**: "Q1: \"A, plus a local run mode: A small adapter keeps one event loop and starts the session manager once, which Mangum breaks, without changing Aditya's bundle. Also add a local mode that runs the same server on a laptop against local Postgres, so we can develop, verify hosts and demo even if the AWS deploy isn't ready.\" Q2: \"A 55-second deadline guarantees students get CourseFit's reply instead of a host timeout when Codex cuts calls at 60 seconds. NFR-1.1's 60-second target still holds. We'll ask Aditya for a 90-second Lambda timeout so the deadline is always reached first.\" Q3: \"The warm 50 ms target is cheap to test reliably in process. A cold-start test that includes database connection and roster loading would be flaky on shared CI runners, so we'll measure cold start during the demo and host verification instead.\" Q4: \"One structured line per request meets SECURITY-02 without adding CloudFront to an already tight schedule. Excluding keys, source addresses, bodies and student text keeps the log safe, and requests that fail before any tool runs still leave a record.\""
+**AI Response**: "Recorded Q1 A plus a local run mode, Q2 A, Q3 B (warm target only; each reason matched one option), Q4 A. Q1's local mode changes scope, so Q8 was re-asked as a follow-up on how local mode runs and what it adds."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements Step 2
+
+---
+
+## U6 MCP Server - NFR Requirements answers Q5-Q8 and artifacts
+**Timestamp**: 2026-12-15T03:47:17Z
+**User Input**: "Q5: \"Valid calls stay under 100 KB, so 256 KB gives generous room while rejecting oversized bodies before we spend time parsing them. A test proving the largest valid set_busy_blocks call fits prevents us from blocking real users.\" Q6: \"Keys in URLs leak into logs and history, which breaks NFR-2.7. Header-only is safest, and mcp-remote is a well-known fallback if Claude Desktop can't send headers. Waiting for the spike would block U6 on Aditya's schedule.\" Q7: \"The three layers prove what matters: every tool works and is ownership-checked, the handler rejects bad requests safely, and S1–S10 work end to end through MCP. The two properties guard against leaking internals and cross-student access, which are our most serious failure modes.\" Q8: \"Only the official MCP SDK is needed, since our own adapter replaces Mangum and uvicorn. Fewer dependencies means less to audit and a smaller Lambda bundle for Aditya.\""
+**AI Response**: "Recorded Q5 A, Q6 A, Q7 A, Q8 A. Q8 clarification: PyPI shows mcp 2.3.0 already depends on uvicorn, so local mode uses the SDK's own runner and U6 declares only mcp, matching the reason; uvicorn still ships in the bundle transitively (noted as a handoff). Wrote u6-mcp-server/nfr-requirements/nfr-requirements.md (H1-H4, P1-P4, S1-S6, L1-L4, R1-R3, T1-T3, M1-M2, handoffs, extension table) and tech-stack-decisions.md. Q2 decision propagated (deadline start + 55 s): component-methods.md S1-S4 note, U5 nfr-requirements.md, nfr-design-patterns.md, logical-components.md, code-summary.md and packages/coursefit-planning/README.md. U1 nfr-design-patterns.md section 2: T-3 confirmed (one loop per instance). New interface item I-U1-1: U1 log allow-list gains HTTP access-log fields, own commit in U6 CG, Saksham reviews. Rule 1: stories unaffected; NFR-2.3 (secrets in Secrets Manager) is affected by local mode reading secrets from the developer's environment, so a clarifying note is proposed to the user, not applied. Extensions: Security Baseline 02, 03/14, 05, 08, 09/15, 10, 11, 12 compliant; 01, 06, 07, 13 N/A (Infrastructure Design / U1). PBT 03, 07, 08, 09 planned (P-U6-1, P-U6-2); PBT-02 N/A. Resiliency disabled, skipped. Presented the NFR Requirements completion message."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements Steps 2-6
+
+---

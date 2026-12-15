@@ -8,7 +8,7 @@ The decisions Q1–Q6 are in `aidlc-docs/construction/plans/u5-planning-nfr-requ
   - It is measured by a test against a full-size roster of about 4,000 courses, with `FakeModelGateway` answering immediately.
   - A cold roster cache can add up to 3 s (NFR-C5-P2), which is outside this target.
   - The 2 s fits well within the 15 s that U4's budget leaves for non-model work (NFR-U4-1). (Q1)
-- **NFR-U5-P2 · The deadline and the save reserve.** U6 passes each model-backed method an absolute monotonic deadline of **request start + 60 s** (NFR-1.1).
+- **NFR-U5-P2 · The deadline and the save reserve.** U6 passes each model-backed method an absolute monotonic deadline of **request start + 55 s** (55 s since U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off; NFR-1.1 still holds).
   - U5 builds the turn's single `TurnBudget` with a model deadline **3 s earlier** (`SAVE_RESERVE = 3 s`). That leaves time for the save, whose statement limit is 2 s (U1-NFR-T2), and for the reply.
   - Once the model work has returned, U5 always finishes the save and builds the reply. It doesn't check the deadline again.
   - If less than the reserve is left when a model-backed method starts, U4's budget fails fast with `ModelUnavailable` and nothing is saved (BR-TX-3). (Q2)
@@ -72,7 +72,7 @@ The decisions Q1–Q6 are in `aidlc-docs/construction/plans/u5-planning-nfr-requ
 
 ## Handoffs to other owners
 
-- **U6 (Uday, tools and handler):** sets the deadline at request start + 60 s, using the monotonic clock, and passes it to the model-backed S2, S3 and S4 methods.
+- **U6 (Uday, tools and handler):** sets the deadline at request start + 55 s (55 s since U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off; NFR-1.1 still holds), using the monotonic clock, and passes it to the model-backed S2, S3 and S4 methods.
 - **U6 (Aditya, infrastructure):** the MCP Lambda's timeout must be above 60 s so the deadline is reached first. The exact value is set in U6 Infrastructure Design.
 
 ## Extension applicability

@@ -59,7 +59,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U5 Planning (owner: Uday Tyagi; branch `u5-planning`)
 - [x] FD (approved 2026-12-15, in `u5-planning/functional-design/`)  - [x] NFR-R (approved 2026-12-15, in `u5-planning/nfr-requirements/`)  - [x] NFR-D (approved 2026-12-15, in `u5-planning/nfr-design/`)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-15, PR #18)
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
+- [ ] FD (SKIP)  - [ ] NFR-R (tools and handler: answers Q1-Q8 recorded 2026-12-15, awaiting approval; in `u6-mcp-server/nfr-requirements/`)  - [ ] NFR-D  - [ ] ID (Aditya)  - [ ] CG
 #### U7 Admin CLI (owner: Saksham Diwan)
 - [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Part A local mode, Steps 1-10, done and pushed 2026-12-14; Part B, Steps 11-16, next; plan in `plans/u7-admin-cli-code-generation-plan.md`)
 #### U8 Benchmark (owner: Uday Tyagi)

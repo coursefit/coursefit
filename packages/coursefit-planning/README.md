@@ -22,14 +22,14 @@ from coursefit_planning import PlanningInputError, PlanningServices
 services = PlanningServices.build(plans, roster, catalog, gateway)
 
 # In each model-backed tool (say, get_recommendations, select_course, remove_course):
-deadline = time.monotonic() + 60  # taken when the tool call starts (NFR-1.1)
+deadline = time.monotonic() + 55  # taken when the tool call starts (U6 NFR-R Q2)
 turn = await services.conversation.say(client_id, say_input, deadline=deadline)
 
 # Once, with U1's error registry:
 register_error(PlanningInputError, ErrorCode.INVALID_INPUT, lambda e: e.public_message)
 ```
 
-- **Deadline.** U5 gives U4 a model deadline 3 s earlier than yours (`SAVE_RESERVE`), so the save and the reply always fit. Keep the MCP Lambda's timeout above 60 s.
+- **Deadline.** U5 gives U4 a model deadline 3 s earlier than yours (`SAVE_RESERVE`), so the save and the reply always fit. U6 uses 55 s so the reply arrives before a 60 s host cut-off (U6 NFR Requirements Q2). Keep the MCP Lambda's timeout above 60 s (U6 asks for 90 s).
 - **Errors.**
   - U5 raises only `PlanningInputError` subclasses: `RequirementNotSupported`, `GoalBelowSelections` and `BusyBlocksOutsideTerm`. Their `public_message` is at most 300 characters and never contains student text.
   - These pass through with their existing mappings:

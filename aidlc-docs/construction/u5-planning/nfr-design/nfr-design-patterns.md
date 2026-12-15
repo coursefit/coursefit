@@ -4,7 +4,7 @@ Decisions Q1–Q6 are in `aidlc-docs/construction/plans/u5-planning-nfr-design-p
 
 ## 1. Deadline and save reserve (NFR-U5-P2)
 
-- U6 computes `deadline = time.monotonic() + 60.0` when the tool call starts. It passes the result to `say`, `get_recommendations`, `select_course` and `remove_course`.
+- U6 computes `deadline = time.monotonic() + 55.0` when the tool call starts (55 s since U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off; NFR-1.1 still holds). It passes the result to `say`, `get_recommendations`, `select_course` and `remove_course`.
 - Each of these methods builds **one** budget per request: `TurnBudget(deadline=deadline - SAVE_RESERVE, clock=self._clock)`. `SAVE_RESERVE = 3.0` is a module constant in `coursefit_planning`, not a setting (Q6).
   - U8 controls time only through the deadline it passes.
   - The same budget goes to `interpret`, `decide_next`, `follow_up` and `recommend` in that request (BR-TURN-5).

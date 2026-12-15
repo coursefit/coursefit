@@ -320,7 +320,7 @@ def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys
 
 ## S1–S4 — Planning Services (U5)
 
-> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
+> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 55 s; changed from 60 s by U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
 
 ```python
 # coursefit_planning
