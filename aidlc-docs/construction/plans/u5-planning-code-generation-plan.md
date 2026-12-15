@@ -124,7 +124,7 @@ packages/coursefit-planning/
     - remove
     - U3 errors pass through with nothing saved
     - warnings stay on and picks are never dropped (Q7)
-- [ ] **Step 9. Wiring and exports.**
+- [x] **Step 9. Wiring and exports.**
   - `PlanningServices.build(plans, roster, catalog, gateway, *, clock=time.monotonic)`, and the package's `__all__`.
   - Test: the build wires one gateway into both U4 objects.
 - [ ] **Step 10. Postgres fixture and support** (NFR Design §6.1).
