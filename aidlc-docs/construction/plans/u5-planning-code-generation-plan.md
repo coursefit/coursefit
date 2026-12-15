@@ -148,10 +148,10 @@ packages/coursefit-planning/
     - the U6 wiring: build once per instance, deadline = `monotonic() + 60`, register `PlanningInputError`
     - U8 usage
     - how to run the tests
-- [ ] **Step 16. Full verification.**
+- [x] **Step 16. Full verification.** Results (2026-12-15): lock and sync OK with uv 0.11.32; ruff and format pass (191 files); strict mypy has no issues (187 files); pip-audit finds no known vulnerabilities; catalog check `ok`; whole-workspace pytest under the `ci` profile with Postgres: **851 passed**. Speed: results `say` about 0.01 s, tenth `select_course` about 0.03 s (limit 2 s). Details in `u5-planning/code/code-summary.md`.
   - `uv lock --check`, `uv sync --locked --all-packages`, ruff, ruff format, strict mypy (CI list plus U5), the whole-workspace `pytest` (`ci` profile, `CI=1`, Postgres) and pip-audit.
   - Record the results and the measured speed in this plan.
-- [ ] **Step 17. Code summary and checks.**
+- [x] **Step 17. Code summary and checks.**
   - Write `aidlc-docs/construction/u5-planning/code/code-summary.md`: files, verification, decisions, notes for U6 and U8, and open items.
   - Run the Rule 1 check and propose which story criteria to tick.
   - Check extension compliance and update `aidlc-state.md`.

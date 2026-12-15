@@ -1844,3 +1844,11 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 4-7
 
 ---
+
+## U5 Planning - Code Generation Steps 8-17 and completion
+**Timestamp**: 2026-12-15T03:16:50Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Steps 8-15: S4 SelectionService, PlanningServices wiring and exports, the u5_db.py Postgres fixture (pushed at the Step 10 checkpoint), the S1-S10 scenarios on Postgres, concurrency tests with two sessions (one say wins and the other gets VersionConflict; a selection saved during a say wins), the 3 s reserve test (exactly 27 s for a 30 s caller deadline; fail-fast saves nothing), the no-logging tests, properties P-U5-1 to 6, the speed test (4,000 courses: results say about 0.01 s, tenth select about 0.03 s), and the README. Step 16: lock and sync OK (uv 0.11.32), ruff and format pass, strict mypy clean (187 files), pip-audit clean, catalog check ok, whole-workspace pytest under the ci profile with Postgres: 851 passed. Step 17: wrote u5-planning/code/code-summary.md. Findings while testing, with no design change: an override with holds=False excludes the course while holds=True keeps the assumption (S8 tests holds=False); U0's busy_sets strategy can produce a dated block that falls on Jan 24 in New York time, which BR-BUSY-3 correctly rejects, so U5 properties filter it (a note for Aryan). Rule 1: no requirement or story text changes; U5 story criteria have no checkboxes to tick. Extensions: Security Baseline SECURITY-03/14 (no-logging tests), 05, 08 (ownership tests on every method), 09/15, 10 (no new dependency; pip-audit clean) and 11 compliant; 01, 06, 07 and 12 N/A (U1/U6). PBT Partial: PBT-02 (U0 round trip covers I-U0-1), PBT-03, 07, 08 and 09 met. Resiliency disabled, skipped. Presented the Code Generation completion message."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2 complete (Steps 8-17)
+
+---
