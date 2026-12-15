@@ -5,10 +5,10 @@ term-window test (BR-BUSY-3), selection warnings (BR-WARN) and note merging (BR-
 Nothing here logs (BR-ERR-3, NFR-U5-S2).
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
-from typing import Literal
+from typing import Literal, cast
 
 from coursefit_contracts import (
     AckTurn,
@@ -21,7 +21,6 @@ from coursefit_contracts import (
     ResultsTurn,
     SectionCombination,
     Selection,
-    TurnResult,
     WeeklyBlock,
 )
 from coursefit_contracts.ids import ClientId, PlanId
@@ -31,6 +30,7 @@ from coursefit_cornell.roster import RosterRepository
 from coursefit_planning.errors import RequirementNotSupported
 from coursefit_platform import NotFound
 from coursefit_platform.plans import PlanRepository
+from coursefit_recommend import TurnBudget
 from coursefit_schedule import SP27_CALENDAR, selection_conflicts
 
 MAX_NOTES = 10
@@ -206,29 +206,32 @@ def merge_notes(notes: Iterable[str], warnings: Sequence[str] = ()) -> tuple[str
     return (*head, f"{hidden} more selected {noun} attention.")
 
 
-def add_notes(
-    turn: TurnResult, notes: Iterable[str] = (), warnings: Sequence[SelectionWarning] = ()
-) -> TurnResult:
+def add_notes[T: QuestionTurn | ResultsTurn | ConflictTurn | AckTurn](
+    turn: T, notes: Iterable[str] = (), warnings: Sequence[SelectionWarning] = ()
+) -> T:
     """Put the turn's own notes first, then ``notes``, then warnings (BR-NOTE-1, BR-WARN-4)."""
     texts = [w.note for w in warnings]
     if isinstance(turn, ConflictTurn):
-        return _with(turn, "suggestions", merge_notes((*turn.suggestions, *notes), texts))
-    if isinstance(turn, QuestionTurn):
+        field, own = "suggestions", [*turn.suggestions, *notes]
+    elif isinstance(turn, QuestionTurn):
         # The question itself is never repeated as a note (a clarification is both).
         question = turn.question.strip().casefold()
+        field = "interpretation_notes"
         own = [n for n in (*turn.interpretation_notes, *notes) if n.strip().casefold() != question]
-        return _with(turn, "interpretation_notes", merge_notes(own, texts))
-    if isinstance(turn, ResultsTurn):
-        merged = merge_notes((*turn.interpretation_notes, *notes), texts)
-        return _with(turn, "interpretation_notes", merged)
-    if isinstance(turn, AckTurn):
-        merged = merge_notes((*turn.interpretation_notes, *notes), texts)
-        return _with(turn, "interpretation_notes", merged)
-    raise TypeError(f"unknown turn {type(turn).__name__}")
+    else:
+        field, own = "interpretation_notes", [*turn.interpretation_notes, *notes]
+    # A validated copy: model_copy would skip U0's checks.
+    return cast(T, type(turn).model_validate({**turn.model_dump(), field: merge_notes(own, texts)}))
 
 
-def _with[T: (QuestionTurn, ResultsTurn, ConflictTurn, AckTurn)](
-    turn: T, field: str, notes: tuple[str, ...]
-) -> T:
-    """A validated copy (``model_copy`` would skip U0's checks)."""
-    return type(turn).model_validate({**turn.model_dump(), field: notes})
+# ---------------------------------------------------------------- the turn budget (NFR-U5-P2)
+
+SAVE_RESERVE = 3.0
+"""Seconds kept after model work for the save and the reply (NFR Design Q6: a constant)."""
+
+Clock = Callable[[], float]
+
+
+def new_budget(deadline: float, clock: Clock) -> TurnBudget:
+    """The one budget for a request: U4 must finish 3 s before the caller's deadline."""
+    return TurnBudget(deadline=deadline - SAVE_RESERVE, clock=clock)

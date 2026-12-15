@@ -103,7 +103,7 @@ packages/coursefit-planning/
     - busy blocks replaced or rejected, with the wrong-year case (Q8)
     - list, get and end
     - another client's plan gives `NotFound` on every method
-- [ ] **Step 6. S3 `RecommendationService`** (US-3.3, US-4.1, US-4.3, US-4.6; BR-REC, BR-REQ).
+- [x] **Step 6. S3 `RecommendationService`** (US-3.3, US-4.1, US-4.3, US-4.6; BR-REC, BR-REQ).
   - `get_recommendations` (read only), `list_section_options` (passes through `FeasibleSet`), and `shortlist`.
   - Tests:
     - the US-3.3 note when nothing has been answered
