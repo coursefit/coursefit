@@ -87,7 +87,7 @@ packages/coursefit-planning/
     - no gateway call is made
     - no requirement gives `()`
     - an unsupported requirement raises `UnsupportedRequirement`
-- [ ] **Step 4. Errors and shared helpers** (FD §4, §6; BR-TX, BR-BUSY-3, BR-NOTE, BR-WARN).
+- [x] **Step 4. Errors and shared helpers** (FD §4, §6; BR-TX, BR-BUSY-3, BR-NOTE, BR-WARN).
   - `errors.py`, `SAVE_RESERVE = 3.0`, and `_shared.py`.
   - Tests:
     - message templates stay at or under 300 characters and contain no student text
