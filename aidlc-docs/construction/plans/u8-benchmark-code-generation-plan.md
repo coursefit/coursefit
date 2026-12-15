@@ -71,14 +71,15 @@ benchmark/
 
 ## Steps
 
-- [ ] **Step 1. Skeleton.**
+- [x] **Step 1. Skeleton.**
   - Create `apps/benchmark`: `pyproject.toml` with the workspace dependencies contracts, platform, cornell, schedule, recommend and planning, plus httpx, Pydantic and PyYAML (all already in the lock, NFR-U8-S5); script `coursefit-bench`; `py.typed`; empty `__init__`.
   - Root: add to the dev group, the uv sources, `mypy_path` and pytest `pythonpath`; add `apps/benchmark` to the CI mypy step; add `benchmark/results/` to `.gitignore`. Run `uv lock`.
   - Check: `uv run python -c "import coursefit_bench"` and `uv lock --check` shows no new third-party package.
-- [ ] **Step 2. Snapshot** (CG Q1, Q2; NFR-U8-S3).
+- [x] **Step 2. Snapshot** (CG Q1, Q2; NFR-U8-S3).
   - `errors.py`, and `snapshot.py`: `load_snapshot(path) -> (courses, sha256)` raises `SnapshotError` for a missing file or invalid `Course` JSON; `build_snapshot(subjects, term, out)` uses C5's `RosterClient.search_classes` and `map_class`, skips classes C5 skips, sorts by course ID, and refuses to overwrite without `--force`.
   - Tests (respx, no network): mapping output loads back through `load_snapshot`; bad JSON and a missing file give `SnapshotError`; no overwrite.
   - **Network, once:** run `coursefit-bench snapshot` for INFO, CS, STSCI, COMM, ORIE (about 5 requests at one per second), write `benchmark/data/roster-SP27.json`, record the course count and hash here.
+  - **Result (2026-12-15):** 5 requests, 304 classes fetched, 304 courses, 0 skipped (COMM 36, CS 99, INFO 72, ORIE 50, STSCI 47); 556 KB; SHA-256 `436f3ba7fad8d93278d228f9122e8518c3dc4cf965b47932c73d6b5795c80b46`.
 - [ ] **Step 3. Scenario models and loader** (BR-SCN-1, 2, 4, 5; NFR-U8-S3).
   - Pydantic models that forbid extra fields; `goal` and `busy` validated with U0 `StartPlanInput` and `SetBusyBlocksInput`; `yaml.safe_load`; IDs match file names; unknown `--scenarios` ID is an error. `ScenarioError` names the file and field, never the content.
   - Tests: valid file, unknown field, bad busy block, ID mismatch, too many messages, answer over 2,000 characters.
