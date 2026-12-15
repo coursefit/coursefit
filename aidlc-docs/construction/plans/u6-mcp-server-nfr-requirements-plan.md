@@ -35,7 +35,9 @@
 - [x] 4. Write `u6-mcp-server/nfr-requirements/nfr-requirements.md` and `tech-stack-decisions.md`, including a handoff list for Aditya.
 - [x] 5. Rule 1 impact check (requirements.md, stories.md), and update other docs if needed (U1 T-3 confirmation, component-methods.md).
 - [x] 6. Extension compliance check, then present the completion message.
-- [ ] 7. Record approval and update aidlc-state.md.
+- [x] 7. Record approval and update aidlc-state.md.
+
+**Approval** (2026-12-15): Continue to Next Stage. The NFR requirements match the Q1–Q8 answers. Rule 1 follow-ups approved: NFR-2.3 gains the local-mode sentence, and a host check against local mode counts for US-6.1.
 
 **Answers** (2026-12-15): Q1 A plus a local run mode, Q2 A, Q3 B, Q4 A, Q5 A, Q6 A, Q7 A, Q8 A. The user gave reasons in chat. Q8 was asked as a follow-up to Q1's local mode.
 

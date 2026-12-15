@@ -68,7 +68,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
   - **P-U6-1 Safe reply:** any request body yields a well-formed HTTP response whose content is a valid MCP reply or a `ToolError`, with no stack trace, file path or exception text.
   - **P-U6-2 No cross-client access:** a call by one client on another client's plan returns `not_found` and leaves the plan and its version unchanged.
   - P-U6-2 uses Postgres and U1's database-backed counts (25 in dev, 50 in CI). P-U6-1 is pure and uses U0's profile counts. Failing seeds are printed and replayable (PBT-08).
-- **NFR-U6-T3 · Host verification.** It is done by hand and recorded in the code summary, in Claude Desktop and in Claude Code or Codex (NFR-5.2). The deployed URL is preferred, and local mode is the fallback.
+- **NFR-U6-T3 · Host verification.** It is done by hand and recorded in the code summary, in Claude Desktop and in Claude Code or Codex (NFR-5.2). The deployed URL is preferred, and a check against local mode also counts for US-6.1 (approved 2026-12-15).
 
 ## 7. Maintainability
 

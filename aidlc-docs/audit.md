@@ -1892,3 +1892,11 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements Steps 2-6
 
 ---
+
+## U6 MCP Server - NFR Requirements approval
+**Timestamp**: 2026-12-15T03:55:23Z
+**User Input**: "Yes to both. Add the NFR-2.3 sentence: local mode reads secrets from the developer's own environment, binds only to 127.0.0.1, and is never deployed, which keeps the requirements accurate. And yes, a host check against local mode counts for US-6.1, because the course only requires the product to run locally and this keeps the demo independent of the AWS deploy; record that in US-6.1. Then Continue to Next Stage: the NFR requirements match our Q1–Q8 answers. Commit and push all changes to u6-mcp-server before starting NFR Design."
+**AI Response**: "Rule 1 edits approved and applied: requirements.md NFR-2.3 gains the local-mode sentence; stories.md US-6.1 records that a host check against local mode counts, with the user's reason. NFR-U6-T3 updated to match. Recorded approval in the plan file and marked U6 NFR-R [x] in aidlc-state.md. Committing and pushing to u6-mcp-server, then starting NFR Design."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements approved (Step 7)
+
+---
