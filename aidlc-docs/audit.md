@@ -1974,3 +1974,10 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 8
 
 ---
+
+## U8 Benchmark - Code Generation Step 13 live run blocked
+**Timestamp**: 2026-12-15T05:53:55Z
+**AI Response**: "Ran the live benchmark (2 models x S1, S2, S7) with the key loaded from .env into the environment only. All 6 runs failed with model_unavailable on the first model call, 0 violations, exit 0. Diagnosed with 3 more single calls that logged only the attempt outcome and the provider's error text, with the key redacted: OpenRouter returned HTTP 400 because every provider (Google AI Studio, Google, Anthropic, Bedrock, Azure, Claude Platform on AWS) rejected U4's Interpretation structured-output schema as too complex. This is a U4 gateway issue (U4's live OpenRouter check was still pending), not a U8 defect. Stopped before any fix, because the fix belongs in U4 (owner Sai Vamsi Allada), and asked the user how to proceed. Key check: the key value is in no report, log or output."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; blocked on U4
+
+---

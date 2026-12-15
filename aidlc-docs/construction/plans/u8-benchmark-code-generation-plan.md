@@ -118,6 +118,7 @@ benchmark/
   - Load `.env` into the shell environment without printing it, then `uv run coursefit-bench run` with the defaults: 2 models × 3 scenarios = 6 runs, cap $5.
   - Check the report: at least two models, zero violations. If a violation or a setup problem shows up, stop and report it before any rerun.
   - Search the results folder for the key value (must be absent), then commit the report with `git add -f` (NFR-U8-D1). Record the cost, latencies and outcome here.
+  - **Attempt 1 (2026-12-15T05:51:54Z): blocked by U4, not a U8 defect.** All 6 runs ended `failed` (`model_unavailable`) on their first model call, with 0 violations. Diagnosis (3 more single calls, attempt outcome and provider error text only): every provider returned HTTP 400 for U4's `interpret` structured-output schema. Google said "too many states for serving", and Anthropic, Bedrock and Azure said "Schema is too complex." The `Interpretation` JSON schema is about 3.8 KB, with 10 `anyOf`, 10 `maxItems`, 9 `maxLength`, 2 `pattern`, 3 `format` and 2 min/max bounds. U4's code summary notes that live OpenRouter verification was never run. Rejected requests reported no cost. The failed report stays git-ignored. Waiting for the user's decision on the U4 fix.
 - [ ] **Step 14. Code summary and wrap-up.**
   - Write `aidlc-docs/construction/u8-benchmark/code/code-summary.md`: files, verification, the live-run results and the committed report's path, decisions, open items.
   - Rule 1 check and propose which US-7.6 criteria to tick. Extension compliance. Update `aidlc-state.md`.
