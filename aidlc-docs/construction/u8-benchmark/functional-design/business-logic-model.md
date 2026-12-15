@@ -10,6 +10,11 @@ coursefit-bench run [--models M1,M2] [--scenarios S1,S2,S7] [--snapshot benchmar
 ```
 The defaults are the two MVP models (Q1 A), all scenario files (S1, S2, S7, Q2 A) and the MVP snapshot (Q5 A). `--repeat` and `--max-cost` were added in NFR Requirements (NFR-U8-R2, NFR-U8-C1). It needs `OPENROUTER_API_KEY` and nothing else: no database and no AWS.
 
+```text
+coursefit-bench snapshot [--subjects INFO,CS,STSCI,COMM,ORIE] [--out benchmark/data/roster-SP27.json]
+```
+Run once to build the snapshot file (CG Q1 and Q2). It uses C5's `RosterClient` and `map_class`, needs network access but no key, and refuses to overwrite an existing file unless `--force` is given. `run` never touches the network except for model calls.
+
 ## 2. Pipeline
 
 ```text

@@ -12,6 +12,7 @@ U8 uses only what the workspace already has. No new third-party dependencies (NF
 | Services and data | U5 `PlanningServices.build`, U1 `InMemoryPlanRepository`, U2 `InMemoryRosterRepository` and `RuleCatalog` | No database (FD Q5). |
 | Constraint check | U3 `blocked_time` and `check_combination` with `SP27_CALENDAR` | The same check as U5's scenario tests (BR-CHK-1). |
 | Timing | `time.perf_counter` for latency, `time.monotonic` for deadlines | A monotonic clock, unaffected by changes to the system clock. |
+| Roster snapshot | C5 `RosterClient` and `map_class`, through `coursefit-bench snapshot` | Reuses U2's client, rate limit and field mapping; no new client (CG Q1). Run once; the file is committed. |
 | Hashes and provenance | `hashlib.sha256`; `git rev-parse HEAD` and `git status --porcelain` through `subprocess` with fixed arguments, without a shell | Recorded per report (NFR-U8-R3). If git is unavailable, the report records `unknown` and still runs. |
 | Report | `report.json` from Pydantic; `report.md` built with plain string formatting | No templating dependency. |
 | Logging | U1 `get_logger` (structured JSON, allowed fields) | NFR-U8-S4. |

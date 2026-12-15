@@ -368,6 +368,9 @@ async def run_scenario(scenario: Scenario, model_id: str, responder: ProfileResp
 async def run_benchmark(models: list[str], scenarios: list[Scenario], *,
                         snapshot: Path) -> BenchmarkReport                 # fallback disabled; in-memory plans
 def check_hard_constraints(record: RunRecord, plan: Plan) -> list[Violation]   # U3 check on the stored plan
+async def build_snapshot(subjects: list[str], *, term: str, out: Path) -> int   # C5 RosterClient + map_class; returns course count
 ```
 
 *(U8 FD, 2026-12-15: the responder is synchronous and returns which keyword matched (Q3 A). `run_scenario` takes the shared roster snapshot (Q5 A) and the per-model gateway. `check_hard_constraints` needs the stored plan for its busy blocks and constraints. Types are in `construction/u8-benchmark/functional-design/domain-entities.md`.)*
+
+*(U8 CG, 2026-12-15: `build_snapshot` added. It fetches the snapshot file once with C5's client (CG Q1 and Q2), because U2's saved fixtures are too small.)*

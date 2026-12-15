@@ -44,7 +44,7 @@ The MVP defaults are `google/gemini-3.1-flash-lite` and `anthropic/claude-sonnet
 | `start`, `end`, `time` | time or null | Compared with the stored constraint's fields. Null means "don't compare". |
 
 ### `RosterSnapshotFile`
-A JSON array of U0 `Course` records for SP27, loaded into `InMemoryRosterRepository` (Q5 A). The MVP file is `benchmark/data/roster-SP27.json`. It is built offline from U2's saved INFO and BIOG roster responses through U2's own field mapping, so every run sees the same courses. U7's `roster snapshot` writes to Postgres, not a file, so it isn't the source.
+A JSON array of U0 `Course` records for SP27, loaded into `InMemoryRosterRepository` (Q5 A). The MVP file is `benchmark/data/roster-SP27.json`. It is fetched once from Cornell's public Class Roster API for the subjects INFO, CS, STSCI, COMM and ORIE, with C5's existing `RosterClient` (one request per second) and `map_class`, by the `coursefit-bench snapshot` command. The file is committed, so every run sees the same courses and runs stay offline. *(Changed in Code Generation, 2026-12-15, CG Q1 and Q2: U2's saved fixtures hold only 11 classes, none data-related, too few for the S1 and S7 expected-course checks.)* U7's `roster snapshot` writes to Postgres, not a file, so it isn't the source.
 
 ## 2. Collaborators
 

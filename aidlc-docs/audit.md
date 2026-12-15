@@ -1926,3 +1926,37 @@ continue"
 **Context**: CONSTRUCTION - U8 Benchmark, NFR Requirements approved; next Code Generation (not started)
 
 ---
+
+## U8 Benchmark - Code Generation start
+**Timestamp**: 2026-12-15T05:05:00Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U8 Benchmark, and start Code Generation. Please ask any questions you have before proceeding."
+**AI Response**: "Started U8 Code Generation Part 1 (Planning). Loaded code-generation.md, the U8 FD and NFR artifacts and plans, the U5 code generation plan as a template, and the upstream interfaces (U4 OpenRouterGateway and AttemptUsage, U5 PlanningServices.build, U3 blocked_time and check_combination, U2 InMemoryRosterRepository, RosterClient and map_class, U0 turn types). Found that U2's saved roster fixtures hold only 11 classes (4 INFO, 1 BIOG), none data-related, which is too few for the S1 and S7 expected-course checks planned in FD Q5. Asked the user about the snapshot source, its subjects, the PR timing and the live run before writing the plan."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; questions asked in chat
+
+---
+
+## U8 Benchmark - Code Generation question answers
+**Timestamp**: 2026-12-15T05:26:09Z
+**User Input**: "Q1 (snapshot source): Fetch a small Spring 2027 snapshot (INFO, CS, STSCI, COMM, ORIE) once with C5's existing RosterClient and map_class, and save it as a JSON file under benchmark/. Don't write a new client. Reason: 11 fixture classes are too few to show relevance differences; the roster API is public and needs no key, and a saved file keeps the benchmark offline and repeatable per FD Q5.
+Q2 (subjects): INFO, CS, STSCI, COMM, ORIE  is good. These cover the data, tech and communication interests in S1, S2 and S7, so the expected-course checks have real matches, while keeping the snapshot small and the fetch quick at one request per second.
+Q3 (PR timing): 1 in the end. U8 changes no other owner's package, so an early draft PR gives reviewers nothing to do. One PR after the full verification is simpler, and teammates review it once.
+Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in coursefit/.env as OPENROUTER_API_KEY (git-ignored). Load it from there when running, and never print, log or commit it. Run the six live runs and commit the one report we use to choose the demo model, as decided in NFR Q4."
+**AI Response**: "Recorded Q1 A, Q2 D (INFO, CS, STSCI, COMM, ORIE), Q3 A, Q4 A with reasons. Rule 2: updated domain-entities.md (RosterSnapshotFile), business-logic-model.md §1 (new coursefit-bench snapshot command), the FD plan's design notes, tech-stack-decisions.md, and component-methods.md C14 (build_snapshot). Rule 1: no requirement or story impact (FR-9.1 and US-7.6 don't name the data source). The code reads OPENROUTER_API_KEY from the environment only; for the live run the shell loads .env without printing it. Wrote aidlc-docs/construction/plans/u8-benchmark-code-generation-plan.md (14 steps)."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; plan written
+
+---
+
+## U8 Benchmark - Code Generation plan approval prompt
+**Timestamp**: 2026-12-15T05:26:09Z
+**AI Response**: "Presented the U8 code generation plan (aidlc-docs/construction/plans/u8-benchmark-code-generation-plan.md) and asked for approval, with a reason, before any code is generated."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; awaiting plan approval
+
+---
+
+## U8 Benchmark - Code Generation plan approval
+**Timestamp**: 2026-12-15T05:27:15Z
+**User Input**: "Approve the code generation plan. It covers every design decision, keeps code in apps/benchmark/ and benchmark/, reuses U2's roster client instead of writing a new one, and the live run is capped at $5 with a check that the key never appears in results. Stop and tell me if the live run finds a violation."
+**AI Response**: "Recorded plan approval with the user's reason. Started Code Generation Part 2 at Step 1. Will stop and report if the live run (Step 13) finds a violation."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1 approved; Part 2 started
+
+---

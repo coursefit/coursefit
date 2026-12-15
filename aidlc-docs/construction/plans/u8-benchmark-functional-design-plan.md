@@ -121,5 +121,5 @@ D) Other (describe after the answer tag).
 
 ## Design notes
 
-- The roster snapshot file is built from U2's saved INFO and BIOG roster responses (the fallback named in Q5), because U7's `roster snapshot` writes to Postgres rather than to a file.
+- The roster snapshot file is built from U2's saved INFO and BIOG roster responses (the fallback named in Q5), because U7's `roster snapshot` writes to Postgres rather than to a file. *Superseded in Code Generation (2026-12-15, CG Q1 and Q2): those fixtures hold only 11 classes, so the snapshot is fetched once for INFO, CS, STSCI, COMM and ORIE with C5's `RosterClient` and saved as a file.*
 - S7's scripted correction is "until 2pm" rather than the US-2.5 example "until 5pm", so the expected-course check has Friday mid-afternoon sections to find. The behavior tested is the same.
