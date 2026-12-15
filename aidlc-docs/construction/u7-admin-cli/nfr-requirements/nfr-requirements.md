@@ -22,7 +22,7 @@ IDs use the prefix `U7-NFR-`. "Q" numbers refer to `aidlc-docs/construction/plan
 | ID | Requirement | Source |
 |---|---|---|
 | U7-NFR-S1 | **The key path.** The plaintext key exists in exactly three places, all transient: the admin Lambda's memory, the invoke response (TLS, inside the AWS SDK), and the CLI's stdout. The handler never logs the event or the response. U1's `key_issued` event logs the client ID only. | FD KEY-1, U1-NFR-S7, S8, SECURITY-03 |
-| U7-NFR-S2 | **No SDK retry on `keys.issue`.** The admin invoke for `keys issue` uses a client with retries off (`max_attempts=1`). A retried invoke could create a second client whose key nobody receives. `keys revoke` and `keys list` are idempotent, so they keep the SDK's default retries. | Q1 A |
+| U7-NFR-S2 | **No SDK retry on `keys.issue`.** The admin invoke for `keys issue` uses a client with retries off: botocore `retries={"total_max_attempts": 1}`. A retried invoke could create a second client whose key nobody receives. `keys revoke` and `keys list` are idempotent, so they keep the SDK's default retries. *(Corrected 2026-12-14 in Code Generation Step 12, Rule 2. The earlier text said `max_attempts=1`, but botocore counts `max_attempts` as retries after the first attempt, so that setting allows one retry. `total_max_attempts` counts the first attempt, so `1` means no retry. An explicit client `Config` also overrides `AWS_MAX_ATTEMPTS` in the operator's environment. The admin clients use `read_timeout=75` s and `connect_timeout=10` s, so the CLI waits past the admin function's 1-minute timeout and does not give up while the function may still be running.)* | Q1 A |
 | U7-NFR-S3 | **The admin event is validated** in the handler with a Pydantic model (`extra="forbid"`; the `command` is one of `keys.issue`, `keys.revoke`, `keys.list`; label and UUID rules as in FD KEY-3 and KEY-4). Unknown input is rejected with `invalid_input` before any database work. | SECURITY-05 |
 | U7-NFR-S4 | **The handler's response** is `{"ok": true, "result": ...}` or `{"ok": false, "error": {"code", "message"}}`, with messages from the FD's safe error table (§7). It contains no stack trace and no library text. An unexpected exception returns `internal`. It is logged at ERROR with U1's `exception_type` and `exception_frames` only (BR-U7-ER-2, as changed in Code Generation Step 2). | FD ER-1, ER-2, SECURITY-15 |
 | U7-NFR-S5 | **Operator access.** Each teammate uses their own AWS identity (IAM Identity Center or an IAM user) with **MFA**. One managed policy grants `lambda:InvokeFunction` on the admin function and the roster-refresh function only. There are no shared operator credentials, and no access keys in the repository or in `.env` files. | Q4 A, SECURITY-06, SECURITY-12 |
@@ -39,6 +39,29 @@ IDs use the prefix `U7-NFR-`. "Q" numbers refer to `aidlc-docs/construction/plan
 | U7-NFR-R2 | **An uncertain `keys issue`.** If the invoke fails after it may have run (timeout or `FunctionError`), the CLI says so: "the key may have been created but was not received; run `keys list` and revoke any unknown client". It does not retry (S2). | Q1 A |
 | U7-NFR-R3 | **Interruption** (Ctrl-C) exits 130. Local database work rolls back (FD ER-4). In AWS mode, a request already sent runs to completion in Lambda. The same R2 message is printed for `keys issue`. | FD ER-4 |
 | U7-NFR-R4 | **One refresh at a time** in both modes: the advisory lock (C5) and the refresh Lambda's reserved concurrency 1. Cornell sees at most 1 request per second in total. | FD RS-6, FR-7.4 |
+
+### Code Generation Step 12 decisions (2026-12-14, Rule 2)
+
+These refine A6, A8, R1 and R3 without changing what they require. The code is in `coursefit_admin.transport`.
+
+- **R1, the error map.** An invoke that was rejected before it ran becomes `aws_unavailable` or `aws_access_denied`, with the AWS error code as the only message. That covers:
+  - missing or expired credentials;
+  - access denied;
+  - function not found;
+  - throttling;
+  - an endpoint that can't be reached, or a connect timeout.
+
+  An invoke that was sent but gave no usable answer may have run, so it becomes `admin_unavailable`. That covers:
+  - a read timeout or a dropped connection;
+  - any 5xx from Lambda, such as `ServiceException` or the ENI and KMS start-up errors;
+  - a `FunctionError`;
+  - a response that doesn't parse as `AdminResponse`.
+
+  `NoRegionError` and `ProfileNotFound` become `not_configured`, naming the variable. An AWS error code that isn't shaped like one prints as `Unknown`. The exception text is never used, because it can hold the caller's ARN and account ID.
+- **A6, no retry for the refresh start either.** The `Event` invoke of the refresh function also uses `total_max_attempts=1`. An accepted invoke that the SDK retried would queue a second full refresh against Cornell's API (about 174 requests). The CLI prints `started` only on HTTP 202. The log group is `/aws/lambda/<name>`, taken from the function's name. An ARN's account ID is never printed.
+- **A8, the region variable.** boto3 reads `AWS_DEFAULT_REGION`, or the region of the selected `AWS_PROFILE`. It does not read `AWS_REGION`. The README and the `not_configured` message name `AWS_DEFAULT_REGION`.
+- **R3, Ctrl-C.** The SDK call runs in a daemon thread, so Ctrl-C stops the CLI at once. With `asyncio.to_thread`, the exit would wait up to the 75 s read timeout. A request already sent still completes in Lambda. For `keys issue` the R2 hint is printed.
+- **The event the refresh function receives.** `{"term": "SP27"}`, as FD business-logic-model §4 states. U6's `roster_refresh_handler` (C12, Uday) must accept it alongside its scheduled event. This is added to §7 as an item to confirm.
 
 ## 4. Performance (Q7 A): measured once, recorded, not timed in CI
 
@@ -78,6 +101,7 @@ The results are recorded in the U7 code summary.
 | The operator IAM policy and MFA identities (S5) | Aditya | **Open: to confirm** |
 | The bundle entry point `coursefit_admin.lambda_handler.handler`, alongside the U6 handlers | Uday and Aditya (bundle), Saksham (handler) | **Open: to confirm** |
 | The roster-refresh Lambda: 0 async retries, so an operator invoke never refreshes twice (A6) | Aditya | Already in the C5 notes for U6; reconfirm |
+| `roster_refresh_handler` accepts the operator's event `{"term": "SP27"}` as well as its EventBridge schedule event (A6; added in Code Generation Step 12) | Uday | **Open: to confirm** |
 
 ## Security Baseline compliance (NFR Requirements stage)
 

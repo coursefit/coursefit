@@ -61,7 +61,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
 #### U7 Admin CLI (owner: Saksham Diwan)
-- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Part A local mode, Steps 1-10, done and pushed 2026-12-14; Part B, Steps 11-16, next; plan in `plans/u7-admin-cli-code-generation-plan.md`)
+- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Steps 1-16 done 2026-12-14; approval given on condition that PR 2 merges (user, 2026-12-14); US-7.1 ticks wait for an AWS-mode test on the real deploy, or on 2026-12-16 are ticked with a note that local mode was the verified path; Part A local mode in PR #16; Part B, the admin Lambda and AWS mode, on `u7-admin-cli-aws`, rebased into PR 2 after PR #16 merges; [code summary](construction/u7-admin-cli/code/code-summary.md); AWS-mode P3/P5 pending Aditya's deploy)
 #### U8 Benchmark (owner: Uday Tyagi)
 - [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
 

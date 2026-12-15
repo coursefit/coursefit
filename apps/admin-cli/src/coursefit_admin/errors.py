@@ -24,6 +24,7 @@ ERROR_EXITS: Final[dict[str, Exit]] = {
     "usage": Exit.USAGE,
     "invalid_label": Exit.USAGE,
     "html_must_be_a_saved_file": Exit.USAGE,
+    "invalid_input": Exit.USAGE,  # the admin handler refused the event (NFR S3)
     # configuration or environment (3)
     "not_configured": Exit.CONFIG,
     "mode_conflict": Exit.CONFIG,

@@ -302,6 +302,10 @@ coursefit-admin roster snapshot --term SP27 [--deadline-minutes 2..15]  # the U6
 def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys.issue | keys.revoke | keys.list
 # AdminEvent (extra="forbid"): {"command": "keys.issue", "label"} | {"command": "keys.revoke", "client_id"} | {"command": "keys.list"}
 # AdminResponse: {"ok": true, "result": ...} | {"ok": false, "error": {"code", "message"}}; never logged
+# Built once per instance on the first invocation (Platform + event loop), not at import (U7 CG Step 11)
+# Bad event -> {"ok": false, "error": {"code": "invalid_input"}} before any database work
+# CLI side (coursefit_admin.transport): async AdminTransport.invoke(event) -> AdminResponse (InProcessTransport | Boto3Transport);
+#   async RefreshStarter.start(term) -> StartedRefresh(request_id, log_group); Event invoke with payload {"term": "SP27"}
 ```
 
 *Updated 2026-12-14 in U7 NFR Requirements (Q1 to Q3, Rule 2):*

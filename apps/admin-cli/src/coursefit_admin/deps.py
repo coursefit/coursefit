@@ -1,4 +1,4 @@
-"""Factories for outside systems (the database; later the roster API and AWS).
+"""Factories for outside systems: the database, the roster API and the AWS Lambdas.
 
 Production defaults live here; tests pass their own ``Deps`` to ``main``. Fields are added
 by the steps that need them.
@@ -13,6 +13,12 @@ import psycopg
 
 from coursefit_admin.config import LocalMode
 from coursefit_admin.errors import AdminError
+from coursefit_admin.transport import (
+    AdminTransport,
+    Boto3RefreshStarter,
+    Boto3Transport,
+    RefreshStarter,
+)
 from coursefit_cornell.roster import (
     AdvisoryLock,
     PostgresRosterRepository,
@@ -85,3 +91,6 @@ class Deps:
     snapshot_store: Callable[[LocalMode], AbstractAsyncContextManager[SnapshotStore]] = (
         postgres_snapshot_store
     )
+    # AWS mode (NFR A1, A6): built from the function name; boto3 is imported on first use.
+    admin_transport: Callable[[str], AdminTransport] = Boto3Transport
+    refresh_starter: Callable[[str], RefreshStarter] = Boto3RefreshStarter
