@@ -117,7 +117,7 @@ packages/coursefit-planning/
     - an edit-only message gives refreshed results (Q2)
     - the assumption keys passed to `interpret` (Q1)
     - a `ModelUnavailable` at each model step saves nothing
-- [ ] **Step 8. S4 `SelectionService`** (US-5.1 to 5.4; BR-SEL, BR-WARN).
+- [x] **Step 8. S4 `SelectionService`** (US-5.1 to 5.4; BR-SEL, BR-WARN).
   - Save, then refresh, with the post-save catch, the target-met ack (Q5) and the outage ack (Q4).
   - Tests:
     - an identical repeat selection keeps the version
