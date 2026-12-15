@@ -127,7 +127,7 @@ packages/coursefit-planning/
 - [x] **Step 9. Wiring and exports.**
   - `PlanningServices.build(plans, roster, catalog, gateway, *, clock=time.monotonic)`, and the package's `__all__`.
   - Test: the build wires one gateway into both U4 objects.
-- [ ] **Step 10. Postgres fixture and support** (NFR Design §6.1).
+- [x] **Step 10. Postgres fixture and support** (NFR Design §6.1).
   - `u5_db.py` (C5 and U7 pattern, `coursefit_app` role) and `u5_support.py`.
   - Test: one smoke test that saves and loads a plan through Postgres.
 - [ ] **Step 11. Scenarios S1–S10** (U5 "Done when"), with Postgres, `FakeModelGateway`, the fixture roster and the real rule file. Each scenario asserts:
