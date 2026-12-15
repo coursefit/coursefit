@@ -77,7 +77,7 @@ All are subclasses of `PlanningInputError(Exception)`, which carries a `public_m
 | Exception | When | Example `public_message` |
 |---|---|---|
 | `RequirementNotSupported(supported_ids)` | A requested requirement, or a stored plan's requirement, isn't a verified rule (US-1.3, Q6) | `"CourseFit can't check that requirement. Supported: business-minor.finance, business-minor.statistics, .... Choose one or clear it with update_goal."` |
-| `GoalBelowSelections` | `update_goal` would make the goal smaller than the existing picks (Q9) | `"6 credits are already selected; remove a course first."` or `"INFO 2950 is selected at 4 credits, above the new per-course limit of 3; remove it first."` |
+| `GoalBelowSelections` | `update_goal` would make the goal smaller than the existing picks (Q9) | `"6 credits are already selected; remove a course first."` or `"Course 900001-1 is selected at 4 credits, above the new per-course limit of 3; remove it first."` (S1 has no roster dependency, so the course is named by its ID; decided in CG Step 5) |
 | `BusyBlocksOutsideTerm(count)` | A block lies entirely outside Spring 2027 (Q8) | `"2 busy blocks fall entirely outside Spring 2027 (Jan 25 - May 22, 2027). Check the year; nothing was changed."` |
 
 Passed through unchanged, with the mapping U1, U3 and U6 already define: `NotFound` (`not_found`), `PlanLimitReached` and `VersionConflict` (`invalid_input`, U1 FD Q10 and Q12; no retry, Q10), `InvalidSelection` (`invalid_input`), `InfeasibleSelection` (`infeasible_selection`), `SelectionNotFound` (`not_found`), `ModelUnavailable` (`model_unavailable`).

@@ -95,7 +95,7 @@ packages/coursefit-planning/
     - `add_notes` order and caps
     - warnings for a clash, a changed roster and a removed course
     - `save_if_changed` skips identical plans
-- [ ] **Step 5. S1 `PlanService`** (US-1.1, US-1.3, US-2.1, US-2.3, US-6.2, US-6.4; BR-GOAL, BR-BUSY).
+- [x] **Step 5. S1 `PlanService`** (US-1.1, US-1.3, US-2.1, US-2.3, US-6.2, US-6.4; BR-GOAL, BR-BUSY).
   - Tests run in memory, covering:
     - start
     - the goal guard (Q9)
