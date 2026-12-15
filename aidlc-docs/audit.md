@@ -1967,3 +1967,10 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 6
 
 ---
+
+## U8 Benchmark - Code Generation design note (Rule 2)
+**Timestamp**: 2026-12-15T05:39:23Z
+**AI Response**: "Step 8: clarified BR-RUN-4 in business-rules.md. A question returned on the 10th say call is not answered (no call is left to send it), so default-answer counts cover only answers sent; an AckTurn from say ends the run as no_shortlist. Rule 1: no requirement or story impact."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 8
+
+---

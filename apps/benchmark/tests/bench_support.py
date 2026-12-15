@@ -1,5 +1,7 @@
 """Shared builders for U8 tests. No network, no key, no cost (NFR-U8-M1)."""
 
+import asyncio
+from collections.abc import Callable
 from copy import deepcopy
 from decimal import Decimal
 from functools import cache
@@ -10,6 +12,10 @@ import yaml
 
 from coursefit_bench.snapshot import load_snapshot
 from coursefit_contracts import Course, Meeting, Recommendation, SectionCombination
+from coursefit_contracts._base import ContractModel
+from coursefit_recommend import AttemptUsage, ModelResult, ModelUnavailable
+from coursefit_recommend.budget import TurnBudget
+from coursefit_recommend.model_types import PromptPayload, TaskName
 from coursefit_schedule.combinations import enumerate_combinations
 
 REPO = Path(__file__).parents[3]
@@ -94,3 +100,74 @@ def timed_courses(limit: int = 40) -> list[tuple[Course, SectionCombination, Mee
         if len(found) == limit:
             break
     return found
+
+
+# ---------------------------------------------------------------- scripted model
+Reply = Callable[[TaskName, int], ContractModel | BaseException]
+OnAttempt = Callable[[TaskName, AttemptUsage], None]
+
+
+class ScriptGateway:
+    """A fake model that answers from ``reply(task, call_number)`` and reports usage.
+
+    Unlike ``FakeModelGateway``, it reports each attempt to ``on_attempt`` with a cost, so
+    cost and fallback checks can be tested. ``answered_by`` simulates another model answering.
+    """
+
+    def __init__(
+        self,
+        reply: Reply,
+        on_attempt: OnAttempt,
+        *,
+        model_id: str = "fake/model",
+        cost: float | None = 0.001,
+        answered_by: str | None = None,
+    ) -> None:
+        self._reply = reply
+        self._on_attempt = on_attempt
+        self._model = answered_by or model_id
+        self._cost = cost
+        self.calls: list[TaskName] = []
+
+    async def complete_structured[T: ContractModel](
+        self,
+        task: TaskName,
+        prompt: PromptPayload,
+        schema: type[T],
+        *,
+        budget: TurnBudget,
+        allow_fallback: bool = True,
+    ) -> ModelResult[T]:
+        self.calls.append(task)
+        response = self._reply(task, len(self.calls))
+        await asyncio.sleep(0)  # yield like a network call, so a cancellation lands here
+        failed = isinstance(response, BaseException)
+        self._on_attempt(
+            task,
+            AttemptUsage(
+                self._model,
+                "provider_error" if failed else "success",
+                1.0,
+                False,
+                100,
+                20,
+                self._cost,
+            ),
+        )
+        if isinstance(response, BaseException):
+            raise response
+        return ModelResult(schema.model_validate(response.model_dump()), self._model, 1.0)
+
+
+def scripted(*steps: tuple[TaskName, ContractModel | BaseException]) -> Reply:
+    """Replies in order; asserts the task matches. Past the end, the model is unavailable."""
+
+    def reply(task: TaskName, n: int) -> ContractModel | BaseException:
+        if n > len(steps):
+            return ModelUnavailable()
+        expected, response = steps[n - 1]
+        if expected != task:
+            raise AssertionError(f"call {n}: expected {expected}, received {task}")
+        return response
+
+    return reply

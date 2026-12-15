@@ -25,7 +25,7 @@ Types are in [domain-entities.md](domain-entities.md). Decisions refer to the [F
 - **BR-RUN-4** A run ends with one outcome:
   - `results`: the last message's interview returned a `ResultsTurn`.
   - `conflict`: it returned a `ConflictTurn`. None of the MVP scenarios expects this, so the report flags it.
-  - `no_shortlist`: 10 `say` calls in the run without results (D3).
+  - `no_shortlist`: 10 `say` calls in the run without results (D3). A question on the 10th call isn't answered, because no call is left to send the answer, so the responder's counts cover only answers actually sent. A `say` that returns an `AckTurn` (nothing to answer, no results) also ends the run as `no_shortlist`. *(Code Generation, 2026-12-15.)*
   - `failed`: an error was raised. The error code is recorded and the next run starts (D4).
   - `skipped_budget`: the spending cap was reached before the run started, so it made no model call (NFR-U8-C1).
 - **BR-RUN-5** A scenario's later messages (S7's correction) are sent only after the previous message's interview ends with results. If it ends any other way, the run stops with that outcome.
