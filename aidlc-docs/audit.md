@@ -1981,3 +1981,18 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; blocked on U4
 
 ---
+
+## U8 Benchmark - Code Generation Q5 (U4 schema fix)
+**Timestamp**: 2026-12-15T06:11:29Z
+**User Input**: "Fix in U4, own commit (Recommended)" then, asked for the reason (Rule 3): "This bug breaks every real model call, including the demo, so it has to be fixed now. Simplifying only what we send to providers, while still validating every reply locally against the full model, keeps the rules just as strict. One separate commit for Sai to review, like I-U4-1, avoids waiting on another PR."
+**AI Response**: "Recorded Q5 A with the reason. Will change U4's OpenRouterGateway to send providers a simplified JSON schema (same structure; constraint keywords and titles removed) while validating replies against the full Pydantic model, as a separate commit (I-U4-2) for Sai Vamsi Allada to review, then rerun the 6 live runs."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13
+
+---
+
+## U8 Benchmark - I-U4-2 provider schema (Rule 2)
+**Timestamp**: 2026-12-15T06:14:59Z
+**AI Response**: "Implemented I-U4-2 in packages/coursefit-recommend (Q5 A). OpenRouterGateway sends provider_schema(schema): the same structure, every field required, with titles, defaults and length, count, pattern, format and range keywords removed. Replies are still validated against the full Pydantic model. Stripping the keywords alone fixed Gemini (live S2: results in 3.2 s, $0.0019). Anthropic also needed every field required (its cap on optional fields). After that, Sonnet's interpret and expand_terms succeeded, and its rank call timed out twice at U4's 20 s attempt limit. That is a real latency result for the benchmark, so U4's budget was not changed. Added 6 U4 tests. Updated U4 logical-components.md, the U4 README, the U4 code summary and component-methods.md. Rule 1: no requirement or story impact (FR-8 and FR-9 don't specify the schema form)."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; I-U4-2 commit for Sai's review
+
+---
