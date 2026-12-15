@@ -1,0 +1,25 @@
+[project]
+name = "coursefit-planning"
+version = "0.1.0"
+description = "CourseFit planning services: plans, conversation turns, recommendations, selections"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "coursefit-contracts",
+    "coursefit-platform",
+    "coursefit-cornell",
+    "coursefit-schedule",
+    "coursefit-recommend",
+    "pydantic>=2.9,<3",
+]
+
+[tool.uv.sources]
+coursefit-contracts = { workspace = true }
+coursefit-platform = { workspace = true }
+coursefit-cornell = { workspace = true }
+coursefit-schedule = { workspace = true }
+coursefit-recommend = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"

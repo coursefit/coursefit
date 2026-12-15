@@ -89,7 +89,7 @@ Passed through unchanged, with the mapping U1, U3 and U6 already define: `NotFou
 | # | Unit (owner) | Change | Why |
 |---|---|---|---|
 | I-U0-1 | U0 (Aryan) | Add `interpretation_notes: tuple[Note, ...] = Field(default=(), max_length=10)` to `QuestionTurn`. Default empty, so existing JSON and tests still validate. | Q3: show how a constraint was read when the turn asks a follow-up (FR-3.5). |
-| I-U4-1 | U4 (Sai Vamsi) | Export `eligible_courses` (today in `coursefit_recommend.catalog`) from the `coursefit_recommend` package, or add an equivalent public `Recommender.assumption_keys(plan) -> tuple[str, ...]`. | Q1: U5 recomputes the assumption keys deterministically, with no model call. |
+| I-U4-1 | U4 (Sai Vamsi) | Add a public `async Recommender.assumption_keys(plan) -> tuple[str, ...]`: the distinct assumption keys from U4's eligibility over the plan's roster, first-seen order, at most 50, `()` with no requirement. `eligible_courses` and `EligibleCourse` stay private (decided in CG Q1, 2026-12-15). | Q1: U5 recomputes the assumption keys deterministically, with no model call. |
 
 Neither change alters existing behavior.
 
@@ -98,4 +98,4 @@ Neither change alters existing behavior.
 - Each change is its own commit, touching only the owning package and its tests: I-U0-1 in `coursefit-contracts`, I-U4-1 in `coursefit-recommend`. A commit can then be reviewed, or reverted, on its own.
 - These commits come before any U5 code that depends on them.
 - Aryan (U0) and Sai Vamsi (U4) are added as reviewers on the U5 PR, each for their own commit. The PR description names the commit for each.
-- If an owner asks for a different shape (for example `Recommender.assumption_keys(plan)` rather than exporting `eligible_courses`), the commit is changed in the PR. The U5 design docs and component-methods.md are updated first (Team Standing Rule 2).
+- If an owner asks for a different shape, the commit is changed in the PR. The U5 design docs and component-methods.md are updated first (Team Standing Rule 2).

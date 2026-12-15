@@ -35,6 +35,8 @@ dev = [
     # U7 Admin CLI: the app itself, and Lambda client types for strict mypy.
     "coursefit-admin",
     "boto3-stubs[lambda,secretsmanager]>=1.35,<2",
+    # U5 Planning: the planning services.
+    "coursefit-planning",
 ]
 
 [tool.uv.sources]
@@ -44,6 +46,7 @@ coursefit-schedule = { workspace = true }
 coursefit-cornell = { workspace = true }
 coursefit-recommend = { workspace = true }
 coursefit-admin = { workspace = true }
+coursefit-planning = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
@@ -65,10 +68,11 @@ ignore = ["E501"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src:packages/coursefit-recommend/src:apps/admin-cli/src"
+mypy_path = "packages/coursefit-contracts/src:packages/coursefit-platform/src:packages/coursefit-schedule/src:packages/coursefit-cornell/src:packages/coursefit-recommend/src:packages/coursefit-planning/src:apps/admin-cli/src"
 exclude = [
     "^packages/coursefit-cornell/tests/conftest\\.py$",
     "^apps/admin-cli/tests/conftest\\.py$",
+    "^packages/coursefit-planning/tests/conftest\\.py$",
 ]
 
 [tool.pydantic-mypy]
@@ -81,7 +85,7 @@ testpaths = ["packages", "apps", "tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 # importlib mode doesn't put test folders on sys.path; U1's and C4's tests import their
 # helper modules (u1_support, c4_support) and conftest types by name.
-pythonpath = ["packages/coursefit-platform/tests", "packages/coursefit-cornell/tests", "apps/admin-cli/tests"]
+pythonpath = ["packages/coursefit-platform/tests", "packages/coursefit-cornell/tests", "apps/admin-cli/tests", "packages/coursefit-planning/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"

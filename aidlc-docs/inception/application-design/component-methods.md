@@ -248,6 +248,7 @@ class Recommender:
     async def recommend(self, plan: Plan, *, budget: TurnBudget,
                         limit: int = 5) -> ResultsTurn | ConflictTurn
     async def section_options(self, plan: Plan, course_id: CourseId) -> FeasibleSet
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # I-U4-1 (U5 CG Q1): eligibility keys, no model call; <= 50
 # FeasibleSet includes up to 50 options and the full feasible total from U3.
 def choose_combination(combinations: Iterable[SectionCombination],
                        preferences: Preferences) -> SectionCombination
@@ -353,7 +354,7 @@ class PlanningInputError(Exception):                                       # pub
     ...                                                                    # RequirementNotSupported, GoalBelowSelections, BusyBlocksOutsideTerm
 ```
 
-U6 registers `PlanningInputError` with `register_error(PlanningInputError, ErrorCode.INVALID_INPUT, lambda e: e.public_message)`. The U1, U3 and U4 errors pass through with their existing mappings. U5 needs one addition from U4 (I-U4-1): a public way to compute a plan's eligible-course assumption keys without a model call (`eligible_courses` exported, or `Recommender.assumption_keys(plan)`), made as its own commit in the U5 PR, pending Sai's review.
+U6 registers `PlanningInputError` with `register_error(PlanningInputError, ErrorCode.INVALID_INPUT, lambda e: e.public_message)`. The U1, U3 and U4 errors pass through with their existing mappings. U5 needs one addition from U4 (I-U4-1): a public way to compute a plan's eligible-course assumption keys without a model call (`Recommender.assumption_keys(plan)`, chosen in U5 CG Q1), made as its own commit in the U5 PR, pending Sai's review.
 
 ## C14 — Benchmark Harness
 

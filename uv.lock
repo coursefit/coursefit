@@ -7,6 +7,7 @@ members = [
     "coursefit-admin",
     "coursefit-contracts",
     "coursefit-cornell",
+    "coursefit-planning",
     "coursefit-platform",
     "coursefit-recommend",
     "coursefit-schedule",
@@ -260,6 +261,29 @@ requires-dist = [
 provides-extras = ["testing"]
 
 [[package]]
+name = "coursefit-planning"
+version = "0.1.0"
+source = { editable = "packages/coursefit-planning" }
+dependencies = [
+    { name = "coursefit-contracts" },
+    { name = "coursefit-cornell" },
+    { name = "coursefit-platform" },
+    { name = "coursefit-recommend" },
+    { name = "coursefit-schedule" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "coursefit-contracts", editable = "packages/coursefit-contracts" },
+    { name = "coursefit-cornell", editable = "packages/coursefit-cornell" },
+    { name = "coursefit-platform", editable = "packages/coursefit-platform" },
+    { name = "coursefit-recommend", editable = "packages/coursefit-recommend" },
+    { name = "coursefit-schedule", editable = "packages/coursefit-schedule" },
+    { name = "pydantic", specifier = ">=2.9,<3" },
+]
+
+[[package]]
 name = "coursefit-platform"
 version = "0.1.0"
 source = { editable = "packages/coursefit-platform" }
@@ -330,6 +354,7 @@ dev = [
     { name = "coursefit-admin" },
     { name = "coursefit-contracts", extra = ["testing"] },
     { name = "coursefit-cornell", extra = ["testing"] },
+    { name = "coursefit-planning" },
     { name = "coursefit-platform" },
     { name = "coursefit-recommend" },
     { name = "coursefit-schedule", extra = ["testing"] },
@@ -352,6 +377,7 @@ dev = [
     { name = "coursefit-admin", editable = "apps/admin-cli" },
     { name = "coursefit-contracts", extras = ["testing"], editable = "packages/coursefit-contracts" },
     { name = "coursefit-cornell", extras = ["testing"], editable = "packages/coursefit-cornell" },
+    { name = "coursefit-planning", editable = "packages/coursefit-planning" },
     { name = "coursefit-platform", editable = "packages/coursefit-platform" },
     { name = "coursefit-recommend", editable = "packages/coursefit-recommend" },
     { name = "coursefit-schedule", extras = ["testing"], editable = "packages/coursefit-schedule" },

@@ -1804,3 +1804,19 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning, NFR Design approved; next stage Code Generation
 
 ---
+
+## U5 Planning - Code Generation Part 1 (planning)
+**Timestamp**: 2026-12-15T02:41:12Z
+**User Input**: "(continuing from the NFR Design approval above)"
+**AI Response**: "Committed and pushed the NFR Design changes to u5-planning (commit 1b96455). Loaded construction/code-generation.md. Checked the interfaces the plan builds on: U0 tool inputs and outputs (all present; Note is defined after QuestionTurn, so I-U0-1 moves it), U1 PlanRepository protocol, U4 exports and README (Recommender(roster, catalog, gateway), decide_next), root pyproject and CI. Created aidlc-docs/construction/plans/u5-planning-code-generation-plan.md with 17 steps (skeleton; I-U0-1 and I-U4-1 as own commits; errors and helpers; S1, S3, S2, S4; wiring; Postgres fixture; S1-S10 scenarios; concurrency, deadline and no-logging tests; properties; speed test; README; verification; code summary), story traceability, and two questions (I-U4-1 shape; when to open the PR). Asking in chat; approval of the plan is requested with the answers."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 1, Steps 1-6
+
+---
+
+## U5 Planning - Code Generation plan approval and answers
+**Timestamp**: 2026-12-15T02:48:26Z
+**User Input**: "Q1: \"One small method keeps U4's internals private and gives Sai a tiny, stable surface to review. Exporting eligible_courses would make U5 depend on U4's internal types and widen what Sai must keep stable.\" Q2: \"A draft PR after Step 3 lets Aryan and Sai review their commits in parallel while U5 is built, so review doesn't become the bottleneck at the end. We're on a tight deadline.\" Plan: \"Approve the code generation plan. It covers every design document, keeps application code in packages/coursefit-planning/, and isolates the U0 and U4 changes as separate commits for review.\""
+**AI Response**: "Recorded Q1 A (I-U4-1 is async Recommender.assumption_keys(plan) -> tuple[str, ...]) and Q2 A (draft PR after Step 3; push at Steps 10 and 16; ready after Step 17), letters recorded from the reasons, plus plan approval. Rule 2: updated BR-ASM-1, the business logic model (say step 4, helper table), domain-entities.md §5, logical-components.md and component-methods.md (C10 gains assumption_keys; S1-S4 note). Rule 1: no requirement or story names this interface, so requirements.md and stories.md are unaffected. aidlc-state.md: CG plan approved, generating. Starting Part 2 at Step 1."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 1 approved (Steps 7-9)
+
+---

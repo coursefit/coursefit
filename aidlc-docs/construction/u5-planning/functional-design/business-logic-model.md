@@ -60,7 +60,7 @@ say(client_id, req, deadline)
   1. plan   = load(client_id, req.plan_id)
   2. check_stored_requirement(plan)                                         # BR-REQ-1, before any model call
   3. budget = TurnBudget(deadline=deadline - SAVE_RESERVE)                   # one per request (BR-TURN-5)
-  4. keys   = assumption_keys(plan)                                         # BR-ASM-1: deterministic, no model
+  4. keys   = recommender.assumption_keys(plan)                             # BR-ASM-1: deterministic, no model (I-U4-1)
   5. interp = interview.interpret(plan, req.message, budget=budget, assumption_keys=keys)
   6. updated = interview.apply(plan, interp)
   7. outcome (BR-TURN-1):
@@ -190,7 +190,7 @@ Text alternative: the tool calls `select_course`. S4 loads the plan and the cour
 | `load(client_id, plan_id)` | `plans.get` or raise `NotFound` | BR-TX-2 |
 | `save_if_changed(old, new)` | `new` if `old.model_dump() == new.model_dump()`, else `plans.save(new, old.version)` | BR-TX-1, BR-TX-4 |
 | `check_stored_requirement(plan)` | `check_supported(plan.goal.requirement_id)` when set | BR-REQ-1 |
-| `assumption_keys(plan)` | distinct keys from U4 eligibility over `roster.all_courses`, at most 50 | BR-ASM-1 |
+| `recommender.assumption_keys(plan)` (U4, I-U4-1) | distinct keys from U4 eligibility over `roster.all_courses`, at most 50 | BR-ASM-1 |
 | `is_edit_only(interp)` | the definition in BR-TURN-2 | BR-TURN-2 |
 | `warnings(plan)` | `selection_conflicts` plus the roster comparison, as `SelectionWarning`s | BR-WARN-1, BR-WARN-2 |
 | `add_notes(turn, ...)` | merge, dedupe and bound the notes into the right field | BR-NOTE-1, BR-NOTE-2, BR-WARN-4 |

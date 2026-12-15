@@ -20,7 +20,7 @@ U5 adds no infrastructure: no queue, cache, circuit breaker or background job. I
 | `RosterRepository` (Postgres plus instance cache) | U2 C5 | Gives warm reads in at most 50 ms, and cache invalidation by snapshot ID. |
 | `RuleCatalog` | U2 C4 | Supported requirements, and the rules behind eligibility. |
 | `apply_selection`, `remove_selection`, `selection_conflicts`, `remaining_credits` | U3 | Pure functions. |
-| `InterviewEngine`, `Recommender`, `TurnBudget`, `eligible_courses` (I-U4-1) | U4 | Model work within the budget; deterministic eligibility. |
+| `InterviewEngine`, `Recommender` (including `assumption_keys`, I-U4-1), `TurnBudget` | U4 | Model work within the budget; deterministic eligibility. |
 | U6 error boundary and metrics | U6 and U1 | Tool latency and errors, and the version-conflict metric. U5 emits nothing itself. |
 
 ## Test-only components (in `packages/coursefit-planning/tests/`)

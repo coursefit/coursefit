@@ -50,7 +50,7 @@ Rule IDs are `BR-<area>-<n>`. "Q" refers to the answers in `aidlc-docs/construct
 
 ## Assumptions (ASM)
 
-- **BR-ASM-1 (keys passed to `interpret`; Q1)**: Before `interpret`, if the plan has a requirement, U5 loads the roster snapshot (`roster.all_courses(plan.term)`) and runs U4's deterministic eligibility for the plan (I-U4-1). It passes the distinct `Assumption.key` values found, in first-seen order and at most 50, as `assumption_keys`. With no requirement, it passes none. This makes no model call.
+- **BR-ASM-1 (keys passed to `interpret`; Q1)**: Before `interpret`, U5 calls `recommender.assumption_keys(plan)` (I-U4-1, CG Q1). U4 runs its deterministic eligibility over `roster.all_courses(plan.term)` and returns the distinct `Assumption.key` values found, in first-seen order and at most 50. U5 passes them as `assumption_keys`. With no requirement, the result is `()`. This makes no model call. An unsupported requirement raises `UnsupportedRequirement`, which BR-REQ-1 has already ruled out before this point.
 - **BR-ASM-2 (an override refreshes results)**: An accepted override is an edit (BR-TURN-2), so an override-only message produces a refreshed shortlist with the affected courses re-evaluated (FR-5.7, US-4.5, S8).
 
 ## Requirement still supported (REQ)
