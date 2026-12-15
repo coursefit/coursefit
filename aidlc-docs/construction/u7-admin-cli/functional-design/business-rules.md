@@ -23,6 +23,12 @@ Rule IDs use the prefix `BR-U7-`. "Q" numbers refer to `aidlc-docs/construction/
   - an AWS-mode `roster snapshot` without `COURSEFIT_REFRESH_FUNCTION`.
 
   All of these exit 3. The CLI never reads `COURSEFIT_DB_SECRET_ARN`; only the Lambdas do.
+
+  *Code Generation Step 13 (Rule 2):* either AWS variable (`COURSEFIT_ADMIN_FUNCTION` or `COURSEFIT_REFRESH_FUNCTION`) selects AWS mode. An operator who set only the refresh function is told `set COURSEFIT_ADMIN_FUNCTION` for `keys`, instead of being sent to local mode. The messages are:
+  - conflict: `<AWS variables set> (AWS) and <local variables set> (local) are both set; unset one mode`;
+  - neither mode: `set <COURSEFIT_ADMIN_FUNCTION or COURSEFIT_REFRESH_FUNCTION> (AWS) or COURSEFIT_DB_HOST, COURSEFIT_DB_USER, COURSEFIT_DB_PASSWORD (local)`.
+
+  Only variable names are printed. `AWS_PROFILE` and the region are read by boto3 and never echoed.
 - **BR-U7-CF-6** (NFR Q1 A): In AWS mode, the CLI never connects to the database. The `keys` commands run the same command body inside the admin Lambda, and the CLI prints the returned result exactly as local mode would. The output rules (OUT, KEY) are the same in both modes.
 - **BR-U7-CF-3**: Local mode uses `sslmode=disable` only for `localhost`, `127.0.0.1` or `::1`. Any other host uses `verify-full`. A remote database is never reached unencrypted.
 - **BR-U7-CF-4**: Configuration is read only by commands that need the database (`keys *`, `roster snapshot`). The `catalog` commands and `roster inspect-fields` run with no database variables set (Q2).
