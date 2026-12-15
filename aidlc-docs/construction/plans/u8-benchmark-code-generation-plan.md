@@ -124,7 +124,7 @@ benchmark/
     - `google/gemini-3.1-flash-lite`: S1, S2 and S7 all returned results. Shortlist latency 4.2-5.5 s (median 5.4 s). Total cost $0.0207. Expected hits 0/7. Interpretation OK false for S1 and S7.
     - `anthropic/claude-sonnet-4.6`: S2 returned results in 42.5 s. S1 failed (`model_unavailable`) after 5 questions, when `rank` hit U4's 20 s attempt limit twice. S7 reached the 10-call cap (`no_shortlist`), repeatedly asking about degree requirements, which the S7 profile has no answer for. Its cost is a lower bound, because the timed-out attempts reported none ($0.0916 for S7 alone).
     - Findings for the team: Sonnet is too slow for U4's ranking budget. Neither model's shortlists hit the expected courses. Both models asked repeated questions that the profiles answered off-topic (for example, "requirement" and "program" questions, and Gemini's Friday lunch-window question in S7). That is a profile-coverage issue (BR-RESP-3), not a model fault.
-- [ ] **Step 14. Code summary and wrap-up.**
+- [x] **Step 14. Code summary and wrap-up.** Done 2026-12-15: merged `origin/master` (PR #18 had merged), reverified with 1029 passing, wrote the code summary, and opened the PR to `master`. Rule 1: proposed US-7.6 ticks to the user (not edited).
   - Write `aidlc-docs/construction/u8-benchmark/code/code-summary.md`: files, verification, the live-run results and the committed report's path, decisions, open items.
   - Rule 1 check and propose which US-7.6 criteria to tick. Extension compliance. Update `aidlc-state.md`.
   - Push, then open one PR: to `master` if PR #18 has merged, otherwise to `u5-planning` so the diff shows only U8 (CG Q3).
