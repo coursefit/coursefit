@@ -10,5 +10,5 @@
 | Roster | U2 C5 `RosterRepository` (Postgres with an instance cache; `InMemoryRosterRepository` in tests) | Warm reads stay within 50 ms (NFR-C5-P2). |
 | Model access | U4 `Recommender` and `InterviewEngine`; `FakeModelGateway` in all automated tests | No live credentials in tests. U8 uses the real gateway. |
 | Logging and metrics | None added (Q3) | U6, U1 and U4 already cover tool, conflict and model events. |
-| Tests | pytest, pytest-asyncio, Hypothesis (shared U0 and U1 profiles), U1's disposable PostgreSQL 17 fixture | Q4 and Q5: real Postgres where saving and conflicts matter, in memory elsewhere. |
+| Tests | pytest, pytest-asyncio, Hypothesis (shared U0 and U1 profiles), a disposable PostgreSQL 17 fixture (U5's own `u5_db.py`, the C5 and U7 pattern) | Q4 and Q5: real Postgres where saving and conflicts matter, in memory elsewhere. |
 | Checks | Ruff and strict mypy | Same as the rest of the workspace. |

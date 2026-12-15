@@ -37,7 +37,7 @@ The decisions Q1–Q6 are in `aidlc-docs/construction/plans/u5-planning-nfr-requ
 ## Testing
 
 - **NFR-U5-T1 · Test layers.** (Q5)
-  - **On disposable PostgreSQL 17** through U1's test fixture, with the same roles as production (U1-NFR-Q1 and Q2):
+  - **On disposable PostgreSQL 17** with U1's migrations and the same roles as production (U1-NFR-Q1 and Q2), through U5's own fixture module `tests/u5_db.py` (NFR Design Q2):
     - the ten scenarios S1–S10
     - the version-conflict tests
     - P-U5-1 to 3

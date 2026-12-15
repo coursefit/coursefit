@@ -1771,3 +1771,36 @@ Batch 2: Q5: \"The scenarios and concurrency test need real Postgres to prove sa
 **Context**: CONSTRUCTION - U5 Planning, NFR Requirements approved; next stage NFR Design
 
 ---
+
+## U5 Planning - NFR Design start
+**Timestamp**: 2026-12-15T02:25:26Z
+**User Input**: "(continuing from the NFR Requirements approval above)"
+**AI Response**: "Committed and pushed the NFR Requirements changes to u5-planning (commit 7041a5d). Loaded construction/nfr-design.md. Reviewed the U5 NFR requirements, U4's TurnBudget (injectable clock), the gateway's fail-fast on no time, FakeModelGateway (doesn't record budgets), eligible_courses cost, and the C5 and U7 test patterns (own Postgres fixture modules; C5 speed test with ~4,000 cloned courses, best of 3, COURSEFIT_PERF_FACTOR). Found that U1's Postgres fixtures are in U1's tests/conftest.py and can't be imported by U5, so NFR-U5-T1's 'through U1's test fixture' needs a design choice (Q2). Created aidlc-docs/construction/plans/u5-planning-nfr-design-plan.md with 6 questions (eligibility twice per turn, U5 Postgres fixture, measuring 2 s, testing the 3 s reserve, the concurrency test, constant or setting) and the category evaluation (scalability, security and logical components need no question; reasons given). Asking in chat."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 1-2
+
+---
+
+## U5 Planning - NFR Design answers (Q1-Q6)
+**Timestamp**: 2026-12-15T02:34:34Z
+**User Input**: "Batch 1 (chat, AskUserQuestion): Q1: \"One extra pass over the cached roster is cheap, and the 2-second speed test will tell us if it matters. Passing results into U4 would need another interface change for Sai, so we keep the code simple and optimize only if the test fails.\" Q2: \"Following the same fixture pattern as C5 and U7 keeps U5 self-contained and needs no changes to other owners' tests. A shared helper would remove some duplication but risks breaking every unit at once this late in the project.\" Q3: \"C5's pattern already works reliably on our CI runners. Timing whole turns at realistic roster size, best of 3 with the perf factor, tests what students actually feel without maintaining many fragile per-step limits.\" Q4: \"A small wrapper inside U5's tests proves the 3-second reserve without touching U4. Changing FakeModelGateway would add to Sai's review load for a feature only this test needs right now.\"
+Batch 2: Q5: \"Two separate connections reproduce what actually happens with two Lambda instances. A shared connection serializes statements, so the test would pass without proving that version conflicts are detected.\" Q6: \"The NFR fixes the reserve at 3 seconds, and U8 already controls time through the deadline it passes. A setting would just be one more value that can drift from the documented requirement.\""
+**AI Response**: "The answers were given as reasons. Each matched exactly one option, so all six were recorded as A in the plan's [Answer] lines: eligibility runs twice, U5's own u5_db.py fixture, C5's speed-test pattern, a test-only RecordingGateway with an injectable clock, two connections for the concurrency test, and SAVE_RESERVE as a module constant."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 2-3
+
+---
+
+## U5 Planning - NFR Design artifacts, design updates and Rule 1 check
+**Timestamp**: 2026-12-15T02:34:34Z
+**User Input**: "(none; continuing from the Q1-Q6 answers)"
+**AI Response**: "Wrote u5-planning/nfr-design/nfr-design-patterns.md (deadline and reserve, load-compute-save with no open transaction, optimistic concurrency, performance, security with no U5 logging, test design: fixtures, layers, reserve test, concurrency test, speed test, properties, traceability) and logical-components.md. Interface change from Q4: S2, S3 and S4 constructors and PlanningServices.build take an optional keyword clock (default time.monotonic) passed to each TurnBudget, so tests can fix time. Recorded in domain-entities.md and component-methods.md (S1-S4 section), along with SAVE_RESERVE = 3.0 as a module constant (Q6). Corrected the approved NFR-U5-T1 and tech-stack-decisions.md wording from 'U1's test fixture' to U5's own u5_db.py (Q2), because U1's fixtures can't be imported from another package. Checked against U4's TurnBudget: remaining() is also capped by the 45 s model allowance and the 15 s ranking reserve, so the reserve test uses a 30 s caller deadline and remaining(ranking=True) to assert exactly 27 s. Rule 1 check: test and wiring details only, so requirements.md and stories.md are unaffected. Extension check: Security Baseline SECURITY-03/14 (no U5 logging, with a test), 05, 08, 09/15, 10 and 11 compliant; 01, 06, 07 and 12 N/A (U1/U6). PBT Partial: PBT-03, 07, 08 and 09 designed (section 6.6); PBT-02 N/A. Resiliency disabled, skipped. Presented the NFR Design completion message."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design, Steps 4-5
+
+---
+
+## U5 Planning - NFR Design approval
+**Timestamp**: 2026-12-15T02:39:55Z
+**User Input**: "Continue to Next Stage. The NFR design matches our Q1–Q6 answers, and correcting the fixture wording to U5's own u5_db.py keeps the docs accurate. Before starting Code Generation, commit and push all current changes to the u5-planning branch."
+**AI Response**: "Recorded approval with the user's reason. Marked plan step 6 done and U5 NFR-D [x] (approved 2026-12-15) in aidlc-state.md; Infrastructure Design stays SKIP; CG marked in progress. Committing and pushing all current changes to u5-planning before starting Code Generation."
+**Context**: CONSTRUCTION - U5 Planning, NFR Design approved; next stage Code Generation
+
+---

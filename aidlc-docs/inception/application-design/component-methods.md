@@ -319,7 +319,7 @@ def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys
 
 ## S1–S4 — Planning Services (U5)
 
-> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier so the save and the reply always fit (U5 NFR-U5-P2). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
+> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
 
 ```python
 # coursefit_planning
@@ -347,7 +347,8 @@ class SelectionService:                                                    # S4
 class PlanningServices:                                                    # wiring for U6 and U8
     @classmethod
     def build(cls, plans: PlanRepository, roster: RosterRepository, catalog: RuleCatalog,
-              gateway: ModelGateway) -> "PlanningServices"                # .plan, .conversation, .recommendation, .selection
+              gateway: ModelGateway, *, clock: Callable[[], float] = time.monotonic,
+              ) -> "PlanningServices"                                     # .plan, .conversation, .recommendation, .selection; clock for tests (U5 NFR Design Q4)
 class PlanningInputError(Exception):                                       # public_message (<= 300 chars) -> invalid_input
     ...                                                                    # RequirementNotSupported, GoalBelowSelections, BusyBlocksOutsideTerm
 ```

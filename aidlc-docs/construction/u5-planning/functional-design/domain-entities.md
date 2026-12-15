@@ -20,7 +20,7 @@ class PlanService:
 # coursefit_planning.recommendation  (S3)
 class RecommendationService:
     def __init__(self, plans: PlanRepository, roster: RosterRepository, catalog: RuleCatalog,
-                 recommender: Recommender) -> None
+                 recommender: Recommender, *, clock: Callable[[], float] = time.monotonic) -> None
     async def get_recommendations(self, client_id: ClientId, plan_id: PlanId, *,
                                   deadline: float) -> ResultsTurn | ConflictTurn
     async def list_section_options(self, client_id: ClientId, plan_id: PlanId,
@@ -31,22 +31,24 @@ class RecommendationService:
 # coursefit_planning.conversation  (S2)
 class ConversationService:
     def __init__(self, plans: PlanRepository, roster: RosterRepository, catalog: RuleCatalog,
-                 interview: InterviewEngine, recommendations: RecommendationService) -> None
+                 interview: InterviewEngine, recommendations: RecommendationService, *,
+                 clock: Callable[[], float] = time.monotonic) -> None
     async def say(self, client_id: ClientId, request: SayInput, *, deadline: float) -> TurnResult
 
 # coursefit_planning.selection  (S4)
 class SelectionService:
     def __init__(self, plans: PlanRepository, roster: RosterRepository, catalog: RuleCatalog,
-                 recommendations: RecommendationService) -> None
+                 recommendations: RecommendationService, *,
+                 clock: Callable[[], float] = time.monotonic) -> None
     async def select_course(self, client_id: ClientId, request: SelectCourseInput, *,
                             deadline: float) -> SelectionResult
     async def remove_course(self, client_id: ClientId, request: RemoveCourseInput, *,
                             deadline: float) -> SelectionResult
 ```
 
-- `deadline` is the caller's absolute **monotonic** deadline (D3). Each model-backed method builds exactly one `TurnBudget(deadline=deadline - SAVE_RESERVE)` and passes it to every U4 call in that request. `SAVE_RESERVE` is 3 s, so the save and the reply always fit after the model work (U5 NFR-U5-P2, NFR Q2).
+- `deadline` is the caller's absolute **monotonic** deadline (D3). Each model-backed method builds exactly one `TurnBudget(deadline=deadline - SAVE_RESERVE)` and passes it to every U4 call in that request. `SAVE_RESERVE = 3.0` is a module constant in `coursefit_planning`, not a setting (NFR Design Q6), so the save and the reply always fit after the model work (NFR-U5-P2). The optional `clock` is passed to every `TurnBudget` so tests can fix time (NFR Design Q4); production uses `time.monotonic`.
 - `Recommender` and `InterviewEngine` are U4 objects. Both are built with the same `ModelGateway`: `OpenRouterGateway` in production, `FakeModelGateway` in U5 and U8 tests, and a fallback-disabled gateway in U8 runs.
-- A convenience bundle `PlanningServices(plan, conversation, recommendation, selection)` plus a factory `PlanningServices.build(plans, roster, catalog, gateway)` wires the four services together for U6 and U8.
+- A convenience bundle `PlanningServices(plan, conversation, recommendation, selection)` plus a factory `PlanningServices.build(plans, roster, catalog, gateway, *, clock=time.monotonic)` wires the four services together for U6 and U8.
 
 ## 2. Upstream types U5 uses (not redefined)
 
