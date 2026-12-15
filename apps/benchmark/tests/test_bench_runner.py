@@ -6,15 +6,18 @@ properties P-U8-4 (10-call cap) and P-U8-5 (a failure doesn't stop the benchmark
 
 import asyncio
 from datetime import time
-from functools import cache
 
 import pytest
 from bench_support import (
-    RULE_FILE,
-    SHIPPED_SCENARIOS,
+    FR,
+    S1_STEPS,
     OnAttempt,
     Reply,
     ScriptGateway,
+    catalog,
+    friday,
+    rank,
+    scenarios,
     scripted,
     shipped_courses,
 )
@@ -30,77 +33,16 @@ from coursefit_bench.runner import (
     run_benchmark,
     run_scenario,
 )
-from coursefit_bench.scenarios import Scenario, load_scenarios
 from coursefit_bench.usage import UsageCollector
-from coursefit_contracts import BlockingConstraint, ConflictTurn, Course, TurnResult, Weekday
+from coursefit_contracts import BlockingConstraint, ConflictTurn, TurnResult
 from coursefit_contracts._base import ContractModel
-from coursefit_cornell.catalog import FileRuleCatalog
 from coursefit_cornell.roster import InMemoryRosterRepository
 from coursefit_recommend import ModelUnavailable
 from coursefit_recommend.model_types import (
     ConstraintProposal,
-    FollowUp,
     Interpretation,
-    RankedItem,
-    Ranking,
     SearchTerms,
     TaskName,
-)
-
-FR = Weekday.FR
-
-
-@cache
-def catalog() -> FileRuleCatalog:
-    return FileRuleCatalog.from_file(RULE_FILE)
-
-
-@cache
-def scenarios() -> dict[str, Scenario]:
-    return {s.id: s for s in load_scenarios(SHIPPED_SCENARIOS)}
-
-
-def course(code: str) -> Course:
-    subject, number = code.split()
-    return next(c for c in shipped_courses() if (c.subject, c.catalog_number) == (subject, number))
-
-
-def rank(code: str) -> Ranking:
-    target = course(code)
-    quote = " ".join(target.description.split()[:6])
-    return Ranking(
-        items=(
-            RankedItem(
-                course_id=target.id, explanation="Fits your interests.", evidence_quotes=(quote,)
-            ),
-        )
-    )
-
-
-def friday(end: time) -> ConstraintProposal:
-    return ConstraintProposal(
-        operation="add",
-        kind="blocked_time",
-        days=(FR,),
-        start=time(12),
-        end=end,
-        interpretation="Busy every Friday afternoon",
-    )
-
-
-S1_STEPS: tuple[tuple[TaskName, ContractModel | BaseException], ...] = (
-    (
-        "interpret",
-        Interpretation(
-            interests=("data",),
-            constraint_ops=(friday(time(23, 59)),),
-            notes=("Read as: busy every Friday from 12:00",),
-        ),
-    ),
-    ("follow_up", FollowUp(question="Do you prefer morning classes?", why_it_matters="Sections")),
-    ("interpret", Interpretation(answered_question=True, wants_results=True)),
-    ("expand_terms", SearchTerms(terms=("data science",))),
-    ("rank", rank("INFO 2950")),
 )
 
 

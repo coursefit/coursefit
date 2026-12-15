@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from copy import deepcopy
+from datetime import time
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -10,12 +11,23 @@ from typing import Any
 
 import yaml
 
+from coursefit_bench.scenarios import Scenario, load_scenarios
 from coursefit_bench.snapshot import load_snapshot
-from coursefit_contracts import Course, Meeting, Recommendation, SectionCombination
+from coursefit_contracts import Course, Meeting, Recommendation, SectionCombination, Weekday
 from coursefit_contracts._base import ContractModel
+from coursefit_cornell.catalog import FileRuleCatalog
 from coursefit_recommend import AttemptUsage, ModelResult, ModelUnavailable
 from coursefit_recommend.budget import TurnBudget
-from coursefit_recommend.model_types import PromptPayload, TaskName
+from coursefit_recommend.model_types import (
+    ConstraintProposal,
+    FollowUp,
+    Interpretation,
+    PromptPayload,
+    RankedItem,
+    Ranking,
+    SearchTerms,
+    TaskName,
+)
 from coursefit_schedule.combinations import enumerate_combinations
 
 REPO = Path(__file__).parents[3]
@@ -171,3 +183,63 @@ def scripted(*steps: tuple[TaskName, ContractModel | BaseException]) -> Reply:
         return response
 
     return reply
+
+
+# ---------------------------------------------------------------- shared scripts
+
+
+FR = Weekday.FR
+
+
+@cache
+def catalog() -> FileRuleCatalog:
+    return FileRuleCatalog.from_file(RULE_FILE)
+
+
+@cache
+def scenarios() -> dict[str, Scenario]:
+    return {s.id: s for s in load_scenarios(SHIPPED_SCENARIOS)}
+
+
+def course(code: str) -> Course:
+    subject, number = code.split()
+    return next(c for c in shipped_courses() if (c.subject, c.catalog_number) == (subject, number))
+
+
+def rank(code: str) -> Ranking:
+    target = course(code)
+    quote = " ".join(target.description.split()[:6])
+    return Ranking(
+        items=(
+            RankedItem(
+                course_id=target.id, explanation="Fits your interests.", evidence_quotes=(quote,)
+            ),
+        )
+    )
+
+
+def friday(end: time) -> ConstraintProposal:
+    return ConstraintProposal(
+        operation="add",
+        kind="blocked_time",
+        days=(FR,),
+        start=time(12),
+        end=end,
+        interpretation="Busy every Friday afternoon",
+    )
+
+
+S1_STEPS: tuple[tuple[TaskName, ContractModel | BaseException], ...] = (
+    (
+        "interpret",
+        Interpretation(
+            interests=("data",),
+            constraint_ops=(friday(time(23, 59)),),
+            notes=("Read as: busy every Friday from 12:00",),
+        ),
+    ),
+    ("follow_up", FollowUp(question="Do you prefer morning classes?", why_it_matters="Sections")),
+    ("interpret", Interpretation(answered_question=True, wants_results=True)),
+    ("expand_terms", SearchTerms(terms=("data science",))),
+    ("rank", rank("INFO 2950")),
+)
