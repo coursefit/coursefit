@@ -130,7 +130,7 @@ packages/coursefit-planning/
 - [x] **Step 10. Postgres fixture and support** (NFR Design §6.1).
   - `u5_db.py` (C5 and U7 pattern, `coursefit_app` role) and `u5_support.py`.
   - Test: one smoke test that saves and loads a plan through Postgres.
-- [ ] **Step 11. Scenarios S1–S10** (U5 "Done when"), with Postgres, `FakeModelGateway`, the fixture roster and the real rule file. Each scenario asserts:
+- [x] **Step 11. Scenarios S1–S10** (U5 "Done when"), with Postgres, `FakeModelGateway`, the fixture roster and the real rule file. Each scenario asserts:
   - the turn kinds
   - the stored plan
   - the version changes
