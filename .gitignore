@@ -11,3 +11,5 @@ __pycache__/
 .hypothesis/
 *.egg-info/
 dist/
+# U8: benchmark results (the report used to choose the demo model is force-added).
+benchmark/results/

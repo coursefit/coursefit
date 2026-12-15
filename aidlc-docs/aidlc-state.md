@@ -62,8 +62,8 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
 #### U7 Admin CLI (owner: Saksham Diwan)
 - [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Steps 1-16 done 2026-12-14; approval given on condition that PR 2 merges (user, 2026-12-14); US-7.1 ticks wait for an AWS-mode test on the real deploy, or on 2026-12-16 are ticked with a note that local mode was the verified path; Part A local mode in PR #16; Part B, the admin Lambda and AWS mode, on `u7-admin-cli-aws`, rebased into PR 2 after PR #16 merges; [code summary](construction/u7-admin-cli/code/code-summary.md); AWS-mode P3/P5 pending Aditya's deploy)
-#### U8 Benchmark (owner: Uday Tyagi)
-- [ ] FD  - [ ] NFR-R  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG
+#### U8 Benchmark (owner: Uday Tyagi; branch `u8-benchmark`)
+- [x] FD (approved 2026-12-15, in `u8-benchmark/functional-design/`; MVP: two models, S1, S2, S7)  - [x] NFR-R (approved 2026-12-15, in `u8-benchmark/nfr-requirements/`)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-15; live benchmark: zero violations, two models; demo model `google/gemini-3.1-flash-lite`; I-U4-2 commit for Sai's review; PR #19; [code summary](construction/u8-benchmark/code/code-summary.md))
 
 #### Build and Test (whole team, after all units)
 - [ ] Build and Test
@@ -73,6 +73,6 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13.
+- **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13. U8 Code Generation approved 2026-12-15 (PR #19); demo model `google/gemini-3.1-flash-lite`.
 - **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).
-- **Status**: Inception approved 2026-11-25. Owners assigned 2026-12-12. Construction started 2026-12-12. Updated 2026-12-14.
+- **Status**: Inception approved 2026-11-25. Owners assigned 2026-12-12. Construction started 2026-12-12. Updated 2026-12-15.

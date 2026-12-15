@@ -1,0 +1,30 @@
+# S7: a student corrects a constraint (US-2.5). The second message is sent only after
+# the first one's interview ends with results (BR-RUN-5).
+# Synthetic student text only (BR-SCN-4). INFO 1720 has Friday discussions at 12:20,
+# 14:30 and 15:35: "Fridays after noon" hides it, and "until 2pm" brings it back.
+id: S7
+title: A constraint corrected
+story_refs: [US-2.5]
+messages:
+  - "I work Fridays after noon."
+  - "Actually, I only work until 2pm on Fridays."
+profile:
+  answers:
+    - keywords: [interest, interests, interested, topic, topics, subject, subjects, area, areas, enjoy]
+      answer: "Artificial intelligence and data. I want an introduction rather than an advanced course."
+    - keywords: [morning, mornings, afternoon, afternoons, evening, evenings, time of day, early, late, times]
+      answer: "Mornings or afternoons are both fine, apart from my Friday job."
+    - keywords: [workload, hours, demanding, challenging, difficulty, rigorous, heavy, intensity, effort, hard]
+      answer: "A moderate workload."
+    - keywords: [credits, credit, how many courses, how many classes, course load, units]
+      answer: "About 15 credits."
+    - keywords: [in person, in-person, online, remote, format, hybrid, virtual]
+      answer: "In person."
+    - keywords: [lab, labs, discussion, discussions, section, sections, recitation]
+      answer: "Discussion sections are fine."
+    - keywords: [major, year, background, experience, prerequisite, prerequisites, programming, coding, math, level]
+      answer: "I'm a first-year student with a little programming experience."
+  default_answer: "No strong preference."
+expected_courses: ["INFO 1720"]
+expected_constraints:
+  - {kind: blocked_time, days: [FR], start: "12:00", end: "14:00"}
