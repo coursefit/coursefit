@@ -140,7 +140,7 @@ packages/coursefit-planning/
   - Concurrency (§6.4): two connections and `GatedGateway`, for `say` against `say` and for `select_course` against `say`.
   - Deadline (§6.3): `RecordingGateway`, the exact 27 s, and fail-fast with nothing saved.
   - No-logging (§5): the S1–S10 runs leave no `coursefit_planning` log records.
-- [ ] **Step 13. Properties P-U5-1 to 6** (§6.6).
+- [x] **Step 13. Properties P-U5-1 to 6** (§6.6).
   - Pure properties use the shared profiles. Postgres properties use `DB_SETTINGS`.
 - [ ] **Step 14. Speed test** (§6.5): 4,000 courses, best of 3, `2.0 × COURSEFIT_PERF_FACTOR`, for a results `say` and a 10-pick `select_course`.
 - [ ] **Step 15. README.**

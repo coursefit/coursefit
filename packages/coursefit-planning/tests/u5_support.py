@@ -1,10 +1,13 @@
 """Shared builders for U5 tests (NFR Design §6.1). Step 10 adds the Postgres helpers."""
 
 import asyncio
+import os
 from collections.abc import Iterable, Sequence
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
+
+from hypothesis import HealthCheck, settings
 
 from coursefit_contracts import ClientId, Course, Plan, StartPlanInput
 from coursefit_contracts._base import ContractModel
@@ -171,3 +174,15 @@ class GatedGateway(FakeModelGateway):
         return await super().complete_structured(
             task, prompt, schema, budget=budget, allow_fallback=allow_fallback
         )
+
+
+# ---------------------------------------------------------------- Hypothesis (Step 13)
+
+_CI = os.environ.get("HYPOTHESIS_PROFILE", "dev") == "ci"
+
+DB_SETTINGS = settings(
+    max_examples=50 if _CI else 25,
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture, HealthCheck.too_slow],
+)
+"""Postgres-backed properties, mirroring U1's ``u1_support.DB_SETTINGS`` (NFR Design §6.6)."""
