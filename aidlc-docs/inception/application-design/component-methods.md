@@ -40,6 +40,13 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 
 **Errors**: one generic `ToolError{code, message}` for all tools. Codes: `unauthenticated`, `rate_limited`, `not_found` (also used for plans the caller doesn't own), `invalid_input`, `infeasible_selection`, `model_unavailable`, `internal`.
 
+> **Update (U6 NFR Design, 2026-12-15):** the chain is split across two U6 components (design in `aidlc-docs/construction/u6-mcp-server/nfr-design/`).
+> - `HttpGate` authenticates **every** HTTP request before MCP, including `initialize` and `tools/list` (Q2). It also enforces the 256 KB body limit.
+> - `ToolDispatcher` runs on the SDK's low-level `Server` (Q1; `MCPServer`, formerly FastMCP, is not used). It runs `check_rate_limit` → validate the U0 input model → `require_plan_owner` → the U5 service → `error_boundary`.
+> - A validation error returns `invalid_input` naming at most 5 field paths and never values.
+> - Results and `ToolError`s are both returned as `CallToolResult`, with the JSON in `structuredContent` and in one text item. `isError` is true for a `ToolError`.
+> - Model-backed tools pass `deadline = monotonic() + 55`.
+
 ---
 
 ## Platform and shared database (U1)
@@ -279,6 +286,8 @@ def roster_refresh_handler(event, context) -> dict                              
 def plan_cleanup_handler(event, context) -> dict                                # {"deleted": n}
 def migrate_handler(event, context) -> dict                                     # applies pending migrations; {"applied": [versions]}
 ```
+
+> **Update (U6 NFR Design, 2026-12-15):** the three handlers live in `coursefit_server.jobs` and share the MCP Lambda bundle. Each one keeps one event loop per instance, calls `begin_invocation()` first, and on failure re-raises a generic `RuntimeError("job failed")` after logging the exception type only.
 
 > **Update (U1 NFR Requirements, 2026-12-12):** `migrate_handler` runs as its own deploy step, with the migrator role, before new code takes traffic (U1-NFR-M1). Job handlers open database sessions with explicit, longer timeouts than the request path (U1-NFR-T7).
 

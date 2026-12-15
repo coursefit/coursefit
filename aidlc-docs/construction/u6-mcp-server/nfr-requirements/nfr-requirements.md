@@ -7,11 +7,11 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
 ## 1. Request handling
 
 - **NFR-U6-H1 · The request chain.** Every tool runs `authenticate` → `check_rate_limit` → input validation → `require_plan_owner` (tools with a `plan_id`) → the U5 service, or `catalog.list_supported` for `list_requirements` → U1's `error_boundary` (C1). No tool skips a step. The order is fixed, so a bad key never reaches validation and an invalid input never reaches the database.
-- **NFR-U6-H2 · The adapter.** (Q1) The Lambda handler is our own small adapter in front of the official SDK's `FastMCP`. `FastMCP` runs in stateless Streamable HTTP mode with JSON responses (NFR-5.1, AD-1).
+- **NFR-U6-H2 · The adapter.** (Q1) The Lambda handler is our own small adapter in front of the official SDK's server (SDK 2.x `MCPServer` or its low-level `Server`; `FastMCP` was the 1.x name). It runs in stateless Streamable HTTP mode with JSON responses (NFR-5.1, AD-1).
   - **One event loop per Lambda instance**, created on the first invocation and reused by every later one, with `await platform.begin_invocation()` first in each invocation. This confirms U1's item T-3.
   - **The session manager starts once per instance** and stays running across invocations. Mangum was rejected because it runs app startup and shutdown on every invocation.
   - The adapter turns the Function URL event (payload v2.0) into one ASGI request and the response back into the Function URL result. It passes on the source address for U1's failed-login throttling (BR-AF-3). It doesn't log the address.
-- **NFR-U6-H3 · Local mode.** (Q1, Q8) The same `FastMCP` app and request chain can run on a developer's laptop against a local PostgreSQL 17, served over Streamable HTTP by the SDK's own runner.
+- **NFR-U6-H3 · Local mode.** (Q1, Q8) The same MCP app and request chain can run on a developer's laptop against a local PostgreSQL 17, served over Streamable HTTP by uvicorn, declared in a local-only dependency group (NFR Design Q5).
   - It binds only to `127.0.0.1` and requires the same Bearer key, issued with the U7 `keys issue` command against the local database.
   - It reads the database URL and the OpenRouter key from the developer's environment. It is never used on AWS, and the Lambda handler never reads secrets from environment variables (U1-NFR-S5).
   - Purpose: development, host verification and a demo fallback if the AWS deploy isn't ready. Claude Code connects directly, and Claude Desktop connects through `mcp-remote`.
@@ -58,7 +58,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
 ## 6. Testing
 
 - **NFR-U6-T1 · Test layers.** (Q7)
-  - **Tool tests in memory.** The SDK's in-memory client calls every tool against the real `FastMCP` server, with U1's `FakeAccess` and `InMemoryPlanRepository`, U2's in-memory roster and `FakeModelGateway`.
+  - **Tool tests in memory.** The SDK's MCP client calls every tool over in-process HTTP (NFR Design Q4) against the real server, with U1's `FakeAccess` and `InMemoryPlanRepository`, U2's in-memory roster and `FakeModelGateway`.
     - An ownership test for every plan tool.
     - A check that every registered error reaches the client as a `ToolError` with its code.
     - A check that the tool list and schemas match C1.
