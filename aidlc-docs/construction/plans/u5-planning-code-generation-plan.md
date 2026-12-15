@@ -142,7 +142,7 @@ packages/coursefit-planning/
   - No-logging (§5): the S1–S10 runs leave no `coursefit_planning` log records.
 - [x] **Step 13. Properties P-U5-1 to 6** (§6.6).
   - Pure properties use the shared profiles. Postgres properties use `DB_SETTINGS`.
-- [ ] **Step 14. Speed test** (§6.5): 4,000 courses, best of 3, `2.0 × COURSEFIT_PERF_FACTOR`, for a results `say` and a 10-pick `select_course`.
+- [x] **Step 14. Speed test** (§6.5): 4,000 courses, best of 3, `2.0 × COURSEFIT_PERF_FACTOR`, for a results `say` and a 10-pick `select_course`.
 - [ ] **Step 15. README.**
   - `packages/coursefit-planning/README.md` covers:
     - the U6 wiring: build once per instance, deadline = `monotonic() + 60`, register `PlanningInputError`
