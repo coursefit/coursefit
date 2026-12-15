@@ -70,11 +70,22 @@ class RecommendationService:
             raise NotFound
         return await self._recommender.section_options(plan, course_id)
 
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]:
+        """U4's overridable assumption keys for ``plan``, no model call (BR-ASM-1, I-U4-1)."""
+        try:
+            return await self._recommender.assumption_keys(plan)
+        except UnsupportedRequirement:
+            raise self._not_supported(plan) from None
+
+    def _not_supported(self, plan: Plan) -> RequirementNotSupported:
+        return RequirementNotSupported(
+            [s.id for s in self._catalog.list_supported(plan.catalog_year)]
+        )
+
     async def shortlist(self, plan: Plan, *, budget: TurnBudget) -> ResultsTurn | ConflictTurn:
         """U4's recommendation for a plan the caller already loaded. No load, no save."""
         try:
             return await self._recommender.recommend(plan, budget=budget)
         except UnsupportedRequirement:
             # A catalog reload raced the check (BR-REQ-3).
-            supported = [s.id for s in self._catalog.list_supported(plan.catalog_year)]
-            raise RequirementNotSupported(supported) from None
+            raise self._not_supported(plan) from None

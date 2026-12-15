@@ -340,6 +340,7 @@ class RecommendationService:                                               # S3
     async def list_section_options(self, client_id: ClientId, plan_id: PlanId,
                                    course_id: CourseId) -> FeasibleSet      # up to 50 plus the total; U6 maps it (carry-back #8)
     async def shortlist(self, plan: Plan, *, budget: TurnBudget) -> ResultsTurn | ConflictTurn   # for S2 and S4
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # for S2; wraps Recommender.assumption_keys (I-U4-1)
 class SelectionService:                                                    # S4
     async def select_course(self, client_id: ClientId, request: SelectCourseInput, *,
                             deadline: float) -> SelectionResult

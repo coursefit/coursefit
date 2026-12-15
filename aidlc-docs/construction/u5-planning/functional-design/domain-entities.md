@@ -27,6 +27,7 @@ class RecommendationService:
                                    course_id: CourseId) -> FeasibleSet          # D5: U3/U4 type, passed through
     # used by S2 and S4 on a plan they already loaded (no load, no save):
     async def shortlist(self, plan: Plan, *, budget: TurnBudget) -> ResultsTurn | ConflictTurn
+    async def assumption_keys(self, plan: Plan) -> tuple[str, ...]   # for S2 (BR-ASM-1); wraps I-U4-1 (CG Step 7)
 
 # coursefit_planning.conversation  (S2)
 class ConversationService:
@@ -66,7 +67,7 @@ These are frozen dataclasses inside `coursefit_planning`. They never cross the U
 
 | Type | Fields | Purpose |
 |---|---|---|
-| `TurnOutcome` | `kind: Literal["ask", "results"]`, `ask: Ask \| None` | The decision S2 makes after interpreting (BR-TURN-1). |
+| ~~`TurnOutcome`~~ | — | Not needed: S2 decides with U4's own `Ask \| Stop` (`Stop` means results are due). Removed in CG Step 7. |
 | `SelectionWarning` | `course_id: CourseId`, `reason: Literal["clash", "roster_changed", "roster_removed"]`, `detail: str` | A problem with a course the student already picked (Q7). Turned into one note by BR-WARN-3. |
 | `TermWindow` | `first_day: date`, `last_day: date` (from `SP27_CALENDAR.window`) | The window the busy-block check uses (Q8). |
 

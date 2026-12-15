@@ -109,7 +109,7 @@ packages/coursefit-planning/
     - the US-3.3 note when nothing has been answered
     - an unknown course gives `NotFound`
     - an unsupported saved requirement gives `RequirementNotSupported` and nothing is saved
-- [ ] **Step 7. S2 `ConversationService.say`** (US-2.4, 2.5, 3.1, 3.2, 3.3, 4.5; BR-TURN, BR-ASM).
+- [x] **Step 7. S2 `ConversationService.say`** (US-2.4, 2.5, 3.1, 3.2, 3.3, 4.5; BR-TURN, BR-ASM).
   - The pipeline uses one budget, with the outcome order "results asked for, then clarification, then edit-only, then decide".
   - Question turns carry notes (Q3), and the save happens after the result is built.
   - Tests:

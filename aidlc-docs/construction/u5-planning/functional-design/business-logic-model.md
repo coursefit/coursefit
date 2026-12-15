@@ -60,7 +60,7 @@ say(client_id, req, deadline)
   1. plan   = load(client_id, req.plan_id)
   2. check_stored_requirement(plan)                                         # BR-REQ-1, before any model call
   3. budget = TurnBudget(deadline=deadline - SAVE_RESERVE)                   # one per request (BR-TURN-5)
-  4. keys   = recommender.assumption_keys(plan)                             # BR-ASM-1: deterministic, no model (I-U4-1)
+  4. keys   = recommendations.assumption_keys(plan)                         # BR-ASM-1: S3 wraps U4's I-U4-1; no model
   5. interp = interview.interpret(plan, req.message, budget=budget, assumption_keys=keys)
   6. updated = interview.apply(plan, interp)
   7. outcome (BR-TURN-1):

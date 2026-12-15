@@ -1828,3 +1828,19 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 1-3
 
 ---
+
+## U5 Planning - Draft PR opened
+**Timestamp**: 2026-12-15T02:51:39Z
+**User Input**: "(none; CG Q2 A: draft PR after Step 3)"
+**AI Response**: "Pushed u5-planning (7502c9a) and opened draft PR #18 (https://github.com/coursefit/coursefit/pull/18) against master. Requested reviews from KilroyHere (Aryan, I-U0-1 commit c4d8ee3) and Sai-Vamsi (Sai, I-U4-1 commit 7502c9a). The description names each commit, links the approved design, and lists the U6 deadline notes. No @-mentions in the body."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation, after Step 3
+
+---
+
+## U5 Planning - Code Generation Steps 4-7
+**Timestamp**: 2026-12-15T02:58:30Z
+**User Input**: "(none; executing the approved plan)"
+**AI Response**: "Step 4 (1697d88): errors.py (PlanningInputError and 3 subclasses; RequirementNotSupported lists as many IDs as fit in 300 characters) and _shared.py (load, save_if_changed, check_supported, within_term, selection_warnings, merge_notes, add_notes; SAVE_RESERVE and new_budget). Step 5 (4590c9a): S1 PlanService. Step 6 (932766a): S3 RecommendationService. Step 7: S2 ConversationService.say. Tests: 51 pass in memory; ruff and strict mypy are clean. Design decisions made while coding, with the docs updated first (Rule 2): (1) the per-course goal message names the course by ID ('Course 900001-1 ...'), because S1 has no roster dependency (domain-entities §4 example). (2) S3 gains assumption_keys(plan), a pass-through to U4's I-U4-1 that translates UnsupportedRequirement, because S2 holds RecommendationService, not the Recommender (domain-entities §1, component-methods S3, logic model step 4). (3) The internal TurnOutcome type is dropped; S2 uses U4's Ask | Stop (domain-entities §3). (4) add_notes returns a validated copy (model_validate), because model_copy would skip U0's limits. Rule 1: none of these changes a requirement or story."
+**Context**: CONSTRUCTION - U5 Planning, Code Generation Part 2, Steps 4-7
+
+---
