@@ -1996,3 +1996,10 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; I-U4-2 commit for Sai's review
 
 ---
+
+## U8 Benchmark - Step 13 live run complete
+**Timestamp**: 2026-12-15T06:18:55Z
+**AI Response**: "Reran the live benchmark after I-U4-2. Exit 0, zero violations, both models ran, so the unit's Done when is met. Gemini 3.1 Flash Lite: 3/3 results, median shortlist 5.4 s, $0.0207. Claude Sonnet 4.6: S2 results in 42.5 s; S1 failed when rank timed out at U4's 20 s attempt limit; S7 hit the 10-call cap with repeated requirement questions the profile can't answer. Expected hits 0 for both models. Verified the key is in no results file. Force-added benchmark/results/2026-12-15T06-15-04Z/ (NFR-U8-D1). The first, all-failed report stays git-ignored."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13 complete
+
+---
