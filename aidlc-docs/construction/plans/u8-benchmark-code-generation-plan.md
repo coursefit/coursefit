@@ -86,7 +86,7 @@ benchmark/
 - [x] **Step 4. Responder** (BR-RESP-1 to 4).
   - `ScriptedResponder`: case-insensitive whole-word or phrase match, file order, first match wins, `default_answer` with `matched = "default"`, no state, no model.
   - Tests: word boundaries ("time" doesn't match "sometimes"), phrase keywords, first-match order, default.
-- [ ] **Step 5. Records and usage** (domain-entities §3; BR-MET-3).
+- [x] **Step 5. Records and usage** (domain-entities §3; BR-MET-3).
   - `records.py` (all `extra="forbid"`, frozen) and `usage.py`: `UsageCollector` appends each `AttemptUsage` to the current run and turn; per-turn and per-run cost sums with `cost_complete`.
   - Tests: sums, a missing cost gives null and `cost_complete = false`, failed attempts are counted.
 - [ ] **Step 6. Checks** (BR-CHK-1 to 5, BR-SCN-3).
