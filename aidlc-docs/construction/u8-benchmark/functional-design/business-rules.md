@@ -27,6 +27,7 @@ Types are in [domain-entities.md](domain-entities.md). Decisions refer to the [F
   - `conflict`: it returned a `ConflictTurn`. None of the MVP scenarios expects this, so the report flags it.
   - `no_shortlist`: 10 `say` calls in the run without results (D3).
   - `failed`: an error was raised. The error code is recorded and the next run starts (D4).
+  - `skipped_budget`: the spending cap was reached before the run started, so it made no model call (NFR-U8-C1).
 - **BR-RUN-5** A scenario's later messages (S7's correction) are sent only after the previous message's interview ends with results. If it ends any other way, the run stops with that outcome.
 - **BR-RUN-6** A question turn is answered through the responder, and the reply is sent with `say`. U8 never calls `get_recommendations` itself. The model decides when to stop asking, as in production.
 
@@ -54,5 +55,5 @@ Types are in [domain-entities.md](domain-entities.md). Decisions refer to the [F
   3. A table with one row per scenario per model: outcome, questions, shortlist latency, met 60 s, cost, violations, expected hits and interpretation OK.
   4. The shortlists side by side per scenario, with the turn-by-turn questions and the revealed notes, for human reading (Q4 A).
   5. A "Done when" line: whether at least two models ran, and whether there were zero violations.
-- **BR-REP-3** The command exits with 0 when every run has zero violations, 1 when any run has a violation, and 2 for setup errors (`ScenarioError`, `SnapshotError`, missing settings). Failed runs alone don't change the exit code, because they're reported as results.
+- **BR-REP-3** The command exits with 0 when every run has zero violations, 1 when any run has a violation, and 2 for setup errors (`ScenarioError`, `SnapshotError`, missing settings). Failed runs alone don't change the exit code, because they're reported as results. A `skipped_budget` run also gives 1 (NFR-U8-C3), and Ctrl-C gives 130 after writing the partial report (NFR-U8-L2).
 - **BR-REP-4** Records and logs never contain the API key (D6, SECURITY-03 and SECURITY-12). Logs follow U1's structured logging and hold no message text.

@@ -6,8 +6,9 @@ U8 answers one question with evidence (US-7.6): does a stronger model ask better
 
 ```text
 coursefit-bench run [--models M1,M2] [--scenarios S1,S2,S7] [--snapshot benchmark/data/roster-SP27.json]
+                    [--repeat 1] [--max-cost 5.00]
 ```
-The defaults are the two MVP models (Q1 A), all scenario files (S1, S2, S7, Q2 A) and the MVP snapshot (Q5 A). It needs `OPENROUTER_API_KEY` and nothing else: no database and no AWS.
+The defaults are the two MVP models (Q1 A), all scenario files (S1, S2, S7, Q2 A) and the MVP snapshot (Q5 A). `--repeat` and `--max-cost` were added in NFR Requirements (NFR-U8-R2, NFR-U8-C1). It needs `OPENROUTER_API_KEY` and nothing else: no database and no AWS.
 
 ## 2. Pipeline
 

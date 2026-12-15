@@ -83,7 +83,8 @@ Passed to `OpenRouterGateway(on_attempt=...)`. It appends each `AttemptUsage` (m
 | Field | Type | Notes |
 |---|---|---|
 | `scenario_id`, `model_id` | str | |
-| `outcome` | `"results"`, `"conflict"`, `"no_shortlist"` or `"failed"` | BR-RUN-4. |
+| `outcome` | `"results"`, `"conflict"`, `"no_shortlist"`, `"failed"` or `"skipped_budget"` | BR-RUN-4. `skipped_budget` comes from the spending cap (NFR-U8-C1). |
+| `repeat` | int | Starting at 1 (`--repeat`, NFR-U8-R2). |
 | `error_code` | str or null | A U0 `ErrorCode` value for failed runs. Never a stack trace. |
 | `turns` | tuple[`TurnRecord`, ...] | |
 | `questions_asked` | int | Follow-up questions the model asked across the run. |
@@ -115,6 +116,8 @@ Passed to `OpenRouterGateway(on_attempt=...)`. It appends each `AttemptUsage` (m
 | `started_at` | UTC datetime | Also names the results folder. |
 | `models`, `scenarios` | tuple[str, ...] | In run order. |
 | `snapshot` | str | The roster file name and its SHA-256, so runs on different data can't be compared by mistake. |
+| `provenance` | `Provenance` | Git commit and a dirty flag, file hashes, settings, versions and times (NFR-U8-R3). |
+| `interrupted` | bool | True when the run was stopped early with Ctrl-C (NFR-U8-L2). |
 | `runs` | tuple[`RunRecord`, ...] | |
 | `summary` | tuple[`ModelSummary`, ...] | One per model (BR-REP-2). |
 | `zero_violations` | bool | True when no run has any violation ("Done when"). |

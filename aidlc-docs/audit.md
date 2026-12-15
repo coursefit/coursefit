@@ -1905,3 +1905,24 @@ Scenario docs: Apply: keeps the Inception docs consistent with the approved U8 s
 **Context**: CONSTRUCTION - U8 Benchmark, Functional Design approved; next NFR Requirements
 
 ---
+
+## U8 Benchmark - NFR Requirements answers, artifacts and completion
+**Timestamp**: 2026-12-15T05:00:53Z
+**User Input**: "Q1: A $5 default cap protects us from a looping model or a typo picking an expensive model, while six normal runs cost well under a dollar. Checking between runs keeps it inside U8 without touching U5's turn loop.
+Q2: We want to know how models behave for real students, so we use production settings with no temperature override. Recording the commit, model IDs and file hashes makes every report traceable, and --repeat is there if we need steadier numbers.
+Q3: Model calls dominate the time, so in-process timing is a fair measure, and showing the margin makes the gap visible. A 50-second limit would fail models that actually meet the target, and running through the deployed server breaks the offline design.
+Q4: Committing only the report we used to choose the demo model keeps evidence for that decision without filling the repository with trial runs. Reports hold no personal data or keys, so the committed one is safe."
+**AI Response**: "Recorded Q1 A (--max-cost, default $5, checked between runs, skipped_budget), Q2 A (production settings, --repeat N default 1, provenance in every report), Q3 A (in-process timing vs 60 s with margin shown), Q4 A (benchmark/results/ gitignored except the deciding report). Wrote u8-benchmark/nfr-requirements/{nfr-requirements,tech-stack-decisions}.md: cost C1-C4, reproducibility R1-R5, performance P1-P3, security S1-S5, results storage D1-D2, reliability L1-L2, testing M1-M4; no new third-party dependencies. Rule 2: updated the FD files for skipped_budget, repeat, provenance, interrupted, exit codes and CLI options. Added NFR-U8-L2 (partial report on Ctrl-C) as a default. Rule 1: no requirement or story impact. Extensions: Security Baseline SECURITY-03, 05, 10, 12 compliant; the others N/A for an offline app. PBT Partial: PBT-02, 07, 08, 09 covered by NFR-U8-M3; PBT-03 by P-U8-1. Resiliency disabled, skipped. Presented the completion message."
+**Context**: CONSTRUCTION - U8 Benchmark, NFR Requirements; awaiting approval
+
+---
+
+## U8 Benchmark - NFR Requirements approval
+**Timestamp**: 2026-12-15T05:03:20Z
+**User Input**: "Continue to Next Stage. The NFR requirements match our Q1–Q4 answers. We accept the added Ctrl-C partial report: it keeps results we already paid for, and it's documented. The remote is the same repository (SakshamDiwan/coursefit redirects to coursefit/coursefit). Commit and push all changes to u8-benchmark, then stop before Code Generation.
+[Request interrupted by user]
+continue"
+**AI Response**: "Recorded approval with the user's reasons, including acceptance of NFR-U8-L2 and confirmation that SakshamDiwan/coursefit redirects to coursefit/coursefit. Marked U8 NFR-R [x] in aidlc-state.md and plan step 7. NFR Design and Infrastructure Design are SKIP for U8. Committed and pushed to u8-benchmark. Stopped before Code Generation, as asked."
+**Context**: CONSTRUCTION - U8 Benchmark, NFR Requirements approved; next Code Generation (not started)
+
+---
