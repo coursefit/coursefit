@@ -1674,6 +1674,115 @@ Then re-run the full verification: ruff, format check, strict mypy (now includin
 
 ---
 
+## U7 Admin CLI - PR #16 Opened; Part B Branching Decision
+**Timestamp**: 2026-12-14T17:55:50Z
+**User Input**: "Start Part B (Steps 11–16) on a new branch, u7-admin-cli-aws, created from u7-admin-cli. Don't push anything more to u7-admin-cli while PR #16 is in review. When PR #16 merges, rebase u7-admin-cli-aws onto master and open PR 2 against master. Log this decision in audit.md."
+**AI Response**: "Recorded that PR 1 is https://github.com/coursefit/coursefit/pull/16 (base master, head u7-admin-cli at cffae5c). Review was requested from KilroyHere (roster commands) and heyuday (Access.list_clients), and Sai-Vamsi was tagged for the shared files. Created u7-admin-cli-aws from u7-admin-cli at cffae5c. Part B (Steps 11–16) is built there."
+**Context**: CONSTRUCTION - U7 Code Generation, branching decision for Part B.
+- Decision (user): Part B lives on u7-admin-cli-aws, branched from u7-admin-cli.
+- u7-admin-cli is frozen while PR #16 is in review. Any review fixes the user asks for are a separate instruction.
+- When PR #16 merges, u7-admin-cli-aws is rebased onto master and PR 2 is opened against master. Until then, u7-admin-cli-aws may be pushed for backup, but no PR is opened from it.
+- This refines CG Q1 A (two PRs, the first after Step 10) without changing it. The user gave no separate reason for the freeze; the stated purpose is that PR #16 stays stable under review.
+
+---
+
+## U7 Admin CLI - Code Generation Steps 11-16 (Part B, admin Lambda and AWS mode) and Completion Prompt
+**Timestamp**: 2026-12-14T18:14:11Z
+**User Input**: "(none since the Part B branching instruction at 2026-12-14T17:55:50Z)"
+**AI Response**: "Built Part B on u7-admin-cli-aws. Steps 11-16 are ticked in the plan.
+- Step 11: events.py (AdminEvent, AdminResponse) and lambda_handler.handler.
+- Step 12: transport.py (InProcessTransport, Boto3Transport, Boto3RefreshStarter, the AWS error map).
+- Step 13: AWS mode in config, deps, keys and roster snapshot.
+- Step 14: the README, covering both modes, every command, the exit codes, the U6 notes and the operator IAM requirement, with placeholders only.
+- Step 15: full verification.
+  - uv lock --check: ok.
+  - ruff and format: 173 files.
+  - Strict mypy: 170 files, no issues.
+  - Whole workspace with the ci profile, CI=1 and Postgres: 830 passed. U7 has 126 tests.
+  - pip-audit: clean.
+  - catalog check: ok.
+  - P1 0.44 s; P2 0.46-0.50 s (rescrape byte-identical); P3 local 0.32-0.36 s; P4 2.60 s for 3 subjects, live.
+  - AWS-mode P3 and P5 are pending the deploy.
+- Step 16: code-summary.md and the aidlc-state update."
+**Context**: CONSTRUCTION - U7 Code Generation Part B.
+
+Design decisions (Rule 2). Each was recorded in the U7 FD, the NFR documents and component-methods.md before the next step:
+- **Step 11.**
+  - Added `invalid_input` (exit 2) for an event the handler refuses, with a fixed message that never echoes input.
+  - Wire details: a list result keeps `revoked_at: null`; the key is a pydantic SecretStr revealed only in the JSON payload; times are aware; error codes and messages are restricted.
+  - The handler builds the Platform and its event loop on the first invocation, not at import.
+- **Step 12.**
+  - **Correction to NFR S2**, also made in tech-stack-decisions.md and the plan. botocore's `max_attempts=1` allows one retry, so `total_max_attempts=1` is used. A local-endpoint test shows `keys.issue` sends one request even with AWS_MAX_ATTEMPTS=2, while `list` retries.
+  - Read timeout 75 s and connect timeout 10 s.
+  - The refresh start is also never retried.
+  - The error map: rejected invokes become aws_unavailable or aws_access_denied with the AWS code only; sent-but-unanswered invokes become admin_unavailable; a missing region or profile becomes not_configured.
+  - The region variable is AWS_DEFAULT_REGION, because boto3 ignores AWS_REGION.
+  - The log group comes from the function name, so no account ID is printed.
+  - A daemon thread lets Ctrl-C return at once.
+- **Step 13.**
+  - Either AWS variable selects AWS mode (a refinement of BR-U7-CF-2, with the messages recorded).
+  - Unknown handler codes become internal; a result of the wrong kind becomes admin_unavailable.
+  - Ctrl-C during `keys issue` prints the R2 hint.
+  - The AWS snapshot stdout is three lines: started, request_id and log_group.
+- **New cross-owner item** (NFR §7): Uday's roster_refresh_handler must accept {"term": "SP27"}.
+
+Rule 1: no change to requirements.md or stories.md is needed. Proposed for approval, not applied: tick US-7.1's four criteria, which are implemented and tested in both modes. US-7.2 and US-7.3 were checked in Part A. US-7.4's criteria depend on C5 and U6, so none are proposed from U7.
+
+Approval prompt presented: Code Generation Complete - u7-admin-cli, with Request Changes or Continue to Next Stage. The next stage is team-wide Build and Test, once all units are built.
+
+---
+
+## U7 Admin CLI - Rule 1 Answer (US-7.1 ticks) and Part B Approval Condition
+**Timestamp**: 2026-12-14T18:19:27Z
+**User Input**: "B: wait until AWS mode has been tested against the real deployment before ticking the US-7.1 criteria. The AWS path has only been tested with stubs. If the deploy doesn't happen before Dec 16, tick them with a note that local mode was the verified path. Don't open PR 2 yet; I'll tell you when #16 has merged. Approve the Code Generation stage for Part B once PR 2 merges."
+**AI Response**: "Recorded the answer and the conditions. No change was made to stories.md. The code summary's open items and aidlc-state.md now say that the US-7.1 ticks wait for an AWS-mode test against the real deployment, with a fallback on 2026-12-16, and that Part B approval waits for PR 2 to merge."
+**Context**: CONSTRUCTION - U7 Code Generation, Rule 1 question and the completion gate.
+- Answer: **B**. Reason (user): "The AWS path has only been tested with stubs."
+- Condition: if the deploy hasn't happened before 2026-12-16, tick the four US-7.1 criteria with a note that local mode was the verified path.
+- PR 2 is not opened until the user says PR #16 has merged.
+- The Code Generation stage for Part B is approved once PR 2 merges, by the user's decision. The stage stays unapproved until then.
+
+---
+
+## U7 Admin CLI - PR #16 Merged; Part B Rebased onto Master
+**Timestamp**: 2026-12-14T20:57:04Z
+**User Input**: "PR #16 has merged to master (commit 39af999, approved by heyuday). Please:
+
+Pull master and rebase u7-admin-cli-aws onto it.
+If the rebase conflicts, resolve it so both sides survive. audit.md stays append-only and in time order, and uv.lock gets regenerated with uv 0.11.32.
+Re-run the full verification: ruff, format check, strict mypy, pip-audit, catalog check, and the whole workspace tests with Postgres and CI=1. Report the counts.
+Log the #16 merge in audit.md using the real GitHub merge time. Add the PR number that the earlier entry lacked.
+Open PR 2 against master. Request Aryan on the AWS-mode and roster snapshot parts, and Uday on the admin handler and the refresh-event note.
+Don't force-push if it isn't permitted; use a normal push after the rebase."
+**AI Response**: "Recorded the PR #16 merge, rebased Part B onto master without conflicts, re-ran the full verification, and pushed the rebased branch as u7-admin-cli-aws-pr2 for PR 2.
+- **PR #16 merge, from GitHub:** https://github.com/coursefit/coursefit/pull/16 merged at **2026-12-14T20:47:32Z** as merge commit 39af999, by heyuday, who approved it at 2026-12-14T20:47:10Z.
+- **Addendum to the entry 'U7 Admin CLI - Merge origin/master (U4, PR #15) into u7-admin-cli' (2026-12-14T17:51:13Z):** that merge (cffae5c) went to master as part of **PR #16**. The entry was written before the PR existed. It is not edited, to keep this log append-only.
+- **Rebase:** `git rebase --onto origin/master cffae5c u7-admin-cli-aws`. Master's tree at 39af999 is identical to cffae5c, so the six Part B commits (Steps 11-16 and the two docs commits) replayed with no conflicts. audit.md needed no resolution. `uv lock` regenerated with uv 0.11.32 gave an identical file, and `uv lock --check` passes.
+- **Verification after the rebase:**
+  - `uv sync --locked`: ok.
+  - ruff: clean.
+  - Format check: 173 files.
+  - Strict mypy, U0-U4 and U7, fresh cache: 170 files, no issues.
+  - catalog check: ok.
+  - pip-audit: no known vulnerabilities.
+  - Whole workspace with the ci profile, CI=1 and Postgres: 830 passed, 0 failed.
+- **Push:** a normal push to u7-admin-cli-aws was rejected as non-fast-forward, as a rebase of already-pushed commits must be. A force-push is not permitted, and pulling would duplicate the six commits. The rebased branch was therefore pushed with a normal push as **u7-admin-cli-aws-pr2**, and PR 2 is opened from it. The old remote u7-admin-cli-aws still holds the pre-rebase commits and can be deleted once PR 2 merges."
+**Context**: CONSTRUCTION - U7 Code Generation Part B, PR 2.
+- Decision: PR 2's head branch is u7-admin-cli-aws-pr2 instead of u7-admin-cli-aws, because force-push isn't permitted.
+- Reviewers, per the user: KilroyHere (Aryan) for AWS mode and roster snapshot; heyuday (Uday) for the admin handler and the refresh-event note.
+- The Part B Code Generation approval still waits for PR 2 to merge (user, 2026-12-14T18:19:27Z).
+- Rule 1: no change to requirements.md or stories.md.
+
+---
+
+## U7 Admin CLI - PR 2 Opened
+**Timestamp**: 2026-12-14T20:57:37Z
+**User Input**: "(none; continues the request logged at the previous entry)"
+**AI Response**: "Opened PR 2: https://github.com/coursefit/coursefit/pull/17 (base master, head u7-admin-cli-aws-pr2, 7 commits, mergeable). Review requested from KilroyHere (AWS mode and roster snapshot) and heyuday (the admin handler and the refresh-event note)."
+**Context**: CONSTRUCTION - U7 Code Generation Part B. The Part B approval waits for PR #17 to merge.
+
+---
+
 ## U5 Planning - Functional Design start
 **Timestamp**: 2026-12-14T22:39:57Z
 **User Input**: "Go to aidlc-docs/aidlc-state.md, find U5 Planning, and start its Functional Design. Use FakeModelGateway per packages/coursefit-recommend/README.md. Standing rules: every time you update a document, check whether it impacts the requirements and user stories and prompt me; when you make a design decision during code generation, update the docs before proceeding. Work on the u5-planning branch."

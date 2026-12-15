@@ -11,7 +11,7 @@ from datetime import timedelta
 from typing import Final
 
 from coursefit_admin.commands.keys import utc
-from coursefit_admin.config import local_mode
+from coursefit_admin.config import AwsMode, run_mode
 from coursefit_admin.drift import KeyDrift, combine, key_drift
 from coursefit_admin.errors import AdminError, Exit
 from coursefit_admin.output import Output
@@ -107,9 +107,24 @@ def print_refresh_report(out: Output, report: RefreshReport) -> None:
 
 
 async def snapshot(args: argparse.Namespace, ctx: Context) -> int:
-    """Local mode: the same refresh the U6 job runs (BR-U7-RS-4). AWS mode: Step 13."""
+    """Local mode: the same refresh the U6 job runs (BR-U7-RS-4).
+
+    AWS mode (NFR A6): one ``Event`` invoke of the refresh function. The job sets its own
+    deadline, so ``--deadline-minutes`` is refused. The outcome is in the job's log.
+    """
+    mode = run_mode(ctx.env, "refresh")
+    if isinstance(mode, AwsMode):
+        if args.deadline_minutes is not None:
+            raise AdminError(
+                "usage", "--deadline-minutes: local mode only; the refresh job sets its deadline"
+            )
+        started = await ctx.deps.refresh_starter(mode.refresh()).start(args.term)
+        ctx.out.result("started")
+        ctx.out.result(f"request_id: {started.request_id}")
+        ctx.out.result(f"log_group: {started.log_group}")
+        ctx.out.note("the outcome and the refresh report are in the job's log")
+        return int(Exit.OK)
     minutes = args.deadline_minutes or DEFAULT_DEADLINE_MINUTES
-    mode = local_mode(ctx.env)
     client = ctx.deps.roster_client()
     try:
         async with ctx.deps.snapshot_store(mode) as store:
