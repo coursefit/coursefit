@@ -1960,3 +1960,10 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1 approved; Part 2 started
 
 ---
+
+## U8 Benchmark - Code Generation design note (Rule 2)
+**Timestamp**: 2026-12-15T05:33:21Z
+**AI Response**: "Step 6: check_hard_constraints takes (shortlist of U0 Recommendations, stored plan, courses by ID) instead of (RunRecord, plan), because the record keeps a trimmed ShortlistItem without the section combination U3 needs. Updated component-methods.md C14 before continuing. Rule 1: no requirement or story impact."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 6
+
+---

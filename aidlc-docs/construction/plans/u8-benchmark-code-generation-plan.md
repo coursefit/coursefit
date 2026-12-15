@@ -89,7 +89,7 @@ benchmark/
 - [x] **Step 5. Records and usage** (domain-entities §3; BR-MET-3).
   - `records.py` (all `extra="forbid"`, frozen) and `usage.py`: `UsageCollector` appends each `AttemptUsage` to the current run and turn; per-turn and per-run cost sums with `cost_complete`.
   - Tests: sums, a missing cost gives null and `cost_complete = false`, failed attempts are counted.
-- [ ] **Step 6. Checks** (BR-CHK-1 to 5, BR-SCN-3).
+- [x] **Step 6. Checks** (BR-CHK-1 to 5, BR-SCN-3).
   - `check_hard_constraints` (U3 `check_combination` against `blocked_time(plan, SP27_CALENDAR, ignore_course=...)`), `not_in_roster`, `fallback_used`, `expected_hits` (subject plus number, cross-listings included), `interpretation_ok`, and `check_expected_courses` (each expected course exists and has a fitting combination for the scenario's busy blocks plus expected constraints).
   - Tests: an overlapping shortlist item gives a violation and a fitting one doesn't; cross-listed hit; extra stored constraint makes `interpretation_ok` false.
 - [ ] **Step 7. Scenario files S1, S2, S7** (business-logic-model §4).
