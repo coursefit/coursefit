@@ -53,3 +53,41 @@ def test_wrong_target_fails_before_write(secrets):
     with pytest.raises(RuntimeError, match="^Database bootstrap failed$"):
         adapter.handler({}, None)
     adapter.bootstrap.assert_not_awaited()
+
+
+@pytest.mark.db
+def test_capacity_counts_idle_sessions_with_postgres17(monkeypatch):
+    from testcontainers.community.postgres import PostgresContainer
+
+    from coursefit_platform.db.secrets import SecretStr
+
+    # Local PostgreSQL has no RDS parameter. Supply the regional default in this fixture only.
+    container = PostgresContainer("postgres:17", driver=None).with_command(
+        "postgres -c max_connections=100 -c reserved_connections=2 -c rds.rds_reserved_connections=4"
+    )
+    with container:
+        db = adapter.Database(
+            adapter.StaticCredentials(
+                adapter.DbCredentials(
+                    host=container.get_container_host_ip(),
+                    port=int(container.get_exposed_port(5432)),
+                    dbname=container.dbname,
+                    username=container.username,
+                    password=SecretStr(container.password),
+                )
+            ),
+            profile="migrator",
+            sslmode="disable",
+        )
+        monkeypatch.setenv("COURSEFIT_MIGRATOR_SECRET_ARN", "test-reference")
+        monkeypatch.setattr(adapter, "Database", lambda *args, **kwargs: db)
+        counts = adapter.capacity({}, None)
+        assert counts["maximum"] == 100
+        assert counts["reserved"] == 9
+        assert counts["observed"] >= 1
+
+
+def test_capacity_fails_closed(monkeypatch):
+    monkeypatch.delenv("COURSEFIT_MIGRATOR_SECRET_ARN", raising=False)
+    with pytest.raises(RuntimeError, match="Database capacity unavailable"):
+        adapter.capacity({}, None)

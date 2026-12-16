@@ -2417,3 +2417,10 @@ Follow AI-DLC by updating the affected designs before implementation, identifyin
 **Context**: Code Generation amendment. No requirements or story changes. Security and partial PBT apply. Resiliency disabled and skipped.
 
 ---
+
+## U6 Code Generation — feat(u6): conditionally omit reservations and measure private PostgreSQL capacity
+**Timestamp**: 2026-12-16T22:26:28Z
+**AI Response**: "Default SAM reservations stay 10/1/1/1/1. Added independent capacity command using U1 migration profile. Eight bootstrap and template tests passed including real disposable PostgreSQL 17 with simulated RDS allowance. SAM lint and independent image scan passed. No deployed capacity claimed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

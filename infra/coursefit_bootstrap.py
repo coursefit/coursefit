@@ -39,3 +39,30 @@ def handler(event: object, context: object) -> dict[str, bool]:
     except Exception:
         raise RuntimeError("Database bootstrap failed") from None
     return {"ok": True}
+
+
+async def _capacity() -> dict[str, int]:
+    """Conservative snapshot, including idle sessions and the probe itself."""
+    db = Database(SecretsProvider(os.environ["COURSEFIT_MIGRATOR_SECRET_ARN"]), profile="migrator")
+    try:
+        await db.ensure_ready()
+        row = await db.fetch_one("""
+            SELECT current_setting('max_connections')::int AS maximum,
+                   current_setting('superuser_reserved_connections')::int
+                   + current_setting('reserved_connections')::int
+                   + current_setting('rds.rds_reserved_connections')::int AS reserved,
+                   count(*)::int AS observed
+            FROM pg_stat_activity
+        """)
+        if not row:
+            raise RuntimeError("Missing capacity data")
+        return {key: int(row[key]) for key in ("maximum", "reserved", "observed")}
+    finally:
+        await db.close()
+
+
+def capacity(event: object, context: object) -> dict[str, int]:
+    try:
+        return asyncio.run(_capacity())
+    except Exception:
+        raise RuntimeError("Database capacity unavailable") from None

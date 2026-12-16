@@ -76,7 +76,9 @@ def test_shared_image_private_roles_and_reservations():
     functions = {
         n: r["Properties"] for n, r in app.items() if r["Type"] == "AWS::Serverless::Function"
     }
-    assert {n: (p["ReservedConcurrentExecutions"], p["Timeout"]) for n, p in functions.items()} == {
+    assert {
+        n: (p["ReservedConcurrentExecutions"]["If"][1], p["Timeout"]) for n, p in functions.items()
+    } == {
         "Mcp": (10, 75),
         "Roster": (1, 600),
         "Cleanup": (1, 60),
@@ -84,6 +86,8 @@ def test_shared_image_private_roles_and_reservations():
         "Admin": (1, 60),
     }
     for name, props in functions.items():
+        condition, _, omitted = props["ReservedConcurrentExecutions"]["If"]
+        assert condition == "Reserve" and omitted == {"Ref": "AWS::NoValue"}
         assert props["ImageUri"] == {"Ref": "Image"}
         assert app[name + "Logs"]["Properties"]["RetentionInDays"] == 90
         assert ("MasterSecret" in str(props)) == (name == "Migrate")

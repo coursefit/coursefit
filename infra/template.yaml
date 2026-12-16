@@ -2,9 +2,13 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: CourseFit release, deployed separately for migration and application
 Parameters:
+  ConcurrencyMode:
+    Type: String
+    Default: reserved
+    AllowedValues: [reserved, demo]
   Mode:
     Type: String
-    AllowedValues: [bootstrap, migrate, staged, live]
+    AllowedValues: [bootstrap, migrate, capacity, staged, live]
   Image:
     Type: String
     AllowedPattern: '[0-9]{12}\.dkr\.ecr\.us-east-1\.amazonaws\.com/.+@sha256:[a-f0-9]{64}'
@@ -39,8 +43,10 @@ Parameters:
   FallbackModel:
     Type: String
 Conditions:
+  Reserve: !Equals [!Ref ConcurrencyMode, reserved]
+  Capacity: !Equals [!Ref Mode, capacity]
   Bootstrap: !Equals [!Ref Mode, bootstrap]
-  Migration: !Or [!Condition Bootstrap, !Equals [!Ref Mode, migrate]]
+  Migration: !Or [!Condition Bootstrap, !Condition Capacity, !Equals [!Ref Mode, migrate]]
   Application: !Not [!Condition Migration]
   Live: !Equals [!Ref Mode, live]
 Globals:
@@ -64,7 +70,7 @@ Resources:
       ImageConfig:
         Command: [coursefit_server.lambda_handler.handler]
       Timeout: 75
-      ReservedConcurrentExecutions: 10
+      ReservedConcurrentExecutions: !If [Reserve, 10, !Ref 'AWS::NoValue']
       MemorySize: 1024
       LoggingConfig:
         LogGroup: !Ref McpLogs
@@ -103,7 +109,7 @@ Resources:
       ImageConfig:
         Command: [coursefit_server.jobs.roster_refresh_handler]
       Timeout: 600
-      ReservedConcurrentExecutions: 1
+      ReservedConcurrentExecutions: !If [Reserve, 1, !Ref 'AWS::NoValue']
       MemorySize: 1024
       LoggingConfig:
         LogGroup: !Ref RosterLogs
@@ -150,7 +156,7 @@ Resources:
       ImageConfig:
         Command: [coursefit_server.jobs.plan_cleanup_handler]
       Timeout: 60
-      ReservedConcurrentExecutions: 1
+      ReservedConcurrentExecutions: !If [Reserve, 1, !Ref 'AWS::NoValue']
       LoggingConfig:
         LogGroup: !Ref CleanupLogs
         LogFormat: Text
@@ -194,9 +200,12 @@ Resources:
       PackageType: Image
       ImageUri: !Ref Image
       ImageConfig:
-        Command: !If [Bootstrap, [coursefit_bootstrap.handler], [coursefit_server.jobs.migrate_handler]]
+        Command: !If
+          - Bootstrap
+          - [coursefit_bootstrap.handler]
+          - !If [Capacity, [coursefit_bootstrap.capacity], [coursefit_server.jobs.migrate_handler]]
       Timeout: 300
-      ReservedConcurrentExecutions: 1
+      ReservedConcurrentExecutions: !If [Reserve, 1, !Ref 'AWS::NoValue']
       LoggingConfig:
         LogGroup: !Ref MigrateLogs
         LogFormat: Text
@@ -234,7 +243,7 @@ Resources:
       ImageConfig:
         Command: [coursefit_admin.lambda_handler.handler]
       Timeout: 60
-      ReservedConcurrentExecutions: 1
+      ReservedConcurrentExecutions: !If [Reserve, 1, !Ref 'AWS::NoValue']
       LoggingConfig:
         LogGroup: !Ref AdminLogs
         LogFormat: Text

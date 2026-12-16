@@ -20,7 +20,11 @@ def check_bundle() -> None:
     assert hashlib.sha256(cert.read_bytes()).hexdigest() == (
         "90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b"
     )
-    handlers = ["coursefit_bootstrap.handler", "coursefit_admin.lambda_handler.handler"]
+    handlers = [
+        "coursefit_bootstrap.handler",
+        "coursefit_bootstrap.capacity",
+        "coursefit_admin.lambda_handler.handler",
+    ]
     if sys.argv[1] == "release":
         handlers.extend(
             [
