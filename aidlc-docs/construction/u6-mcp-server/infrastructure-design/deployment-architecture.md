@@ -19,3 +19,9 @@
 3. Remove the demo database with automated backups retained for their remaining seven-day window. Check for independent final snapshots. Remove demo-only secrets and images after rollback is no longer needed. Keep log groups with 90-day retention.
 4. Delete the foundation stack. Verify removal of NAT gateway, Elastic IP, endpoint, VPC, ECR repository and deployment artifacts. Inspect failed deletions individually. Preserve unrelated account resources.
 5. Check billing after usage posts. Record retained log and backup expiry dates. Verify no hourly resources remain and retire demo-only notifications and budget after the final review.
+
+## Implementation boundaries
+
+Use one foundation stack with an initial controls-only phase and a one-way expansion to include network and database. Keep migration in a separate instance of the SAM template so releasing a new migration never removes the running app. Put the RDS-managed credential together with the verified RDS endpoint at bootstrap time in a temporary image command. U1's ordinary secret reader requires a host which the managed credential may omit. Remove that command override and elevated grants before normal migration. No new database entities.
+
+Use the approved infrastructure timeouts of 75 and 600 seconds for MCP and roster. The 600-second C5 job specification supersedes the 900-second placeholder. Allow Uday's tighter 55-second planning deadline within the 60-second end-to-end target. Verify actual handler behavior before release. The external team handoff still needs confirmation.

@@ -2293,3 +2293,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — feat(u6): stage demo budget alerts and immutable image repository before compute
+**Timestamp**: 2026-12-16T21:40:36Z
+**AI Response**: "Added control phase, tooling and identity checks. SAM 1.175.0, cfn-lint 1.63.0, Checkov 3.4.15 and Trivy installed. Documented staged deployment, scoped bootstrap adapter and timing reconciliation. Live checks pending."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
