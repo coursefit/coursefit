@@ -8,6 +8,8 @@ foundation=coursefit-demo-foundation
 migration=coursefit-demo-migration
 app=coursefit-demo-app
 out=infra/.artifacts
+action=${1:-}
+policy=${COURSEFIT_CONCURRENCY:-reserved}
 die() { echo "$*" >&2; exit 1; }
 
 check() {
@@ -54,17 +56,59 @@ describe() {
     <<<"$result" || die "Unowned or unstable stack: $1"
 }
 
+# Check the real reservations, including when restoring a partly converted deployment.
+stack_mode() {
+  jq -er '[.Parameters[] | select(.ParameterKey=="ConcurrencyMode").ParameterValue][0] // "reserved"' <<<"$1"
+}
+
+check_slots() {
+  local state=$1 key name actual expected
+  shift
+  [[ $state != '{}' ]] || return 0
+  local mode
+  mode=$(stack_mode "$state")
+  if [[ $mode != "$policy" ]]; then
+    [[ $action == reserve && $mode == demo ]] || die "Mode mismatch. Pause and reserve before changing policy."
+  fi
+  for key in "$@"; do
+    name=$(output "$state" "${key}Name")
+    actual=$(aws lambda get-function-concurrency --function-name "$name" --query ReservedConcurrentExecutions --output text)
+    expected=1
+    if [[ $key == Mcp ]]; then expected=10; fi
+    if [[ $mode == demo ]]; then
+      [[ $actual == None ]] || die "Unexpected reservation for $key"
+    else
+      [[ $actual == "$expected" ]] || die "Wrong reservation for $key"
+      required=$((required-expected))
+    fi
+    echo "$key $name ($actual)"
+  done
+}
+
+inspect_slots() {
+  required=114
+  jobs=$(describe "$migration")
+  service=$(describe "$app")
+  check_slots "$jobs" Migrate
+  check_slots "$service" Mcp Roster Admin Cleanup
+}
+
 preflight() {
   identity
   base=$(describe "$foundation")
-  jobs=$(describe "$migration")
-  service=$(describe "$app")
-  local required=114 available
-  if [[ $jobs != '{}' ]]; then required=$((required-1)); fi
-  if [[ $service != '{}' ]]; then required=$((required-13)); fi
+  inspect_slots
   available=$(aws lambda get-account-settings --query AccountLimit.UnreservedConcurrentExecutions --output text)
-  [[ $available =~ ^[0-9]+$ && $available -ge $required ]] ||
-    die "Quota pending: need $required unreserved executions, found $available"
+  [[ $available =~ ^[0-9]+$ ]] || die "Unknown Lambda capacity"
+  case "$policy" in
+    reserved) (( available >= required )) || die "Quota pending: need $required unreserved executions, found $available" ;;
+    demo)
+      (( available >= 14 && available < 114 )) || die "Demo mode requires 14–113 slots. Pause and recheck capacity."
+      if [[ $action != verify && $service != '{}' ]] && output "$service" Endpoint >/dev/null; then
+        die "Pause the live demo first"
+      fi
+      ;;
+    *) die "Invalid COURSEFIT_CONCURRENCY" ;;
+  esac
 }
 
 output() {
@@ -121,7 +165,7 @@ publish() {
 
 parameters() {
   local key value
-  params=("Image=$image" "OpenRouterSecret=${COURSEFIT_OPENROUTER_SECRET_ARN:?}" \
+  params=("ConcurrencyMode=$policy" "Image=$image" "OpenRouterSecret=${COURSEFIT_OPENROUTER_SECRET_ARN:?}" \
     "PrimaryModel=${COURSEFIT_PRIMARY_MODEL:?}" "FallbackModel=${COURSEFIT_FALLBACK_MODEL:?}")
   for key in InternalSubnet AppSubnet AppSecret MigratorSecret MasterSecret Host McpGroup RosterGroup CleanupGroup MigrateGroup AdminGroup; do
     value=$(output "$base" "${key}Id")
@@ -199,12 +243,60 @@ deploy() {
   fi
 }
 
+capacity_check() {
+  local name current
+  name=$(output "$jobs" MigrateName)
+  # A failed probe must never reach public activation. Always restore the normal command.
+  trap 'apply "$migration" template Mode=migrate ConcurrencyMode=demo; cleanup' EXIT
+  apply "$migration" template Mode=capacity ConcurrencyMode=demo
+  invoke "$name" '{}' '([.maximum,.reserved,.observed] | all(type=="number" and .>=0)) and .observed>=1' ||
+    die "Database capacity unavailable"
+  trap cleanup EXIT
+  apply "$migration" template Mode=migrate ConcurrencyMode=demo
+  jq -c '{maximum,reserved,observed,free:(.maximum-.reserved-.observed)}' "$temp/result"
+  jq -e --argjson needed "$((available+5))" '.maximum-.reserved-.observed >= $needed' "$temp/result" >/dev/null ||
+    die "Insufficient database headroom"
+  current=$available
+  preflight
+  [[ $current == "$available" ]] || die "Quota changed during capacity check"
+}
+
 activate() {
   preflight
   [[ ${COURSEFIT_SEED_VERIFIED:-} == yes ]] || die "Verify the SP27 snapshot and private checks first"
-  [[ $(jq -r '.Parameters[] | select(.ParameterKey=="Mode").ParameterValue' <<<"$service") == staged ]] ||
+  [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$service") == staged ]] ||
     die "Expected a staged application"
-  apply "$app" template Mode=live
+  [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == migrate ]] ||
+    die "Expected normal migration role"
+  if [[ $policy == demo ]]; then
+    capacity_check
+    [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == migrate ]] ||
+      die "Migration command was not restored"
+  fi
+  apply "$app" template Mode=live "ConcurrencyMode=$policy"
+}
+
+pause() {
+  identity
+  service=$(describe "$app")
+  [[ $service != '{}' ]] || die "Missing application"
+  local active_policy
+  active_policy=$(stack_mode "$service")
+  apply "$app" template Mode=staged "ConcurrencyMode=$active_policy"
+}
+
+reserve() {
+  [[ $policy == reserved ]] || die "Unset COURSEFIT_CONCURRENCY to restore reservations"
+  preflight
+  [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$service") == staged ]] ||
+    die "Pause the app before restoring reservations"
+  [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == migrate ]] ||
+    die "Expected normal migration role before conversion"
+  apply "$migration" template Mode=migrate ConcurrencyMode=reserved
+  apply "$app" template Mode=staged ConcurrencyMode=reserved
+  action=verify
+  inspect_slots
+  echo "Reservations restored. Verify the staged app before activation."
 }
 
 rollback() {
@@ -218,22 +310,9 @@ rollback() {
 }
 
 verify() {
-  identity
-  local stack key expected name
-  for stack in "$migration" "$app"; do
-    local state
-    state=$(describe "$stack")
-    [[ $state != '{}' ]] || die "Missing $stack"
-    for key in Migrate Mcp Roster Admin Cleanup; do
-      if [[ $stack == "$migration" && $key != Migrate ]] || [[ $stack == "$app" && $key == Migrate ]]; then continue; fi
-      name=$(output "$state" "${key}Name")
-      expected=1
-      if [[ $key == Mcp ]]; then expected=10; fi
-      [[ $(aws lambda get-function-concurrency --function-name "$name" --query ReservedConcurrentExecutions --output text) == "$expected" ]] || die "Wrong reservation for $key"
-      echo "$key $name ($expected)"
-    done
-  done
-  output "$state" Endpoint
+  preflight
+  [[ $jobs != '{}' && $service != '{}' ]] || die "Missing deployment"
+  output "$service" Endpoint
 }
 
 teardown() {
@@ -275,9 +354,11 @@ case ${1:-} in
   build) build "${2:-release}" ;;
   controls) controls ;;
   deploy) temp=$(mktemp -d); trap cleanup EXIT; deploy ;;
-  activate) activate ;;
+  activate) temp=$(mktemp -d); trap cleanup EXIT; activate ;;
+  pause) pause ;;
+  reserve) reserve ;;
   rollback) rollback ;;
   verify) verify ;;
   teardown) teardown "${2:-}" ;;
-  *) die "Usage: $0 check|build [independent|release]|controls|deploy|activate|rollback|verify|teardown" ;;
+  *) die "Usage: $0 check|build [independent|release]|controls|deploy|activate|pause|reserve|rollback|verify|teardown" ;;
 esac

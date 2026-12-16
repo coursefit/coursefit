@@ -2424,3 +2424,11 @@ Follow AI-DLC by updating the affected designs before implementation, identifyin
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — feat(u6): gate AWS demo activation and restore verified reservations privately
+**Timestamp**: 2026-12-16T22:48:53Z
+**User Input**: "Continue working, I've reset my usage limit"
+**AI Response**: "Completed mode safeguards, private capacity gate, pause, partial restore and operator guidance. 35 infrastructure and 13 relevant regression tests passed. Handler branch b91bac8 and 50 unreserved slots unchanged. No AWS changes or duplicate quota request."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

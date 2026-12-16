@@ -20,7 +20,7 @@ The independent target exercises U1–U5 and U7 packaging, bootstrap imports, SQ
 ## Release preflight
 
 1. Confirm the intended AWS CLI profile using short-lived credentials. Set COURSEFIT_ACCOUNT to the independently verified 12-digit account ID. Review us-east-1 charges, credit expiration and coverage, evaluation date, alert destination, and stack changes. Do not put credentials, real email addresses or key values into Git. The script explicitly selects us-east-1.
-2. Verify the applied capacity. The pending case alone does not release capacity. Initial deployment needs at least 114 unreserved slots. Reuse existing reservations on updates. Keep the five limits at 10, 1, 1, 1 and 1.
+2. Verify the applied capacity. The pending case alone does not release capacity. Initial reserved deployment needs at least 114 unreserved slots. Reuse existing reservations on updates. Keep the default limits at 10, 1, 1, 1 and 1. If the quota is insufficient, follow the temporary supervised AWS section after controls.
 3. Confirm deployment permissions including CloudFormation, scoped IAM role creation and PassRole, IAM policy simulation, ECR, networking, secrets, RDS, logs, Lambda, scheduler, SNS, KMS and budgets. Do not grant the operator CLI these deployment permissions.
 
 ```bash
@@ -42,6 +42,41 @@ infra/demo.sh verify
 ```
 
 5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Store sanitized evidence for both desktop clients. The CLI cannot certify live user workflows.
+
+## Temporary supervised AWS mode
+
+[Decision A](../../plans/u6-demo-concurrency-proposal.md) permits one supervised demo window when regional capacity is insufficient. AWS is mandatory. Normal mode defaults to reserved. Use the same account, deployment and email checks in either mode. Do not change the policy by editing the stack manually.
+
+After the controls step, choose **one** path. Omit COURSEFIT_CONCURRENCY for reserved deployment. For the temporary path, use the commands below in place of the normal deploy and activate commands, stopping at each checkpoint. The initial private stage accepts 14–113 unreserved slots only. The 14 minimum is an operational minimum, not a guarantee. Existing reserved stacks cannot be downgraded.
+
+```bash
+COURSEFIT_CONCURRENCY=demo COURSEFIT_READY=yes infra/demo.sh deploy
+```
+
+Verify the seed and operator checks from the first deployment section. Confirm Uday wired AdvisoryLock, no concurrent admin or migration activity, and a named operator is watching the demo. Confirm the U1 connection reuse, rate limits, alarms and job delivery checks. Keep public access off until ready to record.
+
+```bash
+COURSEFIT_CONCURRENCY=demo COURSEFIT_SEED_VERIFIED=yes infra/demo.sh activate
+COURSEFIT_CONCURRENCY=demo infra/demo.sh verify
+```
+
+Activation checks that all five functions have absent reservations, temporarily selects the read-only capacity command on the private migration function, restores migration mode and rechecks regional headroom. It rejects missing data, a changed quota or fewer free database sessions than the shared pool plus five. With 50 unreserved slots, at least 55 free are required after deducting observed sessions and all PostgreSQL/RDS reserved allowances. This is a snapshot. If restoration fails, keep the URL closed and restore the normal migration command before retrying. Save only the counts and test results.
+
+**During the demo** use synthetic data, disposable credentials, one presenter and sequential desktop sessions. Bearer authentication and transactional per-key limits cannot cap concurrent connection attempts. Unauthenticated requests can consume capacity. Watch Lambda ConcurrentExecutions, Throttles and Errors, RDS DatabaseConnections, completion metrics and the quota. Inspect missed jobs and duplicate delivery. Never automatically repeat writes. Run pause immediately on pressure, changed quota or completion. There is no automatic expiry. Pause removes the URL and disables schedules, so verify the CloudFormation update finished and account for in-flight work. A previously issued URL can change on reactivation.
+
+```bash
+infra/demo.sh pause
+```
+
+**Restore** once actual unreserved headroom covers the AWS floor plus any missing reservations. Start from the staged app. Leave COURSEFIT_CONCURRENCY unset. The reserve command reuses the image, updates migration then the application and verifies 1 plus 10/1/1/1. If interrupted, leave the app private and rerun reserve. Reconfirm the snapshot and checks before activating.
+
+```bash
+infra/demo.sh reserve
+COURSEFIT_SEED_VERIFIED=yes infra/demo.sh activate
+infra/demo.sh verify
+```
+
+Use the resulting endpoint on both desktop clients. Confirm successful discovery, isolation and planning again. For unreserved updates, pause before redeploying, then repeat capacity and activation checks. Live image rollback is reserved-only. A failed demo verification requires pause and private recovery. Follow normal teardown after evaluation.
 
 ## Updates and recovery
 

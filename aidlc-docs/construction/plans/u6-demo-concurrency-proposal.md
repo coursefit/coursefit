@@ -37,6 +37,12 @@ Keep reserved deployment as the default. Allow an explicit, time-limited unreser
 4. Accept the SP27 term payload for scheduled and operator refresh. Inject C5 AdvisoryLock explicitly, since the default is NullLock. Confirm numeric refresh counts and swapped metric, cleanup deleted count, migration applied list and safe failures. Exercise concurrent refresh and failed writes.
 5. Reconcile handler design against infrastructure. Proposed MCP timeout 75 s versus Uday's 90 s. Roster 600 s per C5 versus the superseded 900 s. Cleanup 60 s and migration 300 s. Pass an absolute U5 deadline at request start + 55 s within the 60 s target, replacing the older +60 s handoff if agreed. U5 already subtracts three seconds for saving, leaving the model cutoff at +52 s. Do not subtract twice.
 
+## Implementation evidence
+
+- [x] Conditional SAM property on all five functions and explicit CLI policy. Confirmed reserved, demo, insufficient headroom, absent metrics, drift, failed probe and partial restoration against simulated AWS.
+- [x] Validated capacity SQL using disposable PostgreSQL 17 with simulated RDS allowances. 35 infrastructure tests and 13 targeted U1 and C5 tests passed.
+- [ ] Verify actual database headroom and AWS runtime behavior after provisioning. See the [runbook](../u6-mcp-server/code/runbook.md).
+
 ## Approval
 
 A) Approve implementation of the explicit supervised fallback because a short demo can accept shared capacity and verified database headroom.

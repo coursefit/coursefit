@@ -15,25 +15,42 @@ case "${0##*/} $1 $2" in
   'docker image inspect') echo "sha256:$HASH" ;;
   'docker run '*) cat >/dev/null ;;
   'aws sts get-caller-identity') echo "$IDENTITY" ;;
+  'aws lambda get-function-concurrency')
+    stack=app
+    if [[ $4 == MigrateName ]]; then stack=migration; fi
+    if [[ $DRIFT == yes ]]; then echo 0
+    elif [[ $(cat "$FAKE/coursefit-demo-$stack" 2>/dev/null) == demo ]]; then echo None
+    elif [[ $4 == McpName ]]; then echo 10
+    else echo 1; fi ;;
   'aws lambda get-account-settings') echo "$SLOTS" ;;
   'aws cloudformation describe-stacks')
     name=$4
     if [[ $EMPTY == yes ]]; then echo "does not exist" >&2; exit 1; fi
     if [[ $name == *migration && ! -f "$FAKE/mode" ]]; then echo "does not exist" >&2; exit 1; fi
     if [[ $name == *app && ! -f "$FAKE/app" && $EXISTING != yes ]]; then echo "does not exist" >&2; exit 1; fi
-    jq -n --arg live "$EXISTING" --arg owner "$OWNER" --arg repo "$REPO" --arg mode "$(cat "$FAKE/mode" 2>/dev/null || true)" '
+    file=mode
+    if [[ $name == *app ]]; then file=app; fi
+    mode=$(cat "$FAKE/$file" 2>/dev/null || true)
+    policy=$(cat "$FAKE/$name" 2>/dev/null || echo reserved)
+    jq -n --arg live "$EXISTING" --arg owner "$OWNER" --arg repo "$REPO" --arg mode "$mode" --arg policy "$policy" '
     {Stacks:[{Tags:[{Key:"Project",Value:$owner}],StackStatus:"CREATE_COMPLETE",
-      Parameters:[{ParameterKey:"Mode",ParameterValue:$mode},{ParameterKey:"Image",ParameterValue:($repo+"@sha256:"+("b"*64))}],
-      Outputs:((if $live=="yes" then [{OutputKey:"Endpoint",OutputValue:"https://example.invalid"}] else [] end)+[{OutputKey:"Repository", OutputValue:$repo}]+
-      (["Topic","MigrateName","RosterName","AppSubnetId","InternalSubnetId","HostId","MasterSecretId",
+      Parameters:[{ParameterKey:"ConcurrencyMode",ParameterValue:$policy},{ParameterKey:"Mode",ParameterValue:$mode},{ParameterKey:"Image",ParameterValue:($repo+"@sha256:"+("b"*64))}],
+      Outputs:((if $live=="yes" or $mode=="live" then [{OutputKey:"Endpoint",OutputValue:"https://example.invalid"}] else [] end)+[{OutputKey:"Repository", OutputValue:$repo}]+
+      (["Topic","McpName","CleanupName","AdminName","MigrateName","RosterName","AppSubnetId","InternalSubnetId","HostId","MasterSecretId",
         "AppSecretId","MigratorSecretId","McpGroupId","RosterGroupId","CleanupGroupId","MigrateGroupId","AdminGroupId"]
         |map({OutputKey:.,OutputValue:.})))}]}'
     ;;
   'aws cloudformation deploy')
+    if [[ $FAIL_AT == restore && $4 == *app && $* == *ConcurrencyMode=reserved* ]]; then exit 1; fi
+    for arg in "$@"; do
+      if [[ $arg == ConcurrencyMode=* ]]; then echo "${arg#*=}" > "$FAKE/$4"; fi
+    done
     case "$*" in
       *Mode=bootstrap*) echo bootstrap > "$FAKE/mode" ;;
       *Mode=migrate*) echo migrate > "$FAKE/mode" ;;
-      *Mode=staged*) touch "$FAKE/app" ;;
+      *Mode=capacity*) echo capacity > "$FAKE/mode" ;;
+      *Mode=staged*) echo staged > "$FAKE/app" ;;
+      *Mode=live*) echo live > "$FAKE/app" ;;
     esac ;;
   'aws sns list-subscriptions-by-topic')
     if [[ $PENDING == yes ]]; then echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"PendingConfirmation"}]}'; exit 0; fi
@@ -52,6 +69,7 @@ case "${0##*/} $1 $2" in
     mode=$(cat "$FAKE/mode")
     if [[ $FAIL_AT == "$mode" ]]; then echo '{"StatusCode":200,"FunctionError":"Unhandled"}'; exit 0; fi
     if [[ $4 == RosterName ]]; then echo '{"courses":12}' > "${!#}"
+    elif [[ $mode == capacity ]]; then echo "$COUNTS" > "${!#}"
     elif [[ $mode == bootstrap ]]; then echo '{"ok":true}' > "${!#}"
     else echo '{"applied":[]}' > "${!#}"; fi
     echo '{"StatusCode":200}' ;;
@@ -83,6 +101,8 @@ def demo(tmp_path):
         PENDING="no",
         OWNER="coursefit-demo",
         SLOTS="150",
+        DRIFT="no",
+        COUNTS='{"maximum":100,"reserved":9,"observed":15}',
         FAIL_AT="",
         HASH="a" * 64,
         REPO=f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/coursefit-demo-foundation-images-test",
@@ -198,3 +218,72 @@ def test_confirmed_deletion_order_against_fake_inventory(demo):
     assert actions[1].endswith("coursefit-demo-migration")
     assert "batch-delete-image" in actions[2]
     assert actions[3].endswith("coursefit-demo-foundation")
+
+
+DEMO = {"SLOTS": "50", "COURSEFIT_CONCURRENCY": "demo", "COURSEFIT_SEED_VERIFIED": "yes"}
+
+
+def test_demo_all_five_then_pause_and_restore(demo):
+    proc, log = demo("deploy", **DEMO)
+    assert proc.returncode == 0, proc.stderr
+    assert all(
+        "ConcurrencyMode=demo" in line for line in log.splitlines() if "template.yaml" in line
+    )
+    proc, log = demo("activate", **DEMO)
+    assert proc.returncode == 0, proc.stderr
+    assert log.index("Mode=capacity") < log.index("Mode=live")
+    proc, _ = demo("verify", **DEMO)
+    assert proc.returncode == 0 and proc.stdout.count("(None)") == 5
+    proc, _ = demo("reserve", SLOTS="150")
+    assert proc.returncode != 0
+    proc, _ = demo("pause", SLOTS="1000")
+    assert proc.returncode == 0, proc.stderr
+    proc, _ = demo("reserve", SLOTS="113")
+    assert proc.returncode != 0
+    proc, _ = demo("reserve", SLOTS="114")
+    assert proc.returncode == 0, proc.stderr
+    proc, _ = demo("activate", COURSEFIT_SEED_VERIFIED="yes")
+    assert proc.returncode == 0, proc.stderr
+    proc, _ = demo("verify")
+    assert proc.returncode == 0 and "(10)" in proc.stdout and proc.stdout.count("(1)") == 4
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {"COUNTS": '{"maximum":100,"reserved":9,"observed":37}'},
+        {"COUNTS": "{}"},
+        {"FAIL_AT": "capacity"},
+        {"DRIFT": "yes"},
+    ],
+)
+def test_unproven_capacity_or_drift_cannot_activate(demo, details):
+    assert demo("deploy", **DEMO)[0].returncode == 0
+    proc, log = demo("activate", **DEMO, **details)
+    assert proc.returncode != 0
+    assert "Mode=live" not in log
+    if "Mode=capacity" in log:
+        assert log.rindex("Mode=migrate") > log.index("Mode=capacity")
+
+
+def test_never_downgrade_existing_reservations(demo):
+    assert demo("deploy")[0].returncode == 0
+    proc, log = demo("activate", **DEMO)
+    assert proc.returncode != 0 and "Mode mismatch" in proc.stderr
+    assert "ConcurrencyMode=demo" not in log
+
+
+@pytest.mark.parametrize("slots", ["0", "13", "114", "1000"])
+def test_demo_only_when_needed_with_minimum_workload_capacity(demo, slots):
+    proc, log = demo("deploy", SLOTS=slots, COURSEFIT_CONCURRENCY="demo")
+    assert proc.returncode != 0 and "cloudformation deploy" not in log
+
+
+def test_partial_conversion_stays_private_and_counts_actual_slots(demo):
+    assert demo("deploy", **DEMO)[0].returncode == 0
+    proc, log = demo("reserve", SLOTS="114", FAIL_AT="restore")
+    assert proc.returncode != 0 and "Mode=live" not in log
+    assert demo("activate", **DEMO)[0].returncode != 0
+    assert demo("reserve", SLOTS="112")[0].returncode != 0
+    proc, log = demo("reserve", SLOTS="113")
+    assert proc.returncode == 0 and "Mode=live" not in log

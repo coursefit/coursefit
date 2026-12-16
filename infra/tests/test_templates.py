@@ -113,3 +113,18 @@ def test_no_replay_and_alarm_dimensions():
     assert "authz_denied" in app["DeniedAlarm"]["Properties"]["Metrics"][0]["Expression"]
     assert app["NoSwapAlarm"]["Properties"]["EvaluationPeriods"] == 2
     assert app["StaleAlarm"]["Properties"]["Threshold"] == 36
+
+
+def test_reserved_default_independent_of_release_phase():
+    path = Path(__file__).parents[1] / "template.yaml"
+    template = yaml.load(path.read_text(), Loader=Template)  # noqa: S506
+    choice = template["Parameters"]["ConcurrencyMode"]
+    assert choice["Default"] == "reserved" and choice["AllowedValues"] == ["reserved", "demo"]
+    assert template["Conditions"]["Reserve"] == {"Equals": [{"Ref": "ConcurrencyMode"}, "reserved"]}
+    assert template["Conditions"]["Capacity"] == {"Equals": [{"Ref": "Mode"}, "capacity"]}
+    assert {"Condition": "Capacity"} in template["Conditions"]["Migration"]["Or"]
+    assert app["Migrate"]["Properties"]["ImageConfig"]["Command"]["If"][2]["If"] == [
+        "Capacity",
+        ["coursefit_bootstrap.capacity"],
+        ["coursefit_server.jobs.migrate_handler"],
+    ]

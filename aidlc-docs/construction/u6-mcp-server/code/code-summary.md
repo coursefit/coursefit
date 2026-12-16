@@ -13,7 +13,7 @@ Branch u6-infrastructure, December 16, 2026. [Plan](../../plans/u6-mcp-server-co
 | Check | Result |
 |---|---|
 | Repository suite | 1,029 passed using the existing CI profile including PostgreSQL containers. Initial default run missed the U2 catalog threshold by 35 ms. All four catalog performance cases passed separately at the original threshold. |
-| Infrastructure suite | 21 passed separately. No AWS credentials used in the tests. |
+| Infrastructure suite | 35 passed separately, including temporary demo mode and capacity checks. No AWS credentials used in the tests. |
 | Static checks | ShellCheck, Ruff lint and format, mypy on 220 sources, catalog validation and pip-audit passed. |
 | Templates | SAM validate with lint and cfn-lint for us-east-1 passed. Trivy config passed locally and with the CI scanner container. Live parameter values were unavailable to static scans. |
 | Independent image | Linux amd64 build, offline smoke, SBOM and high/critical vulnerability scan passed after package updates. No release image or live stack tested. |
@@ -27,3 +27,7 @@ SECURITY-01, 06, 07, 12 are mapped to encryption, private networking, restricted
 1. Step 13. Remote U6 revision b91bac8 contains design documents only. Merge shared document paths carefully. Confirm the exact five commands, 55-second planning allowance inside the 60-second target, 75-second MCP timeout and 600-second C5 timeout with the actual handlers. Verify counts-only roster results and the applied migration list. Do not overwrite either owner's NFR artifacts.
 2. Step 17. The existing quota request for 1,000 is CASE_OPENED. The observed unreserved value was 50. Require at least 114 before first deployment. Recheck credits and operator details. Verify alert delivery, admin permissions, jobs, latency, security and both required desktop clients. No live acceptance criteria have been marked complete.
 3. Step 18. Preview against real stack inventory after deployment. Append sanitized live evidence and obtain Code Generation approval. Leave teardown until after evaluation. Whole-team Build and Test has not begun.
+
+## Temporary demo amendment
+
+The default retains reservations. The explicit AWS demo mode omits all five. The new private capacity probe passed on disposable PostgreSQL 17 with a simulated RDS setting. Mode checks, staged recovery and partial restoration passed against fake AWS responses. Revalidated SAM, CloudFormation, ShellCheck, Trivy, Ruff, bootstrap typing, the independent image and 13 relevant U1 and C5 tests. No AWS acceptance, whole-team results or live database measurement are implied.
