@@ -2315,3 +2315,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — feat(u6): wire five SAM functions with staged access, schedules and alarms
+**Timestamp**: 2026-12-16T21:45:03Z
+**AI Response**: "Matched U1 auth_failure and per-tool authz_denied and U2 snapshot metrics. SAM and CloudFormation lint passed. Use daily invocation and error alarms plus two missing swap periods. Actual job completion requires integration evidence. U2 timing retest 4 passed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

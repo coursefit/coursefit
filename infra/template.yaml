@@ -1,0 +1,579 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CourseFit release, deployed separately for migration and application
+Parameters:
+  Mode:
+    Type: String
+    AllowedValues: [bootstrap, migrate, staged, live]
+  Image:
+    Type: String
+    AllowedPattern: '[0-9]{12}\.dkr\.ecr\.us-east-1\.amazonaws\.com/.+@sha256:[a-f0-9]{64}'
+  AppSubnet:
+    Type: String
+  InternalSubnet:
+    Type: String
+  Host:
+    Type: String
+  MasterSecret:
+    Type: String
+  AppSecret:
+    Type: String
+  MigratorSecret:
+    Type: String
+  Topic:
+    Type: String
+  McpGroup:
+    Type: String
+  RosterGroup:
+    Type: String
+  CleanupGroup:
+    Type: String
+  MigrateGroup:
+    Type: String
+  AdminGroup:
+    Type: String
+  OpenRouterSecret:
+    Type: String
+  PrimaryModel:
+    Type: String
+  FallbackModel:
+    Type: String
+Conditions:
+  Bootstrap: !Equals [!Ref Mode, bootstrap]
+  Migration: !Or [!Condition Bootstrap, !Equals [!Ref Mode, migrate]]
+  Application: !Not [!Condition Migration]
+  Live: !Equals [!Ref Mode, live]
+Globals:
+  Function:
+    Architectures: [x86_64]
+    MemorySize: 512
+Resources:
+  McpLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: Application
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RetentionInDays: 90
+  Mcp:
+    Type: AWS::Serverless::Function
+    Condition: Application
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref Image
+      ImageConfig:
+        Command: [coursefit_server.lambda_handler.handler]
+      Timeout: 75
+      ReservedConcurrentExecutions: 10
+      MemorySize: 1024
+      LoggingConfig:
+        LogGroup: !Ref McpLogs
+        LogFormat: Text
+      VpcConfig:
+        SubnetIds: [!Ref AppSubnet]
+        SecurityGroupIds: [!Ref McpGroup]
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref AppSecret
+                - !Ref OpenRouterSecret
+      Environment:
+        Variables:
+          COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
+          COURSEFIT_OPENROUTER_SECRET_ARN: !Ref OpenRouterSecret
+          COURSEFIT_PRIMARY_MODEL: !Ref PrimaryModel
+          COURSEFIT_FALLBACK_MODEL: !Ref FallbackModel
+          COURSEFIT_RULES_PATH: /var/task/rules/2026-27.yaml
+  RosterLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: Application
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RetentionInDays: 90
+  Roster:
+    Type: AWS::Serverless::Function
+    Condition: Application
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref Image
+      ImageConfig:
+        Command: [coursefit_server.jobs.roster_refresh_handler]
+      Timeout: 600
+      ReservedConcurrentExecutions: 1
+      MemorySize: 1024
+      LoggingConfig:
+        LogGroup: !Ref RosterLogs
+        LogFormat: Text
+      VpcConfig:
+        SubnetIds: [!Ref AppSubnet]
+        SecurityGroupIds: [!Ref RosterGroup]
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref AppSecret
+      Environment:
+        Variables:
+          COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: 'cron(0 6 * * ? *)'
+            ScheduleExpressionTimezone: UTC
+            State: !If [Live, ENABLED, DISABLED]
+            FlexibleTimeWindow: {Mode: 'OFF'}
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+            Input: '{"term":"SP27"}'
+  CleanupLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: Application
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RetentionInDays: 90
+  Cleanup:
+    Type: AWS::Serverless::Function
+    Condition: Application
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref Image
+      ImageConfig:
+        Command: [coursefit_server.jobs.plan_cleanup_handler]
+      Timeout: 60
+      ReservedConcurrentExecutions: 1
+      LoggingConfig:
+        LogGroup: !Ref CleanupLogs
+        LogFormat: Text
+      VpcConfig:
+        SubnetIds: [!Ref InternalSubnet]
+        SecurityGroupIds: [!Ref CleanupGroup]
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref AppSecret
+      Environment:
+        Variables:
+          COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: 'cron(0 7 * * ? *)'
+            ScheduleExpressionTimezone: UTC
+            State: !If [Live, ENABLED, DISABLED]
+            FlexibleTimeWindow: {Mode: 'OFF'}
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+            Input: '{}'
+  MigrateLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: Migration
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RetentionInDays: 90
+  Migrate:
+    Type: AWS::Serverless::Function
+    Condition: Migration
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref Image
+      ImageConfig:
+        Command: !If [Bootstrap, [coursefit_bootstrap.handler], [coursefit_server.jobs.migrate_handler]]
+      Timeout: 300
+      ReservedConcurrentExecutions: 1
+      LoggingConfig:
+        LogGroup: !Ref MigrateLogs
+        LogFormat: Text
+      VpcConfig:
+        SubnetIds: [!Ref InternalSubnet]
+        SecurityGroupIds: [!Ref MigrateGroup]
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref MigratorSecret
+                - !If [Bootstrap, !Ref MasterSecret, !Ref 'AWS::NoValue']
+                - !If [Bootstrap, !Ref AppSecret, !Ref 'AWS::NoValue']
+      Environment:
+        Variables:
+          COURSEFIT_MIGRATOR_SECRET_ARN: !Ref MigratorSecret
+          COURSEFIT_DB_SECRET_ARN: !If [Bootstrap, !Ref AppSecret, !Ref 'AWS::NoValue']
+          COURSEFIT_MASTER_SECRET_ARN: !If [Bootstrap, !Ref MasterSecret, !Ref 'AWS::NoValue']
+          COURSEFIT_DB_HOST: !If [Bootstrap, !Ref Host, !Ref 'AWS::NoValue']
+  AdminLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: Application
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RetentionInDays: 90
+  Admin:
+    Type: AWS::Serverless::Function
+    Condition: Application
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref Image
+      ImageConfig:
+        Command: [coursefit_admin.lambda_handler.handler]
+      Timeout: 60
+      ReservedConcurrentExecutions: 1
+      LoggingConfig:
+        LogGroup: !Ref AdminLogs
+        LogFormat: Text
+      VpcConfig:
+        SubnetIds: [!Ref InternalSubnet]
+        SecurityGroupIds: [!Ref AdminGroup]
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Ref AppSecret
+      Environment:
+        Variables:
+          COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
+  PublicUrl:
+    Type: AWS::Lambda::Url
+    Condition: Live
+    Properties:
+      TargetFunctionArn: !GetAtt Mcp.Arn
+      AuthType: NONE
+      InvokeMode: BUFFERED
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Condition: Live
+    Properties:
+      FunctionName: !Ref Mcp
+      Principal: '*'
+      Action: lambda:InvokeFunctionUrl
+      FunctionUrlAuthType: NONE
+  UrlInvokeOnly:
+    Type: AWS::Lambda::Permission
+    Condition: Live
+    Properties:
+      FunctionName: !Ref Mcp
+      Principal: '*'
+      Action: lambda:InvokeFunction
+      InvokedViaFunctionUrl: true
+  Operator:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: Application
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: [!GetAtt Admin.Arn, !GetAtt Roster.Arn]
+            Condition:
+              Bool: {aws:MultiFactorAuthPresent: 'true'}
+  AuthAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-Auth
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 20
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: CourseFit
+      MetricName: auth_failure
+      Period: 300
+      Statistic: Sum
+  DeniedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-Denied
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Metrics:
+        - Id: denials
+          Expression: 'SELECT SUM(authz_denied) FROM SCHEMA("CourseFit", tool)'
+          Period: 300
+          ReturnData: true
+  StaleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-Stale
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 36
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: CourseFit
+      MetricName: roster_snapshot_age_hours
+      Period: 300
+      Statistic: Maximum
+      Dimensions:
+        - Name: term
+          Value: SP27
+  NoSwapAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-NoSwap
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: breaching
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      Namespace: CourseFit
+      MetricName: roster_refresh_outcome
+      Period: 86400
+      Statistic: Sum
+      Dimensions:
+        - Name: term
+          Value: SP27
+        - Name: outcome
+          Value: swapped
+  RosterErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-RosterErrors
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Roster
+  RosterThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-RosterThrottles
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Roster
+  RosterDroppedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-RosterDropped
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: AsyncEventsDropped
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Roster
+  RosterMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-RosterMissing
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: breaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Period: 86400
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Roster
+  CleanupErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-CleanupErrors
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Cleanup
+  CleanupThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-CleanupThrottles
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Cleanup
+  CleanupDroppedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-CleanupDropped
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: AsyncEventsDropped
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Cleanup
+  CleanupMissingAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-CleanupMissing
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: breaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Period: 86400
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Cleanup
+  McpErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-McpErrors
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Mcp
+  McpThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-McpThrottles
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Mcp
+  AdminErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-AdminErrors
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Admin
+  AdminThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Live
+    Properties:
+      AlarmName: coursefit-demo-AdminThrottles
+      AlarmActions: [!Ref Topic]
+      TreatMissingData: notBreaching
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Period: 300
+      Statistic: Sum
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Admin
+Outputs:
+  McpName:
+    Condition: Application
+    Value: !Ref Mcp
+  RosterName:
+    Condition: Application
+    Value: !Ref Roster
+  CleanupName:
+    Condition: Application
+    Value: !Ref Cleanup
+  MigrateName:
+    Condition: Migration
+    Value: !Ref Migrate
+  AdminName:
+    Condition: Application
+    Value: !Ref Admin
+  OperatorPolicy:
+    Condition: Application
+    Value: !Ref Operator
+  Endpoint:
+    Condition: Live
+    Value: !GetAtt PublicUrl.FunctionUrl
