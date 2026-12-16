@@ -2300,3 +2300,18 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — commit attribution
+**Timestamp**: 2026-12-16T21:41:28Z
+**User Input**: "You are okay to add yourself as a coauthor in git commits, continue working"
+**AI Response**: "Continuing implementation with the existing repository commit style."
+**Context**: Optional attribution permitted.
+
+---
+
+## U6 Code Generation — feat(u6): isolate postgres and private jobs behind scoped network paths
+**Timestamp**: 2026-12-16T21:41:52Z
+**AI Response**: "Foundation lint passed. Added two isolated DB subnets, private endpoint, NAT, encrypted RDS and generated role secrets. Live bootstrap and endpoint checks remain release prerequisites."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
