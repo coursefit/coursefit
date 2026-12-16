@@ -65,4 +65,4 @@ Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration che
 
 - [x] Fetch remote branches and review PRs. Master e93542b includes U7 AWS via PR 17. No unpublished application changes found on remote team branches. U6 b91bac8 contains design only.
 - [x] Prepare the [owner handoff](../u6-mcp-server/code/integration-handoff.md) and separate infrastructure NFR records from the handler paths.
-- [ ] Verify the final independent checks and publish the infrastructure draft for review. This does not close Steps 13, 17 or 18.
+- [x] Final independent checks passed (35 infrastructure tests and 1,029 workspace tests under CI settings). Published [draft PR #20](https://github.com/coursefit/coursefit/pull/20) for review. This does not close Steps 13, 17 or 18.
