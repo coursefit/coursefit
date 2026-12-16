@@ -1,0 +1,50 @@
+# U6 MCP Server — Code Generation plan
+
+**Scope.** This is the single source of truth for Aditya's infrastructure, image, deployment and R2 work. Approval covers the sequence below. Uday owns C1, C12 and tests in `apps/mcp-server/`. Do not implement duplicate handlers. U6 owns no tables, migrations, browser UI or primary stories. It integrates the [story map](../../inception/application-design/unit-of-work-story-map.md) through the [approved design](../u6-mcp-server/infrastructure-design/infrastructure-design.md) and [release sequence](../u6-mcp-server/infrastructure-design/deployment-architecture.md).
+
+## Readiness and handoff
+
+- [x] Step 1. Inspect the Python 3.12 uv workspace, CI, U0–U5 packages, U7 admin entry point and approved designs. Master e93542b has no infra directory or MCP app. Docker CLI is present. SAM CLI is missing.
+- [x] Step 2. Compare the remote U6 handoff at b91bac8 with master. Both owners used the same U6 NFR document and plan paths. Preserve both histories when integrating. The remote branch contains design only. Verify the eventual app revision before packaging.
+- [x] Step 3. Verify us-east-1 quota status. On 2026-12-16 the request for 1,000 was CASE_OPENED with 50 unreserved. Build locally now. Only the live release depends on sufficient capacity.
+
+| Function | Expected image command | Reserved | MiB | Approved timeout |
+|---|---|---|---|---|
+| MCP | coursefit_server.lambda_handler.handler | 10 | 1024 | 75 s |
+| Roster | coursefit_server.jobs.roster_refresh_handler | 1 | 1024 | 600 s |
+| Cleanup | coursefit_server.jobs.plan_cleanup_handler | 1 | 512 | 60 s |
+| Migrate | coursefit_server.jobs.migrate_handler | 1 | 512 | 300 s |
+| Admin | coursefit_admin.lambda_handler.handler | 1 | 512 | 60 s |
+
+**Integration decisions still open.** Uday's branch gives U5 55 seconds and MCP 90 seconds, versus 60 and 75 here. Both must meet the 60-second end-to-end target. It also lists 900 seconds for roster versus U2 C5's superseding 600 seconds. Preserve the approved settings until reconciled. Confirm bootstrap support in the migration entry point. Confirm native desktop verification on both required clients. Before changing an interface update the affected design, component-methods.md and audit log. Seek approval for any requirements or story changes.
+
+## Part 2 — local implementation after plan approval
+
+All paths below are relative to the workspace root. Keep the deploy tooling in `infra/`. Use one operational entry point, two stack templates and a single build context.
+
+- [ ] Step 4. Add `infra/demo.sh` with explicit check, build, deploy, verify and teardown commands. Check AWS CLI, SAM CLI, Docker, uv and pinned validation tools. Separate offline checks from authenticated preflight. Require explicit target identity and us-east-1 for live actions. Never print secrets. Add only generated paths to `.gitignore`.
+- [ ] Step 5. In `infra/foundation.yaml` define a tagged private ECR repository with immutable tags, encryption and scans. Include an account-wide monthly USD 25 actual unblended budget excluding credits and refunds, with 50/80/100 percent email notifications, plus an SNS alarm topic. Take the recipient privately. Stage cost controls before hourly resources. Test budget scope and subscription confirmation.
+- [ ] Step 6. Extend the foundation with the approved VPC, internet gateway, one NAT and Elastic IP, isolated database subnets in two AZs and a private DNS Secrets Manager endpoint. Test route and group isolation. Only MCP and roster use NAT. Restrict RDS ingress to function groups on TCP 5432. Cover US-6.3 and U1 network requirements.
+- [ ] Step 7. Add private encrypted single-AZ PostgreSQL 17 with seven-day backups, forced TLS and no proxy. Generate role secrets compatible with U1's host, port, dbname, username and password schema. Verify how the managed master secret supplies connection metadata before bootstrap. Use existing U1 SQL and migrations. Keep the OpenRouter key outside templates and image layers (US-7.5).
+- [ ] Step 8. Create `infra/template.yaml` for SAM. Reference foundation outputs and one ECR digest. Configure the five commands and limits above, separate execution roles, scoped secret ARNs and 90-day log groups. Only migration temporarily gets bootstrap access. Restrict MFA operators to invoking admin and roster. Export COURSEFIT_ADMIN_FUNCTION and COURSEFIT_REFRESH_FUNCTION for U7 (US-7.1, US-7.4).
+- [ ] Step 9. In the SAM template add the MCP-only buffered Function URL, disabled during setup. Use NONE with U1 Bearer checks and URL-only public invoke permissions. Map COURSEFIT_DB_SECRET_ARN, COURSEFIT_OPENROUTER_SECRET_ARN, COURSEFIT_PRIMARY_MODEL, COURSEFIT_FALLBACK_MODEL and COURSEFIT_RULES_PATH. Ensure the deploy does not expose database passwords or raw model keys (US-6.1–6.4, US-7.5).
+- [ ] Step 10. Add daily EventBridge Scheduler refresh at 06:00 UTC and cleanup at 07:00 UTC, initially disabled. Use target-specific roles and zero scheduler and async retries. Test SP27 manual refresh, 30-day expiration and failure handling. Wire CloudWatch alarms for auth failures, denials, stale or failed swaps, invocation errors, missing completions and dropped events. Check actual emitted metric names, dimensions and missing-data behavior against U1 and U2 (US-6.1, US-6.5, US-7.4).
+- [ ] Step 11. Add `infra/tests/test_templates.py` and `infra/tests/test_demo.py`. Parse templates with CloudFormation-aware tooling. Assert the resource invariants above. Stub CLI responses for wrong region, insufficient quota, missing inputs, bootstrap failure, migration failure, release rollback and refusal to remove unrelated resources. No AWS credentials in tests.
+- [ ] Step 12. Build `infra/Dockerfile` and `infra/Dockerfile.dockerignore` from the repository root. Pin Python 3.12 Linux amd64 base and build tooling. Install locked runtime packages only, including U7, boto3 and compatible psycopg binaries. Include U1 migrations, verified RDS CA, time zone data and rules/2026-27.yaml. Exclude .env, local credentials, Git metadata and dev artifacts. Generate SBOM and verify scan results before publication.
+- [ ] Step 13. Reconcile the handoff above against actual Uday code. Add `infra/tests/test_image.py` to import all five commands, check rules and CA, validate bootstrap and inspect environment mapping. Missing handlers block the image acceptance test. Do not substitute production stubs. Uday covers the 12 tools, owner checks, warm isolation and S1–S10 through U0, U1, U2 and U5. U3 and U4 stay behind U5. Trace US-1.1–1.3, US-2.1, US-3.3, US-4.3, US-5.1, US-5.4 and US-6.1–6.5.
+- [ ] Step 14. Complete release and teardown in `infra/demo.sh`. Preview change sets, publish and verify one digest, deploy migration first, remove bootstrap privileges even on failure, check migration result, then activate app, seed SP27 and enable URL and schedules. Keep the last working digest for rollback. Make unchanged reruns safe. Test every failure boundary with fake AWS responses.
+- [ ] Step 15. Extend `.github/workflows/ci.yml` with credential-free SAM validation, CloudFormation lint, IaC scans and infrastructure tests. Keep existing locked sync, Ruff, strict mypy, pytest, catalog check and pip-audit. Run locally and retain evidence. Verify SECURITY-01–15 against the approved design. Apply PBT-02/03/07/08/09 with Hypothesis to new deterministic conversions where applicable. Resiliency disabled.
+
+## Live verification and closeout
+
+- [ ] Step 16. Write `aidlc-docs/construction/u6-mcp-server/code/runbook.md` with exact commands, prerequisites, rollback and manual teardown. Recheck credits, private email recipient, account, evaluation date, regional support and actual unreserved headroom before provisioning. Require at least 114 unreserved slots initially, counting only incremental reservations on updates. Never reduce reservations. Keep live execution separate from local CI.
+- [ ] Step 17. At the authorized deployment, confirm budget and SNS delivery, private database access, migration result, all five configured caps, job success and denied admin access. Verify native authentication, discovery of all 12 tools, invalid keys, cross-user isolation, complete planning and resume on ChatGPT Desktop (Codex) and Claude Desktop. Preserve separate redacted security evidence. Check latency under load. Leave client verification pending until both pass.
+- [ ] Step 18. Verify teardown preview against the stack inventory. Document post-evaluation manual deletion order, backup and log expiry, NAT and Elastic IP removal and residual billing review. Do not delete the evaluation environment during verification. Write `aidlc-docs/construction/u6-mcp-server/code/code-summary.md` with results, exceptions and extension coverage. Obtain Code Generation approval before whole-team Build and Test.
+
+## Plan approval
+
+A) Request Changes — describe the change and why.
+
+B) Continue to Code Generation — approve the full sequence and give a reason. Local work can start while AWS and handler integration are pending.
+
+[Answer]: B: Approved for simplicity, reproducibility and compatibility. Work on u6-infrastructure locally.

@@ -19,7 +19,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 | # | Input documents said | Now |
 |---|---|---|
-| D1 | A React demo client and a loopback FastAPI bridge | **Removed.** The demo runs in Claude Desktop and Claude Code or Codex, so the team uses the MCP service the way students will. |
+| D1 | A React demo client and a loopback FastAPI bridge | **Removed.** The demo and recording require ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. |
 | D2 | CourseFit parses `.ics` files (icalendar, recurring-ical-events) and owns calendar privacy handling | **The student's AI assistant reads the calendar** and sends CourseFit busy times in CourseFit's structured format. An `.ics` file is optional and never reaches CourseFit. |
 | D3 | Local stdio service, in-memory sessions, no persistent stores for student data | **Hosted service on AWS Lambda with PostgreSQL on RDS.** Sessions persist, keyed by session ID and client ID. |
 | D4 | Cloud hosting is outside the pilot | **Cloud hosting is in scope**, with a simple architecture and sensible defaults. |
@@ -198,7 +198,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 2.5 Compatibility
 - **NFR-5.1 Transport.** The service speaks MCP over Streamable HTTP.
-- **NFR-5.2 Hosts.** It must be verified working in **Claude Desktop** and in **Claude Code or Codex**.
+- **NFR-5.2 Hosts.** End-to-end verification must pass on both **ChatGPT Desktop (Codex)** and **Claude Desktop**. Claude Code is optional.
 
 ---
 
@@ -232,7 +232,7 @@ The discovery comparison against keyword search has been removed (D5).
 ## 5. Risks and Items for Design Stages
 
 - **R1: Request timeouts.** API Gateway's integration timeout (about 29–30 s by default) is below the 60-second target. Application or Infrastructure Design must pick an approach, such as a Lambda Function URL with streaming, a raised timeout quota, or a tool flow where no single call waits on long model work.
-- **R2: Remote MCP auth in hosts.** Claude Desktop's remote connectors may not support a static API-key header the way Codex and Claude Code do. That needs to be checked early. A local proxy such as `mcp-remote` with a header might be the fallback.
+- **R2: Native MCP authentication and planning workflow.** [ChatGPT Desktop (Codex)](https://developers.openai.com/codex/mcp/) and [Claude Desktop](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) document native Bearer support. On each client verify valid authentication, discovery of all 12 tools, invalid-key rejection, per-user session isolation and successful completion of the planning workflow. Consider a bridge only if native integration fails. Live verification remains pending.
 - **R3: Lambda and Postgres.** Lambda connecting to Postgres needs VPC placement and connection pooling (RDS Proxy or equivalent). Lambda also needs a way to reach OpenRouter and Cornell from the VPC (a NAT gateway, which costs money).
 - **R4: Scheduled jobs.** The daily roster refresh and the 30-day session cleanup need scheduled jobs, for example EventBridge triggering a Lambda.
 - **R5: Simulated student in benchmarks.** The harness needs a way to answer follow-up questions from a fixed student profile, such as scripted answers or a simulated student model. This is decided in design.

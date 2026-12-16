@@ -5,7 +5,7 @@
 **Acceptance criteria**: Given/When/Then for core flows, and a checklist for simpler stories.
 **Personas**: P1 Jordan (working student), P2 Sam (elective-seeker), P3 Riley (minor planner), P4 Team operator. See [personas.md](personas.md).
 
-In the stories, "the assistant" means the student's MCP host (Claude Desktop, Claude Code, or Codex). The student talks to the assistant, and the assistant calls CourseFit.
+In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (Codex), Claude Desktop, or optionally Claude Code). The student talks to the assistant, and the assistant calls CourseFit.
 
 ---
 
@@ -202,7 +202,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** a valid key, **when** the assistant calls any tool, **then** the request is processed as that key's client.
 - **Given** a missing, unknown, or revoked key, **when** any tool is called, **then** the request is rejected with a generic authentication error and no data is returned.
 - **Given** repeated failed authentication attempts, **when** the threshold is crossed, **then** an operator alert fires and the requests are rate-limited.
-- [ ] Verified working in Claude Desktop and in Claude Code or Codex.
+- [ ] End-to-end verification passed on both ChatGPT Desktop (Codex) and Claude Desktop, including native authentication, discovery of all 12 tools, invalid-key rejection, session isolation and the full planning workflow. Claude Code is optional.
 
 ### US-6.2 Resume a saved plan
 **As** a student coming back days later, **I want** to list my plans and pick up where I left off, **so that** I don't start over.

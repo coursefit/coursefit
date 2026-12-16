@@ -2134,3 +2134,162 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark complete (NFR-D and ID skipped); Build and Test waits for the whole team after U6
 
 ---
+
+## U6 MCP Server — Construction session resumed
+**Timestamp**: 2026-12-16T19:52:12Z
+**User Input**: "Use AIDLC and help me start work on U6, my team members already started the Construction phase and completed their units.
+
+Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Resumed Construction at U6 NFR Requirements per the user's selection. Earlier empty boxes and U6 FD are marked SKIP. No U6 plan existed. Reviewed scope, dependencies and handoffs, created the plan and linked it from U6. Please fill in the three answer lines with letters and reasons and reply done."
+**Context**: Security enabled, PBT partial, Resiliency skipped per extension configuration. No change to requirements or stories. Awaiting answers before generating NFR artifacts.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:30:37Z
+**User Input**: "Ask me the questions with the options and your recommendation and any tradeoffs I should know. I will select options or fill in my answer if I want to edit something"
+**AI Response**: "Presenting selectable choices with reasons and tradeoffs. Recommend A for private admin access, A for a tested bridge if native auth fails and C for estimate review before deployment."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:47:00Z
+**User Input**: "Ask me again"
+**AI Response**: "Reopening the three U6 questions with selectable reasons and tradeoffs. Recommendations remain 1A, 2A and 3C. No selections recorded."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:51:36Z
+**User Input**: "[{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",0]","question":"1. Should U6 use U7’s private admin Lambda to issue and revoke API keys? It keeps the database private and fits the existing CLI. The tradeoff is another function to maintain and one more planned database connection, raising the total to 14.","answer":"Adopt U7’s existing design to keep RDS private, maintain least-privilege access, and avoid unnecessary rework. The additional Lambda and database connection are acceptable for our expected demo workload."},{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",1]","question":"2. If Claude Desktop can’t send the API key directly, should a local bridge count for demo verification? The bridge requires extra setup and handles the key. Requiring native support could block the demo.","answer":"Prioritize native API-key authentication using the Authorization Bearer header, which Claude Desktop now officially supports. Verify authentication, invalid-key rejection, and per-user session isolation across supported MCP clients. Consider a local bridge only if native integration fails during testing. Avoid introducing additional dependencies unless necessary."},{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",2]","question":"3. How should we manage AWS demo costs? Reviewing an estimate adds a decision before deployment. A temporary environment needs teardown, while shared resources depend on team permissions. You can type a custom answer with dates, region or spending limits.","answer":"Use my existing AWS account and available credits to fund a temporary deployment. Retain the approved architecture to minimize additional engineering work and avoid changes to other units. Configure AWS budget alerts, verify credit eligibility, and tear down resources after project evaluation. A detailed cost optimization exercise is unnecessary for the demo."}]"
+**AI Response**: "Mapped free-text answers to A, C, C. Q2 allows consideration only, not automatic acceptance of a bridge. Q3 specifies an existing account with temporary resources. Confirmed native header documentation and existing bearer contract. No deployment or account checks performed."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements review
+**Timestamp**: 2026-12-16T20:52:36Z
+**AI Response**: "Drafted U6 requirements and technology decisions. Security baseline mapped, PBT partial, Resiliency disabled. Request Changes or Continue to Next Stage (NFR Design) with reason. Separately approve updating R2 to reflect documented native header support pending live verification, or keep existing text. US-6.1 and US-6.3 unchanged."
+**Context**: Awaiting approval. No deployment.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:59:44Z
+**User Input**: "Ask me the 2 questions again, they're not visible"
+**AI Response**: "Repeating both approvals in chat. 1A Continue to NFR Design or 1B Request Changes. 2A Update R2 to distinguish documented support from live verification or 2B keep R2 until live testing. Awaiting selections and reasons."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements approval and NFR Design planning
+**Timestamp**: 2026-12-16T21:01:18Z
+**User Input**: "Q1 - Approve the NFR requirements. Designate ChatGPT Desktop (Codex) as the primary demo and recording environment alongside Claude Desktop. Prioritize end-to-end verification on these two clients. Claude Code can remain optional.
+
+Q2 - Update R2 to reflect native Bearer authentication support in both Claude Desktop and ChatGPT Desktop (Codex). Verify authentication, tool discovery, invalid-key rejection, per-user session isolation, and successful completion of the planning workflow on both clients. Consider a bridge only if native integration fails."
+**AI Response**: "Q1 A to prioritize both desktop demo clients. Q2 A because both document Bearer support and need live verification. Updated R2, U6 requirements, plan and state. No live results claimed. Opened NFR Design questions on warm reuse, retries and recording evidence. Proposed aligning D1, NFR-5.2, US-6.1 and unit wording separately."
+**Context**: Security enabled, PBT partial, Resiliency skipped per configuration. Awaiting design answers and shared wording decision.
+
+---
+
+## U6 NFR Design decisions
+**Timestamp**: 2026-12-16T21:03:48Z
+**User Input**: "Q1 - Reuse the event loop and database connection across warm Lambda invocations to minimize connection overhead and latency. Ensure request-specific state is isolated and stale connections are handled appropriately. This also aligns with U1’s existing design.
+
+Q2 - Avoid automatic request retries to prevent duplicate operations and unintended changes to saved plans. Return a user-friendly error and retrieve the latest persisted state before attempting another modification.
+
+Q3 - Keep the demo recording focused on the end-to-end student experience. Maintain separate test evidence for authentication failures, session isolation, and other security checks to demonstrate compliance without complicating the recording.
+
+Q4 - Update all four references to consistently reflect ChatGPT Desktop (Codex) and Claude Desktop as the required clients, with Claude Code remaining optional. Keep verification pending until both clients have passed end-to-end testing."
+**AI Response**: "Q1 A for latency and U1 consistency. Q2 A to prevent duplicate writes. Q3 A for a focused recording with independent security evidence. Q4 A for consistent host requirements. Updated D1, NFR-5.2, US-6.1 and the U6 unit description including owner references. Both clients remain unverified."
+**Context**: Construction, U6 NFR Design. Reviewed U1 invocation handling and U5 persisted plan reads.
+
+---
+
+## U6 NFR Design review
+**Timestamp**: 2026-12-16T21:04:58Z
+**AI Response**: "Prepared design patterns and logical components. Confirmed stale connection recovery precedes dispatch. No U6 request replay. Desktop tests pending. A — Request Changes or B — Continue to Next Stage (Infrastructure Design). Give a letter and reason."
+**Context**: Security 01–15 mapped, PBT 02, 03, 07, 08 and 09 addressed, Resiliency disabled and skipped. No interface change.
+
+---
+
+## U6 NFR Design approval
+**Timestamp**: 2026-12-16T21:06:38Z
+**User Input**: "Approve the NFR design as it aligns with the existing unit implementations, security requirements, and intended demo workflow. Proceed to Infrastructure Design, prioritizing a simple AWS deployment that leverages our available credits and avoids unnecessary architectural changes or operational complexity."
+**AI Response**: "B — Continue to Infrastructure Design. Recorded approval based on existing implementations, security and demo alignment. Prioritize a simple temporary AWS deployment using eligible credits."
+**Context**: U6 NFR Design approved. Security enabled, partial PBT, Resiliency skipped per configuration. No story or requirement changes.
+
+---
+
+## U6 Infrastructure Design planning
+**Timestamp**: 2026-12-16T21:08:45Z
+**AI Response**: "Reviewed NFR artifacts and AWS handoffs. Read-only checks found eligible credits and 50 unreserved slots in each region checked, below the 114 needed. No quota request or deployment made. Prepared four decisions on region and quota, packaging, network and storage, and operations and budget. Recommend A for each. Answer with letters and reasons."
+**Context**: U6 ID in progress. Existing requirements and stories unchanged. Security enabled, partial PBT, Resiliency skipped per configuration. Private billing values excluded.
+
+---
+
+## U6 Infrastructure Design decisions
+**Timestamp**: 2026-12-16T21:26:43Z
+**User Input**: "**1A:** Use `us-east-1` and request a Lambda concurrency quota increase to 150. This preserves the existing database connection limits and concurrency safeguards without additional implementation work. Continue development while awaiting approval.
+
+**2A:** Use AWS SAM CLI with CloudFormation and a shared ECR container image for all five Lambda functions. Prioritize rapid implementation, reproducible deployments, and straightforward teardown.
+
+**3A:** Use a dedicated demo VPC, a single NAT Gateway, private single-AZ PostgreSQL 17 RDS, and restricted security groups. Retain the existing connection management approach without RDS Proxy. Available AWS credits make this acceptable.
+
+**4A:** Configure a $25 gross spending budget with alerts at 50%, 80%, and 100%, CloudWatch alarms, email notifications, and the required EventBridge schedules. Document a simple manual teardown procedure for after evaluation."
+**AI Response**: "1A for safeguards, 2A for reproducibility, 3A for eligible credits and 4A for spend visibility. AWS declined 150. No pending request at that check. Support API unavailable on this plan."
+**Context**: U6 ID. Security enabled, partial PBT, Resiliency skipped per configuration.
+
+---
+
+## U6 Infrastructure Design decisions
+**Timestamp**: 2026-12-16T21:26:43Z
+**User Input**: "1A: Use us-east-1. I have already manually requested a Lambda concurrency quota increase to 1,000, as AWS did not accept 150. The request is pending approval (CASE_OPENED). Preserve the existing reserved concurrency design and continue implementation while awaiting approval.\
+\
+2A: Use AWS SAM CLI with CloudFormation and a shared ECR container image for all five Lambda functions. Prioritize rapid implementation, reproducible deployments, and straightforward teardown.\
+\
+3A: Use a dedicated demo VPC, a single NAT Gateway, private single-AZ PostgreSQL 17 RDS, and restricted security groups. Retain the existing connection management approach without RDS Proxy. My available AWS credits make this architecture acceptable.\
+\
+4A: Configure a $25 gross spending budget with alerts at 50%, 80%, and 100%, CloudWatch alarms, email notifications, and the required EventBridge schedules. Document a simple manual teardown procedure for after project evaluation."
+**AI Response**: "Confirmed the owner’s replacement request for 1,000 in us-east-1 is CASE_OPENED. No duplicate. Preserve 14 reservations. All four A answers recorded."
+**Context**: U6 ID. Security enabled, partial PBT, Resiliency skipped per configuration.
+
+---
+
+## U6 Infrastructure Design review
+**Timestamp**: 2026-12-16T21:28:41Z
+**AI Response**: "Prepared the three design artifacts and manual teardown. Proposed private Secrets Manager endpoint, monthly account-wide gross budget and staggered UTC jobs. No provisioning. A — Request Changes or B — Continue to Next Stage (Code Generation planning). Include a reason."
+**Context**: Security controls mapped. Partial PBT has no new infrastructure functions to test. Resiliency disabled. No requirement or story change.
+
+---
+
+## U6 Infrastructure Design approval
+**Timestamp**: 2026-12-16T21:32:44Z
+**User Input**: "B: Approve the infrastructure design, including the private Secrets Manager endpoint and account-wide monthly budget alerts. The design aligns with our existing architecture and demo requirements. Proceed to Code Generation and prepare the implementation plan while AWS processes the concurrency quota increase. Prioritize simplicity, rapid implementation, and reproducible deployment and teardown."
+**AI Response**: "Recorded B for architectural and demo alignment, including the private endpoint and gross account-wide alerts. Verified the existing us-east-1 request for 1,000 is CASE_OPENED, with 50 unreserved. Reviewed the U6 handoff on b91bac8 against e93542b."
+**Context**: Construction, U6 Code Generation Part 1. Security enabled, partial PBT, Resiliency disabled and skipped. No requirements or story edits.
+
+---
+
+## U6 Code Generation Part 1 — plan review
+**Timestamp**: 2026-12-16T21:33:52Z
+**AI Response**: "Prepared aidlc-docs/construction/plans/u6-mcp-server-code-generation-plan.md. Steps 1–3 cover readiness, 4–15 local implementation and integration, 16–18 release verification and closeout. Uday’s branch still lacks handlers and has different U5, MCP and roster timing values. A — Request Changes or B — Continue to Code Generation. Approve the full sequence with a reason."
+**Context**: Awaiting explicit plan approval. Existing requirements and stories unchanged. No infrastructure provisioned.
+
+---
+
+## U6 Code Generation — docs(u6): preserve approved designs and record infrastructure implementation plan
+**Timestamp**: 2026-12-16T21:38:29Z
+**User Input**: "**B: Approve the 18-step implementation plan.** Begin implementation immediately, prioritizing simplicity, reproducibility, and compatibility with existing units.
+
+Create a new branch named `u6-infrastructure` before starting implementation. Preserve existing uncommitted AIDLC changes and commit them appropriately on the new branch. Make small, logically isolated commits as independent pieces of work are completed, using descriptive commit messages and keeping AIDLC documentation synchronized. Follow existing repository conventions.
+
+Install required development tooling, including SAM CLI. Complete all independent infrastructure work and local testing while awaiting AWS quota approval and Uday's handler implementation. Reconcile timeout differences before integration.
+
+Avoid unnecessary abstractions, keep deployment and teardown straightforward, and notify me of genuine blockers. Continue following AIDLC approval gates. Do not push or open a PR until I request it."
+**AI Response**: "Created u6-infrastructure before implementation. Approved B. Local commits only. Installed SAM CLI, cfn-lint and Checkov in isolated uv environments."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

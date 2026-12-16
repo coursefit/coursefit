@@ -59,7 +59,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 #### U5 Planning (owner: Uday Tyagi; branch `u5-planning`)
 - [x] FD (approved 2026-12-15, in `u5-planning/functional-design/`)  - [x] NFR-R (approved 2026-12-15, in `u5-planning/nfr-requirements/`)  - [x] NFR-D (approved 2026-12-15, in `u5-planning/nfr-design/`)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-15, PR #18)
 #### U6 MCP Server (owners: Uday Tyagi for tools and handler; Aditya Mahesh Chandak for infrastructure, ID stage, deploy, and the R2 spike)
-- [ ] FD (SKIP)  - [ ] NFR-R  - [ ] NFR-D  - [ ] ID  - [ ] CG
+- [ ] FD (SKIP)  - [x] NFR-R ([plan](construction/plans/u6-mcp-server-nfr-requirements-plan.md), [approved 2026-12-16](construction/u6-mcp-server/nfr-requirements/nfr-requirements.md))  - [x] NFR-D ([plan](construction/plans/u6-mcp-server-nfr-design-plan.md), [approved 2026-12-16](construction/u6-mcp-server/nfr-design/nfr-design-patterns.md))  - [x] ID ([plan](construction/plans/u6-mcp-server-infrastructure-design-plan.md), [approved 2026-12-16](construction/u6-mcp-server/infrastructure-design/infrastructure-design.md))  - [ ] CG ([infrastructure plan](construction/plans/u6-mcp-server-code-generation-plan.md), approved, local implementation on u6-infrastructure, 3/18 steps complete)
 #### U7 Admin CLI (owner: Saksham Diwan)
 - [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Steps 1-16 done 2026-12-14; approval given on condition that PR 2 merges (user, 2026-12-14); US-7.1 ticks wait for an AWS-mode test on the real deploy, or on 2026-12-16 are ticked with a note that local mode was the verified path; Part A local mode in PR #16; Part B, the admin Lambda and AWS mode, on `u7-admin-cli-aws`, rebased into PR 2 after PR #16 merges; [code summary](construction/u7-admin-cli/code/code-summary.md); AWS-mode P3/P5 pending Aditya's deploy)
 #### U8 Benchmark (owner: Uday Tyagi; branch `u8-benchmark`)
@@ -72,6 +72,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
+- **U6 infrastructure**: Code Generation Part 1 approved 2026-12-16. Part 2 in progress on u6-infrastructure.
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13. U8 Code Generation approved 2026-12-15 (PR #19); demo model `google/gemini-3.1-flash-lite`.
 - **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).
