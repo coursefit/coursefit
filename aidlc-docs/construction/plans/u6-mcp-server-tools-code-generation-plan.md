@@ -60,39 +60,39 @@ X) Other (describe after the [Answer]: tag below)
 
 ## Steps
 
-- [ ] **Step 1: Project setup.**
+- [x] **Step 1: Project setup.**
   - `apps/mcp-server/pyproject.toml`: package `coursefit_server`; runtime `mcp==2.3.0` plus the workspace packages; local group `uvicorn`; console script `coursefit-server`.
   - Register it in the root `pyproject.toml` (dev group, mypy path, pytest pythonpath) and add it to the CI mypy list.
   - Regenerate `uv.lock` and confirm the `mcp` 2.3.0 API facts in the NFR design (low-level `Server`, Streamable HTTP stateless JSON, `max_request_body_size`).
-- [ ] **Step 2: I-U1-1 (for Saksham, own commit).** U1's log allow-list gains `http_method`, `http_path`, `http_status`, `mcp_method` and `sdk_logger`, with accept and reject tests. Update U1 `domain-entities.md`.
-- [ ] **Step 3: `settings.py`.**
+- [x] **Step 2: I-U1-1 (for Saksham, own commit).** U1's log allow-list gains `http_method`, `http_path`, `http_status`, `mcp_method` and `sdk_logger`, with accept and reject tests. Update U1 `domain-entities.md`.
+- [x] **Step 3: `settings.py`.**
   - `ServerSettings`: Lambda variables plus local variables.
   - Read the OpenRouter secret (Question 2).
   - Fail fast, naming the variable only.
-- [ ] **Step 4: `tools/registry.py`.** The 12 `ToolSpec`s: name, U0 input model, description with host guidance, `needs_plan`, `model_backed`, the service call.
-- [ ] **Step 5: `tools/dispatch.py`.**
+- [x] **Step 4: `tools/registry.py`.** The 12 `ToolSpec`s: name, U0 input model, description with host guidance, `needs_plan`, `model_backed`, the service call.
+- [x] **Step 5: `tools/dispatch.py`.**
   - `on_list_tools` and `on_call_tool`.
   - The chain: rate limit → validate → ownership → deadline (+55 s) → service → `error_boundary`.
   - Validation errors name at most 5 field paths, never values.
   - Results encoded as `CallToolResult` (P1).
-- [ ] **Step 6: `http/gate.py` and `logging_bridge.py`.**
+- [x] **Step 6: `http/gate.py` and `logging_bridge.py`.**
   - `HttpGate`: request ID, 256 KB limit (413), Bearer authentication (401 or 429), `client_id` context variable, `http_request` access log in `finally`.
   - The `mcp` logger bridge (P5).
-- [ ] **Step 7: `app.py` and `runtime.py`.**
+- [x] **Step 7: `app.py` and `runtime.py`.**
   - `build_app`: low-level `Server` plus stateless JSON Streamable HTTP at `/mcp`, wrapped in `HttpGate`.
   - `ServerRuntime`: one loop, a keeper task for the session manager, startup order P4, error registration (`PlanningInputError` → `invalid_input`).
-- [ ] **Step 8: `local.py` (`coursefit-server local`).**
+- [x] **Step 8: `local.py` (`coursefit-server local`).**
   - uvicorn on `127.0.0.1` only, with DNS-rebinding protection.
   - `COURSEFIT_LOCAL_DATABASE_URL` and `OPENROUTER_API_KEY` from the environment.
   - This is the demo path.
-- [ ] **Step 9: Tool tests (in memory).** `McpHarness` (SDK client over `httpx2.ASGITransport`). Covers:
+- [x] **Step 9: Tool tests (in memory).** `McpHarness` (SDK client over `httpx2.ASGITransport`). Covers:
   - every tool's happy path;
   - an ownership test per plan tool;
   - each error code reaching the client;
   - `tools/list` matches C1;
   - a validation error names fields, never values.
-- [ ] **Step 10: `lambda_handler.py`.** The Function URL event (payload v2.0) to ASGI and back, on the runtime loop, calling `begin_invocation()` first (P4).
-- [ ] **Step 11: `jobs/`.**
+- [x] **Step 10: `lambda_handler.py`.** The Function URL event (payload v2.0) to ASGI and back, on the runtime loop, calling `begin_invocation()` first (P4).
+- [x] **Step 11: `jobs/`.**
   - `roster_refresh_handler`: `RosterRefresher(..., lock=AdvisoryLock(db))`, deadline = remaining time − 10 s, client closed, counts only.
   - `plan_cleanup_handler`: `delete_idle(30 days)`.
   - `migrate_handler`: migrator profile, `run_migrations`.
