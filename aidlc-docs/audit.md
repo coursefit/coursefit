@@ -2371,3 +2371,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — test(u6): exercise bootstrap secrets and confirmed teardown on fake stacks
+**Timestamp**: 2026-12-16T21:59:21Z
+**AI Response**: "21 infrastructure tests passed. Simulated deletion ordering and cross-host rejection verified. Workspace CI profile passed 1,029 tests after the initial performance miss and clean standalone performance rerun. No live deletion."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

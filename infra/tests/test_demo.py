@@ -38,7 +38,12 @@ case "${0##*/} $1 $2" in
   'aws sns list-subscriptions-by-topic')
     if [[ $PENDING == yes ]]; then echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"PendingConfirmation"}]}'; exit 0; fi
     echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"arn:test"}]}' ;;
-  'aws ecr list-images') echo '{"imageIds":[{"imageTag":"'$HASH'","imageDigest":"sha256:'$HASH'"}]}' ;;
+  'aws cloudformation describe-stack-resource') jq -n --arg repo "${REPO#*/}" '{StackResourceDetail:{PhysicalResourceId:$repo}}' ;;
+  'aws cloudformation delete-stack'|'aws cloudformation wait') ;;
+  'aws ecr batch-delete-image') echo '{"failures":[]}' ;;
+  'aws ecr list-images')
+    if [[ $* == *"--query imageIds"* ]]; then echo '[{"imageDigest":"sha256:test"}]'; exit 0; fi
+    echo '{"imageIds":[{"imageTag":"'$HASH'","imageDigest":"sha256:'$HASH'"}]}' ;;
   'aws lambda get-function-configuration')
     if [[ $* == *"--query Role"* ]]; then echo role; else echo '{"Environment":{"Variables":{}}}'; fi ;;
   'aws iam simulate-principal-policy')
@@ -178,3 +183,18 @@ def test_new_controls_stop_before_paid_network_and_db(demo):
     assert proc.returncode == 0, proc.stderr
     assert "Provision=no" in log and "Provision=yes" not in log
     assert "lambda invoke" not in log
+
+
+def test_confirmed_deletion_order_against_fake_inventory(demo):
+    proc, _ = demo("deploy")
+    assert proc.returncode == 0
+    proc, log = demo("teardown", "--delete-" + ACCOUNT)
+    assert proc.returncode == 0, proc.stderr
+    actions = [
+        line for line in log.splitlines() if "delete-stack" in line or "batch-delete-image" in line
+    ]
+    assert len(actions) == 4
+    assert actions[0].endswith("coursefit-demo-app")
+    assert actions[1].endswith("coursefit-demo-migration")
+    assert "batch-delete-image" in actions[2]
+    assert actions[3].endswith("coursefit-demo-foundation")
