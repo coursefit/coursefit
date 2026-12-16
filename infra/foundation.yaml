@@ -48,9 +48,31 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref OperatorEmail
+  AlertKey:
+    Type: AWS::KMS::Key
+    Properties:
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 'kms:*'
+            Resource: '*'
+          - Effect: Allow
+            Principal: {Service: cloudwatch.amazonaws.com}
+            Action: [kms:GenerateDataKey, kms:Decrypt]
+            Resource: '*'
+            Condition:
+              StringEquals:
+                kms:EncryptionContext:aws:sns:topicArn: !Sub 'arn:aws:sns:${AWS::Region}:${AWS::AccountId}:coursefit-demo-alerts'
   Alerts:
     Type: AWS::SNS::Topic
     Properties:
+      TopicName: coursefit-demo-alerts
+      KmsMasterKeyId: !Ref AlertKey
       Subscription:
         - Protocol: email
           Endpoint: !Ref OperatorEmail
@@ -254,6 +276,8 @@ Resources:
           FromPort: 5432
           ToPort: 5432
           CidrIp: 10.94.4.0/24
+        # Cornell and OpenRouter use dynamic public HTTPS addresses.
+        #trivy:ignore:AWS-0104
         - IpProtocol: tcp
           FromPort: 443
           ToPort: 443
@@ -273,6 +297,8 @@ Resources:
           FromPort: 5432
           ToPort: 5432
           CidrIp: 10.94.4.0/24
+        # Cornell and OpenRouter use dynamic public HTTPS addresses.
+        #trivy:ignore:AWS-0104
         - IpProtocol: tcp
           FromPort: 443
           ToPort: 443

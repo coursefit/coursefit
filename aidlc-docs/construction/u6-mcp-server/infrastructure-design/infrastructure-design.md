@@ -45,3 +45,9 @@ Send CloudWatch alarms through a dedicated SNS email subscription to the same op
 - SECURITY-04, 05, 08, 09, 11, 15 — HTTP protections, validated input, deny-by-default ownership and safe errors. HTML-only controls are N/A for MCP.
 - SECURITY-10, 13 — lock, scan, SBOM and digest checks in the deployment procedure.
 - PBT-02, 03, 07, 08, 09 — no new pure functions or serialization in this design. Retain the approved Hypothesis adapter tests. Other PBT rules advisory. Resiliency Baseline disabled.
+
+## Implementation security review
+
+Encrypt the SNS topic with a dedicated rotating KMS key so CloudWatch can publish encrypted alarm notifications. Include key cost in the budget and schedule deletion with the foundation. Only the MCP and roster groups allow internet destinations on TCP 443 because OpenRouter and Cornell use changing public endpoints. Trivy AWS-0104 flags this intentional destination range. Limit the exception to these two rules and verify the two groups, port and route boundaries in tests. Use non-root image defaults for local checks.
+
+For a successful daily roster refresh, use the U2 swapped metric. Alarm after two daily periods without a swap. Monitor invocation gaps, invocation errors and dropped events separately. Aggregate U1's tool-specific authorization denials across tools. Check all alarms against actual CloudWatch telemetry when deployed.

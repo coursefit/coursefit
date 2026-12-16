@@ -2322,3 +2322,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — fix(u6): encrypt alarm notifications and constrain HTTPS exceptions
+**Timestamp**: 2026-12-16T21:48:05Z
+**AI Response**: "Trivy reviewed. Added dedicated SNS KMS key and scoped exceptions for dynamic public HTTPS only. High/critical IaC recheck clean."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
