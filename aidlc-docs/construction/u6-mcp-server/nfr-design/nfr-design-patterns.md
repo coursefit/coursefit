@@ -49,3 +49,7 @@ Each row describes a design control. Deployment evidence remains pending.
 ## Extension checks
 
 Partial PBT applies to deterministic adapters. Use Hypothesis (09) to round-trip valid envelopes (02), check invariants for redaction and rejection before dispatch (03), generate boundary sizes and Unicode (07) and preserve shrinking and reproducible synthetic failures (08). PBT-01, 04, 05, 06 and 10 are advisory. Use integration tests for warm reuse, persistence and client behavior. Resiliency Baseline is disabled.
+
+## Temporary demo isolation — 2026-12-16
+
+The approved U6-P1 exception permits shared capacity only in a short supervised AWS session. Use one presenter and sequential clients. Authentication and per-key windows cannot limit connections made at invocation start. Require C5 AdvisoryLock explicitly, keep U1 migration locking and serialize admin actions. Preserve error alarms and zero configured retries. Watch account concurrency, RDS sessions, throttles and job completion. Stop access on pressure, quota change or end of demo.

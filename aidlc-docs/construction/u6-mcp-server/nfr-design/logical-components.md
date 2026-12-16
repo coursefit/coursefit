@@ -33,3 +33,7 @@ Also resume the same user's saved plan across clients in both directions. If a c
 **Recording.** Show the student workflow on each required client. Keep key setup, account settings and negative tests out of the recording.
 
 **Separate security evidence.** Record build, client version, time, synthetic actor label, test case, expected and actual outcome, pass/fail and sanitized correlation ID. Include authentication failures, cross-user attempts, rate limits, malformed inputs, log redaction and recovery after an uncertain save. Exclude credentials and personal data. Keep US-6.1 unchecked until both required clients pass.
+
+## Capacity check
+
+The existing private migration function temporarily runs a read-only database check before unreserved activation. It uses only the migrator secret and U1 TLS configuration. No new network path, handler dependency or permanent function. Return counts only and restore the migration command even on failure. The public endpoint and both schedules stay disabled throughout the check.

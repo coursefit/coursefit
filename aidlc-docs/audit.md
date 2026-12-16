@@ -2403,3 +2403,17 @@ Keep integration and live verification pending until their dependencies are avai
 **Context**: Proposal only, awaiting approval. No changes to implementation, requirements, stories, active decisions, AWS or integration status. Security and partial PBT retained. Resiliency disabled and skipped.
 
 ---
+
+## U6 Code Generation — approved temporary concurrency exception
+**Timestamp**: 2026-12-16T22:24:51Z
+**User Input**: "A: Approve the temporary unreserved concurrency approach. AWS deployment remains a firm requirement. We do not intend to switch to local deployment.\
+\
+Given our expected low demo traffic and the pending AWS quota increase, temporarily omit reserved concurrency across all five Lambda functions. Make reserved concurrency configurable through SAM so we can restore the original limits once AWS approves the increase without redesigning the infrastructure.\
+\
+Retain existing security controls, rate limiting, database connection management, advisory locking, and CloudWatch monitoring. Verify database capacity and document the operational risks. Keep the implementation minimal and avoid introducing warmers, additional services, or unnecessary complexity.\
+\
+Follow AI-DLC by updating the affected designs before implementation, identifying any upstream documentation changes, and preserving traceability. Prioritize completing AWS deployment, integration, whole-team Build and Test, and final submission requirements within our deadline."
+**AI Response**: "Recorded A and updated U6 designs and shared handoff before coding. AWS only. Read-only preflight found 50 unreserved, no foundation or CourseFit RDS, and no new MCP revision. No additional quota request."
+**Context**: Code Generation amendment. No requirements or story changes. Security and partial PBT apply. Resiliency disabled and skipped.
+
+---

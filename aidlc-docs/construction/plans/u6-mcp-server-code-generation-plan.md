@@ -52,3 +52,11 @@ B) Continue to Code Generation — approve the full sequence and give a reason. 
 ## Local checkpoint — 2026-12-16
 
 See [implementation evidence](../u6-mcp-server/code/code-summary.md). Steps 13, 17 and 18 remain open. The independent container and fake inventory tests passed. No live acceptance or teardown was performed.
+
+## Approved amendment — decision A, 2026-12-16
+
+Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration checklist](u6-demo-concurrency-proposal.md).
+- [x] Record approval, update designs and identify upstream impact before coding.
+- [ ] Implement explicit demo mode, private capacity check, stop and restoration.
+- [ ] Validate modes, refusal cases and recovery offline. Update operator instructions.
+- [ ] Measure actual RDS capacity and verify AWS behavior during authorized deployment. Steps 13, 17 and 18 remain open.

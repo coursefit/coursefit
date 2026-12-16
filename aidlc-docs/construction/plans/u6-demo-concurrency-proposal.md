@@ -1,6 +1,6 @@
-# U6 temporary concurrency exception — proposed, not approved
+# U6 temporary concurrency exception — approved 2026-12-16
 
-December 16, 2026. This is a decision record for review only. The [implementation plan](u6-mcp-server-code-generation-plan.md) and approved deployment behavior remain unchanged.
+December 16, 2026. This is a decision record for implementation. The [implementation plan](u6-mcp-server-code-generation-plan.md) retains reserved deployment as the default.
 
 ## Recommendation
 
@@ -14,9 +14,9 @@ Keep reserved deployment as the default. Allow an explicit, time-limited unreser
 - **Requests.** MCP loses both the ten-call ceiling and guaranteed capacity. A burst can throttle other functions or be throttled by them. Use a short supervised window, one presenter, sequential clients, disposable keys and no load testing. The public URL remains reachable by strangers. These controls cannot enforce admission. Monitor concurrent executions, throttles, errors and RDS connections. Close public access and disable schedules if pressure rises or the quota changes. No deployment without a tested stop procedure.
 - **Limits.** Keep U1's atomic fixed windows per key (60 calls/minute, 10 model calls/minute and 300/day) and source failure throttling. They control volume after invocation. They cannot bound connections, request overlap or unauthenticated compute. Keep no automatic request replay and reread saved state on uncertain outcomes.
 - **Jobs.** Preserve daily schedules, timeouts, zero configured retries and alarms. Avoid overlapping manual refresh, admin and migration activity. Jobs lose dedicated slots. Lambda can still [delay or duplicate asynchronous delivery](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html). Require C5 AdvisoryLock on the job connection before fetching and preserve one Cornell request per second. U1 migration also locks. Cleanup's age-filtered DELETE can repeat, but duplicates still use capacity. Serialize key issuance and verify results before repeating. Check completion and snapshot age after the demo.
-- **Return to normal.** Close access before conversion. Once capacity is applied, recheck headroom, restore migration 1 and application 10/1/1/1, verify all five and resume only after checks. Keep a partially converted deployment private. Approval of this proposal would authorize local implementation only.
+- **Return to normal.** Close access before conversion. Once capacity is applied, recheck headroom, restore migration 1 and application 10/1/1/1, verify all five and resume only after checks. Keep a partially converted deployment private. Approval covers implementation. AWS remains mandatory. Live provisioning and acceptance are separate.
 
-## AIDLC scope if accepted
+## AIDLC scope
 
 - Record a temporary exception to U6-P1 and U6-O1, U1-NFR-L2 and database handoff §1, NFR-C5-J1, U7-NFR-A3 and R4. Preserve U1-NFR-L1 as a target. Keep NFR-C5-R3 mandatory. Coordinate any edits to other owners' artifacts separately.
 - Amend U6 NFR patterns, logical components, Infrastructure Design Q1, regional capacity and function table, deployment architecture, shared infrastructure, runbook, code summary and plan steps 3, 8, 10, 11, 14, 16–18. Track the temporary exception and removal in state and audit. No waiver of NFR-2.8 or user story acceptance. No edits proposed to shared requirements or stories.
@@ -45,4 +45,4 @@ B) Keep reserved-only deployment because hard concurrency isolation is required.
 
 C) Other (describe the adjustment and reason).
 
-[Answer]:
+[Answer]: A: Low expected demo traffic and pending AWS quota justify a temporary opt-in with database checks. Keep AWS mandatory and preserve the default reservation policy.

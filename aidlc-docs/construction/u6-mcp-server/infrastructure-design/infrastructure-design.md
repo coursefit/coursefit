@@ -4,7 +4,7 @@
 
 ## Regional capacity
 
-Use us-east-1 explicitly on every deployment operation. Leave the local CLI default unchanged. AWS reports CASE_OPENED for the owner's request for 1,000 concurrent executions on December 16, 2026. This is regional capacity, not the application's concurrency target. Build and test locally while pending. Before initial provisioning require 114 unreserved slots for the [100-slot AWS floor](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html) plus 14 reservations. On updates count only additional reservations. Stop deployment if capacity is insufficient. Never drop limits to bypass this check.
+Use us-east-1 explicitly on every deployment operation. Leave the local CLI default unchanged. AWS reports CASE_OPENED for the owner's request for 1,000 concurrent executions on December 16, 2026. This is regional capacity, not the application's concurrency target. Build and test locally while pending. Before initial provisioning require 114 unreserved slots for the [100-slot AWS floor](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html) plus 14 reservations. On updates count only additional reservations. Stop reserved deployment if capacity is insufficient. See the explicit exception below. Never drop limits to bypass this check.
 
 ## Compute and events
 
@@ -51,3 +51,9 @@ Send CloudWatch alarms through a dedicated SNS email subscription to the same op
 Encrypt the SNS topic with a dedicated rotating KMS key so CloudWatch can publish encrypted alarm notifications. Include key cost in the budget and schedule deletion with the foundation. Only the MCP and roster groups allow internet destinations on TCP 443 because OpenRouter and Cornell use changing public endpoints. Trivy AWS-0104 flags this intentional destination range. Limit the exception to these two rules and verify the two groups, port and route boundaries in tests. Use non-root image defaults for local checks.
 
 For a successful daily roster refresh, use the U2 swapped metric. Alarm after two daily periods without a swap. Monitor invocation gaps, invocation errors and dropped events separately. Aggregate U1's tool-specific authorization denials across tools. Check all alarms against actual CloudWatch telemetry when deployed.
+
+## Approved AWS demo exception — 2026-12-16
+
+Under [decision A](../../plans/u6-demo-concurrency-proposal.md), use an independent SAM ConcurrencyMode parameter. The reserved default keeps 10/1/1/1/1. Explicit demo mode omits the five properties with AWS::NoValue only for an insufficient pool. Do not downgrade any existing reservation. Track the parameter in both stacks and verify actual values before activation. Charge only missing slots against the 100-slot AWS floor. Never infer an existing reservation from stack existence.
+
+For the temporary deployment, require at least 14 unreserved slots for the intended workload. Before public exposure subtract PostgreSQL superuser, reserved and RDS internal allowances and all observed sessions including idle sessions from max_connections. Require room for the entire observed shared pool plus five spare sessions for operational variation. This conservative point-in-time check does not cap future demand. Reject missing evidence. A quota change during a live demo requires immediate operator intervention. Pause closes the URL and disables schedules without a capacity prerequisite. Restore normal settings privately on both stacks before reactivation.
