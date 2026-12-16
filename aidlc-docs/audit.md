@@ -2432,3 +2432,10 @@ Follow AI-DLC by updating the affected designs before implementation, identifyin
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — docs(u6): separate verified service scenarios from pending submission evidence
+**Timestamp**: 2026-12-16T22:50:42Z
+**AI Response**: "10 U5 service scenarios passed. Matched benchmark artifact hashes and flagged limited scenario coverage, expected-course misses and model setting handoff. No real MCP results assumed. Step 13 awaits Uday, then AWS checks and Code Generation approval precede team Build and Test."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
