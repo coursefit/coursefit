@@ -16,6 +16,7 @@ check() {
   done
   cfn-lint -r us-east-1 -t infra/*.yaml
   sam validate --lint -t infra/template.yaml
+  trivy config --skip-dirs infra/.artifacts --severity HIGH,CRITICAL --exit-code 1 infra
   uv run --locked pytest -q infra/tests
 }
 
@@ -25,7 +26,251 @@ identity() {
     die "Unexpected AWS account"
 }
 
+build() {
+  case "$1" in
+    independent) ;;
+    release) [[ -f apps/mcp-server/pyproject.toml ]] || die "Missing U6 MCP app" ;;
+    *) die "Select independent or release" ;;
+  esac
+  mkdir -p "$out"
+  local tag="coursefit-u6:$1"
+  docker buildx build --load --platform linux/amd64 --provenance=false \
+    -f infra/Dockerfile --target "$1" -t "$tag" .
+  docker run --rm --network none --platform linux/amd64 -i --entrypoint python \
+    "$tag" - "$1" < infra/tests/test_image.py
+  trivy image --format cyclonedx --output "$out/$1.cdx.json" "$tag"
+  trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$tag"
+}
+
+# Reject collisions and unexpected stack states before any write.
+describe() {
+  local result
+  if ! result=$(aws cloudformation describe-stacks --stack-name "$1" --output json 2>&1); then
+    if [[ $result == *"does not exist"* ]]; then echo '{}'; return; fi
+    die "Cannot inspect $1"
+  fi
+  jq -e '.Stacks[0] | select(any(.Tags[]?; .Key=="Project" and .Value=="coursefit-demo"))
+    | select(.StackStatus | IN("CREATE_COMPLETE","UPDATE_COMPLETE","UPDATE_ROLLBACK_COMPLETE"))' \
+    <<<"$result" || die "Unowned or unstable stack: $1"
+}
+
+preflight() {
+  identity
+  base=$(describe "$foundation")
+  jobs=$(describe "$migration")
+  service=$(describe "$app")
+  local required=114 available
+  if [[ $jobs != '{}' ]]; then required=$((required-1)); fi
+  if [[ $service != '{}' ]]; then required=$((required-13)); fi
+  available=$(aws lambda get-account-settings --query AccountLimit.UnreservedConcurrentExecutions --output text)
+  [[ $available =~ ^[0-9]+$ && $available -ge $required ]] ||
+    die "Quota pending: need $required unreserved executions, found $available"
+}
+
+output() {
+  jq -er --arg key "$2" '.Outputs[] | select(.OutputKey==$key) | .OutputValue' <<<"$1"
+}
+
+apply() {
+  local stack=$1 file=$2
+  shift 2
+  aws cloudformation deploy --stack-name "$stack" --template-file "infra/$file.yaml" \
+    --capabilities CAPABILITY_IAM --tags Project=coursefit-demo \
+    --no-fail-on-empty-changeset --parameter-overrides "$@"
+}
+
+controls() {
+  identity
+  local stack
+  stack=$(describe "$foundation")
+  [[ $stack == '{}' ]] || die "Foundation exists. Use verify or deploy."
+  apply "$foundation" foundation "OperatorEmail=${COURSEFIT_EMAIL:?Set operator email}" Provision=no
+  echo "Confirm SNS subscription and budget recipients before deploy."
+}
+
+invoke() {
+  local response
+  response=$(aws lambda invoke --function-name "$1" --cli-binary-format raw-in-base64-out \
+    --payload "$2" --cli-read-timeout 660 --output json "$temp/result") || return 1
+  jq -e '.StatusCode==200 and (has("FunctionError")|not)' <<<"$response" >/dev/null || return 1
+  jq -e "$3" "$temp/result" >/dev/null
+}
+
+publish() {
+  local repo=$1 digest
+  local tag
+  tag=$(docker image inspect coursefit-u6:release --format '{{.Id}}')
+  tag=${tag#sha256:}
+  [[ $tag =~ ^[a-f0-9]{64}$ ]] || die "Invalid image ID"
+  # Query before pushing to avoid overwriting immutable tags.
+  digest=$(aws ecr list-images --repository-name "${repo#*/}" --output json |
+    jq -r --arg tag "$tag" '.imageIds[] | select(.imageTag==$tag) | .imageDigest')
+  if [[ -z $digest ]]; then
+    aws ecr get-login-password | docker login --username AWS --password-stdin "${repo%%/*}"
+    docker tag "sha256:$tag" "$repo:$tag"
+    docker push "$repo:$tag"
+    digest=$(aws ecr describe-images --repository-name "${repo#*/}" --image-ids "imageTag=$tag" \
+      --query 'imageDetails[0].imageDigest' --output text)
+  fi
+  [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]] || die "Invalid ECR digest"
+  image="$repo@$digest"
+  docker pull --platform linux/amd64 "$image"
+  [[ $(docker image inspect "$image" --format '{{.Id}}') == "sha256:$tag" ]] ||
+    die "Published image does not match tested image"
+}
+
+parameters() {
+  local key value
+  params=("Image=$image" "OpenRouterSecret=${COURSEFIT_OPENROUTER_SECRET_ARN:?}" \
+    "PrimaryModel=${COURSEFIT_PRIMARY_MODEL:?}" "FallbackModel=${COURSEFIT_FALLBACK_MODEL:?}")
+  for key in InternalSubnet AppSubnet AppSecret MigratorSecret MasterSecret Host McpGroup RosterGroup CleanupGroup MigrateGroup AdminGroup; do
+    value=$(output "$base" "${key}Id")
+    params+=("$key=$value")
+  done
+  value=$(output "$base" Topic)
+  params+=("Topic=$value")
+}
+
+restore_migration() {
+  apply "$migration" template Mode=migrate "${params[@]}" || die "URGENT: remove bootstrap privileges"
+}
+
+migrate() {
+  local name role master app_secret
+  if [[ $jobs == '{}' ]] || [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == bootstrap ]]; then
+    # Even an interrupted first installation must return to the migrator role.
+    trap 'restore_migration; cleanup' EXIT
+    apply "$migration" template Mode=bootstrap "${params[@]}"
+    jobs=$(describe "$migration")
+    name=$(output "$jobs" MigrateName)
+    invoke "$name" '{}' '.ok==true' || die "Bootstrap failed"
+  fi
+  restore_migration
+  trap cleanup EXIT
+  jobs=$(describe "$migration")
+  name=$(output "$jobs" MigrateName)
+  aws lambda get-function-configuration --function-name "$name" --output json |
+    jq -e '.Environment.Variables | has("COURSEFIT_MASTER_SECRET_ARN") or has("COURSEFIT_DB_SECRET_ARN") | not' >/dev/null ||
+    die "Unexpected migration privileges"
+  role=$(aws lambda get-function-configuration --function-name "$name" --query Role --output text)
+  master=$(output "$base" MasterSecretId)
+  app_secret=$(output "$base" AppSecretId)
+  aws iam simulate-principal-policy --policy-source-arn "$role" \
+    --action-names secretsmanager:GetSecretValue --resource-arns "$master" "$app_secret" --output json |
+    jq -e '(.EvaluationResults|length)==2 and all(.EvaluationResults[]; .EvalDecision | IN("implicitDeny","explicitDeny"))' >/dev/null ||
+    die "Could not verify migration role isolation"
+  invoke "$name" '{}' '(.applied|type)=="array"' || die "Migration failed. Application unchanged."
+}
+
+deploy() {
+  preflight
+  local topic repo
+  topic=$(output "$base" Topic) || die "Run controls first"
+  aws sns list-subscriptions-by-topic --topic-arn "$topic" --output json |
+    jq -e 'any(.Subscriptions[]; .Protocol=="email" and (.SubscriptionArn|startswith("arn:")))' >/dev/null ||
+    die "Confirm email subscription first"
+  [[ ${COURSEFIT_READY:-} == yes ]] || die "Confirm credits, release checks and evaluation date first"
+  : "${COURSEFIT_OPENROUTER_SECRET_ARN:?}" "${COURSEFIT_PRIMARY_MODEL:?}" "${COURSEFIT_FALLBACK_MODEL:?}"
+  build release
+  repo=$(output "$base" Repository)
+  publish "$repo"
+  apply "$foundation" foundation Provision=yes
+  base=$(describe "$foundation")
+  parameters
+  migrate
+  if [[ $service == '{}' ]] || ! output "$service" Endpoint >/dev/null; then
+    apply "$app" template Mode=staged "${params[@]}"
+    service=$(describe "$app")
+    local roster
+    roster=$(output "$service" RosterName)
+    invoke "$roster" '{"term":"SP27"}' 'type=="object" and length>0 and all(.[];type=="number")' ||
+      die "Roster seed failed. URL still disabled."
+    echo "Confirm the SP27 swap and admin checks. Run activate when ready."
+  else
+    jq -er '.Parameters[] | select(.ParameterKey=="Image").ParameterValue' <<<"$service" > "$out/previous-image"
+    apply "$app" template Mode=live "${params[@]}"
+  fi
+}
+
+activate() {
+  preflight
+  [[ ${COURSEFIT_SEED_VERIFIED:-} == yes ]] || die "Verify the SP27 snapshot and private checks first"
+  [[ $(jq -r '.Parameters[] | select(.ParameterKey=="Mode").ParameterValue' <<<"$service") == staged ]] ||
+    die "Expected a staged application"
+  apply "$app" template Mode=live
+}
+
+rollback() {
+  preflight
+  local previous repo
+  previous=$(cat "$out/previous-image")
+  repo=$(output "$base" Repository)
+  [[ $previous == "$repo@"* && ${previous#*@} =~ ^sha256:[0-9a-f]{64}$ ]] || die "Unexpected rollback image"
+  output "$service" Endpoint >/dev/null || die "Rollback requires an existing live release"
+  apply "$app" template Mode=live "Image=$previous"
+}
+
+verify() {
+  identity
+  local stack key expected name
+  for stack in "$migration" "$app"; do
+    local state
+    state=$(describe "$stack")
+    [[ $state != '{}' ]] || die "Missing $stack"
+    for key in Migrate Mcp Roster Admin Cleanup; do
+      if [[ $stack == "$migration" && $key != Migrate ]] || [[ $stack == "$app" && $key == Migrate ]]; then continue; fi
+      name=$(output "$state" "${key}Name")
+      expected=1
+      if [[ $key == Mcp ]]; then expected=10; fi
+      [[ $(aws lambda get-function-concurrency --function-name "$name" --query ReservedConcurrentExecutions --output text) == "$expected" ]] || die "Wrong reservation for $key"
+      echo "$key $name ($expected)"
+    done
+  done
+  output "$state" Endpoint
+}
+
+teardown() {
+  identity
+  local stack state repo
+  base=$(describe "$foundation")
+  repo=$(output "$base" Repository) || die "No demo foundation"
+  [[ $repo == "$COURSEFIT_ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/coursefit-demo-foundation-"* ]] ||
+    die "Unexpected repository"
+  for stack in "$app" "$migration" "$foundation"; do
+    state=$(describe "$stack")
+    if [[ $state != '{}' ]]; then
+      aws cloudformation list-stack-resources --stack-name "$stack" --query 'StackResourceSummaries[].[LogicalResourceId,ResourceType]' --output table
+    fi
+  done
+  [[ ${1:-} == "--delete-$COURSEFIT_ACCOUNT" ]] || { echo "Preview only. No resources removed."; return; }
+  for stack in "$app" "$migration" "$foundation"; do
+    state=$(describe "$stack")
+    if [[ $state == '{}' ]]; then continue; fi
+    if [[ $stack == "$foundation" ]]; then
+      aws cloudformation describe-stack-resource --stack-name "$stack" --logical-resource-id Images \
+        --output json | jq -e --arg repo "${repo#*/}" '.StackResourceDetail.PhysicalResourceId==$repo' >/dev/null
+      aws ecr list-images --repository-name "${repo#*/}" --query imageIds --output json |
+        jq -c 'range(0; length; 100) as $i | .[$i:$i+100]' |
+        while read -r batch; do
+          aws ecr batch-delete-image --repository-name "${repo#*/}" --image-ids "$batch" --output json |
+            jq -e '.failures|length==0' >/dev/null
+        done
+    fi
+    aws cloudformation delete-stack --stack-name "$stack"
+    aws cloudformation wait stack-delete-complete --stack-name "$stack"
+  done
+}
+
+cleanup() { rm -f "$temp/result"; rmdir "$temp"; }
+
 case ${1:-} in
   check) check ;;
-  *) die "Usage: $0 check" ;;
+  build) build "${2:-release}" ;;
+  controls) controls ;;
+  deploy) temp=$(mktemp -d); trap cleanup EXIT; deploy ;;
+  activate) activate ;;
+  rollback) rollback ;;
+  verify) verify ;;
+  teardown) teardown "${2:-}" ;;
+  *) die "Usage: $0 check|build [independent|release]|controls|deploy|activate|rollback|verify|teardown" ;;
 esac

@@ -2343,3 +2343,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — feat(u6): guard staged releases and preview teardown with offline failure tests
+**Timestamp**: 2026-12-16T21:52:54Z
+**AI Response**: "Implemented check, build, controls, deploy, activate, verify, rollback and preview-first teardown. Mock AWS tests exercise 114-slot boundary, failed bootstrap and migration, activation, rollback and stack ownership. ShellCheck and 14 infrastructure tests passed. Live behavior unverified."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
