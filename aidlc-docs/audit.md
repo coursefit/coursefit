@@ -2336,3 +2336,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — test(u6): enforce network and function limits and patch Lambda base packages
+**Timestamp**: 2026-12-16T21:51:21Z
+**AI Response**: "Patched high severity Amazon Linux dependencies at explicit versions. Rebuilt independent Linux image, passed offline smoke and Trivy HIGH/CRITICAL scan. Four template invariant tests passed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
