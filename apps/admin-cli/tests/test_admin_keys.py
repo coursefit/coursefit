@@ -113,10 +113,12 @@ def test_list_with_no_clients_prints_the_header_only() -> None:
 
 # ------------------------------------------------------------------ E6, E7: configuration
 def test_e6_missing_configuration_names_variables_only() -> None:
+    """E6 (revised in Step 13): with neither mode set, both are named."""
     result = run_cli(["keys", "list"], env={}, deps=FakeDeps().deps)
     assert result.code == Exit.CONFIG
     assert result.stderr == (
-        "error: not_configured: set COURSEFIT_DB_HOST, COURSEFIT_DB_USER, COURSEFIT_DB_PASSWORD\n"
+        "error: not_configured: set COURSEFIT_ADMIN_FUNCTION (AWS) or "
+        "COURSEFIT_DB_HOST, COURSEFIT_DB_USER, COURSEFIT_DB_PASSWORD (local)\n"
     )
     partial = {"COURSEFIT_DB_HOST": "localhost", "COURSEFIT_DB_PASSWORD": "MARKER-pw"}
     result = run_cli(["keys", "list"], env=partial, deps=FakeDeps().deps)

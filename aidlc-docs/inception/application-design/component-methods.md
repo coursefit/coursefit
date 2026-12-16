@@ -312,6 +312,10 @@ coursefit-admin roster snapshot --term SP27 [--deadline-minutes 2..15]  # the U6
 def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys.issue | keys.revoke | keys.list
 # AdminEvent (extra="forbid"): {"command": "keys.issue", "label"} | {"command": "keys.revoke", "client_id"} | {"command": "keys.list"}
 # AdminResponse: {"ok": true, "result": ...} | {"ok": false, "error": {"code", "message"}}; never logged
+# Built once per instance on the first invocation (Platform + event loop), not at import (U7 CG Step 11)
+# Bad event -> {"ok": false, "error": {"code": "invalid_input"}} before any database work
+# CLI side (coursefit_admin.transport): async AdminTransport.invoke(event) -> AdminResponse (InProcessTransport | Boto3Transport);
+#   async RefreshStarter.start(term) -> StartedRefresh(request_id, log_group); Event invoke with payload {"term": "SP27"}
 ```
 
 *Updated 2026-12-14 in U7 NFR Requirements (Q1 to Q3, Rule 2):*
@@ -369,9 +373,20 @@ U6 registers `PlanningInputError` with `register_error(PlanningInputError, Error
 ## C14 — Benchmark Harness
 
 ```python
-class ProfileResponder(Protocol):
-    async def answer(self, profile: StudentProfile, question: str) -> str
-async def run_scenario(scenario: Scenario, model_id: str, responder: ProfileResponder) -> RunRecord
-async def run_benchmark(models: list[str], scenarios: list[Scenario]) -> BenchmarkReport  # fallback disabled
-def check_hard_constraints(record: RunRecord) -> list[Violation]
+class ProfileResponder(Protocol):                                       # MVP: ScriptedResponder (U8 FD Q3)
+    def answer(self, profile: StudentProfile, question: str) -> ResponderAnswer   # text + matched keyword or "default"
+async def run_scenario(scenario: Scenario, model_id: str, responder: ProfileResponder, *,
+                       roster: RosterRepository, catalog: RuleCatalog,
+                       gateway: ModelGateway, usage: UsageCollector) -> RunRecord
+async def run_benchmark(models: list[str], scenarios: list[Scenario], *,
+                        snapshot: Path) -> BenchmarkReport                 # fallback disabled; in-memory plans
+def check_hard_constraints(shortlist: Sequence[Recommendation], plan: Plan,
+                           courses: Mapping[str, Course]) -> list[Violation]   # U3 check on the stored plan
+async def build_snapshot(subjects: list[str], *, term: str, out: Path) -> int   # C5 RosterClient + map_class; returns course count
 ```
+
+*(U8 FD, 2026-12-15: the responder is synchronous and returns which keyword matched (Q3 A). `run_scenario` takes the shared roster snapshot (Q5 A) and the per-model gateway. `check_hard_constraints` needs the stored plan for its busy blocks and constraints. Types are in `construction/u8-benchmark/functional-design/domain-entities.md`.)*
+
+*(I-U4-2, U8 CG, 2026-12-15: C8 `OpenRouterGateway` sends providers `provider_schema(schema)`, a simplified schema with every field required and no validation-only keywords, and still validates every reply against the full model. Every provider had rejected the full `Interpretation` schema as too complex.)*
+
+*(U8 CG, 2026-12-15: `check_hard_constraints` takes the final shortlist and the snapshot's courses by ID instead of the whole `RunRecord`, because the record stores a trimmed `ShortlistItem` without the section combination U3 needs. `build_snapshot` added. It fetches the snapshot file once with C5's client (CG Q1 and Q2), because U2's saved fixtures are too small.)*

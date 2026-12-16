@@ -94,6 +94,8 @@ The service runs each scenario:
 5. Record the metrics and the shortlist.
 6. Check the hard constraints.
 
+*(U8 FD, 2026-12-15:)* Each run uses a fresh in-memory plan repository and a shared roster snapshot file, with no database (Q5 A). A scenario may send up to three student messages, so S7 can send its correction after the first shortlist. The MVP runs S1, S2 and S7 against two models (Q1 A, Q2 A).
+
 ---
 
 ## Cross-Cutting Orchestration Rules

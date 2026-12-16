@@ -1,0 +1,27 @@
+# S2: an empty schedule and no requirement (US-2.2, US-1.3).
+# Synthetic student text only (BR-SCN-4). Expected courses are broad intro courses
+# from benchmark/data/roster-SP27.json; with no busy time, every one of them fits.
+id: S2
+title: Empty schedule, no requirement
+story_refs: [US-2.2, US-1.3]
+messages:
+  - "Just show me some interesting courses, I don't have a requirement."
+profile:
+  answers:
+    - keywords: [interest, interests, interested, topic, topics, subject, subjects, area, areas, enjoy]
+      answer: "I'm curious about technology and how it affects people. I'm open to trying something new."
+    - keywords: [morning, mornings, afternoon, afternoons, evening, evenings, time of day, early, late, times]
+      answer: "Any time is fine. My schedule is open."
+    - keywords: [workload, hours, demanding, challenging, difficulty, rigorous, heavy, intensity, effort, hard]
+      answer: "Something manageable. This is an exploratory semester for me."
+    - keywords: [credits, credit, how many courses, how many classes, course load, units]
+      answer: "About 15 credits."
+    - keywords: [in person, in-person, online, remote, format, hybrid, virtual]
+      answer: "In person is my preference, but online is okay."
+    - keywords: [lab, labs, discussion, discussions, section, sections, recitation]
+      answer: "Labs and discussion sections are fine."
+    - keywords: [major, year, background, experience, prerequisite, prerequisites, programming, coding, math, level]
+      answer: "I'm a first-year student and haven't chosen a major yet. No programming experience."
+  default_answer: "No strong preference."
+expected_courses: ["INFO 1260", "CS 1110", "INFO 1300"]
+expected_constraints: []

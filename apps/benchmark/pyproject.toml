@@ -1,0 +1,37 @@
+[project]
+name = "coursefit-bench"
+version = "0.1.0"
+description = "CourseFit U8: the model benchmark (coursefit-bench). Not published; run from a checkout."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "coursefit-contracts",
+    # In-memory plans, structured logging, settings errors.
+    "coursefit-platform",
+    # Rule catalog, in-memory roster, and C5's roster client and mapping (snapshot).
+    "coursefit-cornell",
+    # Hard-constraint re-check of every shortlist item.
+    "coursefit-schedule",
+    # OpenRouter gateway (fallback off) and the fake gateway for tests.
+    "coursefit-recommend",
+    # The planning services the benchmark drives.
+    "coursefit-planning",
+    "httpx>=0.28,<1",
+    "pydantic>=2.9,<3",
+    "pyyaml>=6.0.2,<7",
+]
+
+[project.scripts]
+coursefit-bench = "coursefit_bench.cli:main"
+
+[tool.uv.sources]
+coursefit-contracts = { workspace = true }
+coursefit-platform = { workspace = true }
+coursefit-cornell = { workspace = true }
+coursefit-schedule = { workspace = true }
+coursefit-recommend = { workspace = true }
+coursefit-planning = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.5,<0.12"]
+build-backend = "uv_build"

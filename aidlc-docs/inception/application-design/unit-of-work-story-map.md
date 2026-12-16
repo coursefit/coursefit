@@ -69,7 +69,7 @@ U0 and U6 have no primary stories but carry heavy cross-cutting work: U0 the sha
 | S9 Variable-credit course at a lower value | U3, U5 |
 | S10 Plan resumed later | U1, U5, U6 |
 
-U8 runs all ten for each candidate model. U5's service tests run all ten against the fake model.
+U8 MVP: S1, S2 and S7 against two models (U8 FD Q1, Q2); the rest can be added as scenario files. U5's service tests run all ten against the fake model.
 
 ## Validation
 - [x] All 32 stories are assigned to exactly one primary unit.

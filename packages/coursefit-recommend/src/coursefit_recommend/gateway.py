@@ -1,12 +1,14 @@
 """C8 async OpenRouter gateway with bounded attempts and safe telemetry."""
 
 import asyncio
+import functools
 import json
 import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from time import monotonic
+from typing import cast
 
 import httpx
 from pydantic import ValidationError
@@ -100,6 +102,61 @@ def _content(body: object) -> str | None:
         return None
     value = message.get("content")
     return value if isinstance(value, str) else None
+
+
+# I-U4-2 (U8 live run, 2026-12-15): every provider rejected the full Interpretation schema
+# as "too complex" (HTTP 400). Providers get the same structure without validation-only
+# keywords; every reply is still validated against the full Pydantic model, so nothing the
+# model returns is accepted more loosely than before.
+_PROVIDER_DROPPED_KEYWORDS = frozenset(
+    {
+        "title",
+        "default",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "pattern",
+        "format",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+    }
+)
+_NAME_MAPS = frozenset({"properties", "$defs"})
+
+
+def _slim(node: object) -> object:
+    if isinstance(node, list):
+        return [_slim(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    slimmed: dict[str, object] = {}
+    for key, value in node.items():
+        if key in _PROVIDER_DROPPED_KEYWORDS:
+            continue
+        if key in _NAME_MAPS and isinstance(value, dict):
+            # Keys here are property or definition names, never keywords: keep every one.
+            slimmed[key] = {name: _slim(sub) for name, sub in value.items()}
+        else:
+            slimmed[key] = _slim(value)
+    properties = slimmed.get("properties")
+    if isinstance(properties, dict):
+        # Anthropic caps optional properties per schema. Asking for every field is safe:
+        # nullable fields still accept null, and the reply is validated in full locally.
+        slimmed["required"] = list(properties)
+    return slimmed
+
+
+@functools.cache
+def provider_schema(schema: type[ContractModel]) -> dict[str, object]:
+    """The JSON schema sent to providers: structure, types and enums, every field required.
+
+    Callers must not mutate the cached result.
+    """
+    return cast(dict[str, object], _slim(schema.model_json_schema()))
 
 
 class OpenRouterGateway:
@@ -231,7 +288,7 @@ class OpenRouterGateway:
             ],
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema()},
+                "json_schema": {"name": schema.__name__, "schema": provider_schema(schema)},
             },
             "provider": {"require_parameters": True},
             "max_tokens": 4096,

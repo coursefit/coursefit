@@ -1674,6 +1674,115 @@ Then re-run the full verification: ruff, format check, strict mypy (now includin
 
 ---
 
+## U7 Admin CLI - PR #16 Opened; Part B Branching Decision
+**Timestamp**: 2026-12-14T17:55:50Z
+**User Input**: "Start Part B (Steps 11–16) on a new branch, u7-admin-cli-aws, created from u7-admin-cli. Don't push anything more to u7-admin-cli while PR #16 is in review. When PR #16 merges, rebase u7-admin-cli-aws onto master and open PR 2 against master. Log this decision in audit.md."
+**AI Response**: "Recorded that PR 1 is https://github.com/coursefit/coursefit/pull/16 (base master, head u7-admin-cli at cffae5c). Review was requested from KilroyHere (roster commands) and heyuday (Access.list_clients), and Sai-Vamsi was tagged for the shared files. Created u7-admin-cli-aws from u7-admin-cli at cffae5c. Part B (Steps 11–16) is built there."
+**Context**: CONSTRUCTION - U7 Code Generation, branching decision for Part B.
+- Decision (user): Part B lives on u7-admin-cli-aws, branched from u7-admin-cli.
+- u7-admin-cli is frozen while PR #16 is in review. Any review fixes the user asks for are a separate instruction.
+- When PR #16 merges, u7-admin-cli-aws is rebased onto master and PR 2 is opened against master. Until then, u7-admin-cli-aws may be pushed for backup, but no PR is opened from it.
+- This refines CG Q1 A (two PRs, the first after Step 10) without changing it. The user gave no separate reason for the freeze; the stated purpose is that PR #16 stays stable under review.
+
+---
+
+## U7 Admin CLI - Code Generation Steps 11-16 (Part B, admin Lambda and AWS mode) and Completion Prompt
+**Timestamp**: 2026-12-14T18:14:11Z
+**User Input**: "(none since the Part B branching instruction at 2026-12-14T17:55:50Z)"
+**AI Response**: "Built Part B on u7-admin-cli-aws. Steps 11-16 are ticked in the plan.
+- Step 11: events.py (AdminEvent, AdminResponse) and lambda_handler.handler.
+- Step 12: transport.py (InProcessTransport, Boto3Transport, Boto3RefreshStarter, the AWS error map).
+- Step 13: AWS mode in config, deps, keys and roster snapshot.
+- Step 14: the README, covering both modes, every command, the exit codes, the U6 notes and the operator IAM requirement, with placeholders only.
+- Step 15: full verification.
+  - uv lock --check: ok.
+  - ruff and format: 173 files.
+  - Strict mypy: 170 files, no issues.
+  - Whole workspace with the ci profile, CI=1 and Postgres: 830 passed. U7 has 126 tests.
+  - pip-audit: clean.
+  - catalog check: ok.
+  - P1 0.44 s; P2 0.46-0.50 s (rescrape byte-identical); P3 local 0.32-0.36 s; P4 2.60 s for 3 subjects, live.
+  - AWS-mode P3 and P5 are pending the deploy.
+- Step 16: code-summary.md and the aidlc-state update."
+**Context**: CONSTRUCTION - U7 Code Generation Part B.
+
+Design decisions (Rule 2). Each was recorded in the U7 FD, the NFR documents and component-methods.md before the next step:
+- **Step 11.**
+  - Added `invalid_input` (exit 2) for an event the handler refuses, with a fixed message that never echoes input.
+  - Wire details: a list result keeps `revoked_at: null`; the key is a pydantic SecretStr revealed only in the JSON payload; times are aware; error codes and messages are restricted.
+  - The handler builds the Platform and its event loop on the first invocation, not at import.
+- **Step 12.**
+  - **Correction to NFR S2**, also made in tech-stack-decisions.md and the plan. botocore's `max_attempts=1` allows one retry, so `total_max_attempts=1` is used. A local-endpoint test shows `keys.issue` sends one request even with AWS_MAX_ATTEMPTS=2, while `list` retries.
+  - Read timeout 75 s and connect timeout 10 s.
+  - The refresh start is also never retried.
+  - The error map: rejected invokes become aws_unavailable or aws_access_denied with the AWS code only; sent-but-unanswered invokes become admin_unavailable; a missing region or profile becomes not_configured.
+  - The region variable is AWS_DEFAULT_REGION, because boto3 ignores AWS_REGION.
+  - The log group comes from the function name, so no account ID is printed.
+  - A daemon thread lets Ctrl-C return at once.
+- **Step 13.**
+  - Either AWS variable selects AWS mode (a refinement of BR-U7-CF-2, with the messages recorded).
+  - Unknown handler codes become internal; a result of the wrong kind becomes admin_unavailable.
+  - Ctrl-C during `keys issue` prints the R2 hint.
+  - The AWS snapshot stdout is three lines: started, request_id and log_group.
+- **New cross-owner item** (NFR §7): Uday's roster_refresh_handler must accept {"term": "SP27"}.
+
+Rule 1: no change to requirements.md or stories.md is needed. Proposed for approval, not applied: tick US-7.1's four criteria, which are implemented and tested in both modes. US-7.2 and US-7.3 were checked in Part A. US-7.4's criteria depend on C5 and U6, so none are proposed from U7.
+
+Approval prompt presented: Code Generation Complete - u7-admin-cli, with Request Changes or Continue to Next Stage. The next stage is team-wide Build and Test, once all units are built.
+
+---
+
+## U7 Admin CLI - Rule 1 Answer (US-7.1 ticks) and Part B Approval Condition
+**Timestamp**: 2026-12-14T18:19:27Z
+**User Input**: "B: wait until AWS mode has been tested against the real deployment before ticking the US-7.1 criteria. The AWS path has only been tested with stubs. If the deploy doesn't happen before Dec 16, tick them with a note that local mode was the verified path. Don't open PR 2 yet; I'll tell you when #16 has merged. Approve the Code Generation stage for Part B once PR 2 merges."
+**AI Response**: "Recorded the answer and the conditions. No change was made to stories.md. The code summary's open items and aidlc-state.md now say that the US-7.1 ticks wait for an AWS-mode test against the real deployment, with a fallback on 2026-12-16, and that Part B approval waits for PR 2 to merge."
+**Context**: CONSTRUCTION - U7 Code Generation, Rule 1 question and the completion gate.
+- Answer: **B**. Reason (user): "The AWS path has only been tested with stubs."
+- Condition: if the deploy hasn't happened before 2026-12-16, tick the four US-7.1 criteria with a note that local mode was the verified path.
+- PR 2 is not opened until the user says PR #16 has merged.
+- The Code Generation stage for Part B is approved once PR 2 merges, by the user's decision. The stage stays unapproved until then.
+
+---
+
+## U7 Admin CLI - PR #16 Merged; Part B Rebased onto Master
+**Timestamp**: 2026-12-14T20:57:04Z
+**User Input**: "PR #16 has merged to master (commit 39af999, approved by heyuday). Please:
+
+Pull master and rebase u7-admin-cli-aws onto it.
+If the rebase conflicts, resolve it so both sides survive. audit.md stays append-only and in time order, and uv.lock gets regenerated with uv 0.11.32.
+Re-run the full verification: ruff, format check, strict mypy, pip-audit, catalog check, and the whole workspace tests with Postgres and CI=1. Report the counts.
+Log the #16 merge in audit.md using the real GitHub merge time. Add the PR number that the earlier entry lacked.
+Open PR 2 against master. Request Aryan on the AWS-mode and roster snapshot parts, and Uday on the admin handler and the refresh-event note.
+Don't force-push if it isn't permitted; use a normal push after the rebase."
+**AI Response**: "Recorded the PR #16 merge, rebased Part B onto master without conflicts, re-ran the full verification, and pushed the rebased branch as u7-admin-cli-aws-pr2 for PR 2.
+- **PR #16 merge, from GitHub:** https://github.com/coursefit/coursefit/pull/16 merged at **2026-12-14T20:47:32Z** as merge commit 39af999, by heyuday, who approved it at 2026-12-14T20:47:10Z.
+- **Addendum to the entry 'U7 Admin CLI - Merge origin/master (U4, PR #15) into u7-admin-cli' (2026-12-14T17:51:13Z):** that merge (cffae5c) went to master as part of **PR #16**. The entry was written before the PR existed. It is not edited, to keep this log append-only.
+- **Rebase:** `git rebase --onto origin/master cffae5c u7-admin-cli-aws`. Master's tree at 39af999 is identical to cffae5c, so the six Part B commits (Steps 11-16 and the two docs commits) replayed with no conflicts. audit.md needed no resolution. `uv lock` regenerated with uv 0.11.32 gave an identical file, and `uv lock --check` passes.
+- **Verification after the rebase:**
+  - `uv sync --locked`: ok.
+  - ruff: clean.
+  - Format check: 173 files.
+  - Strict mypy, U0-U4 and U7, fresh cache: 170 files, no issues.
+  - catalog check: ok.
+  - pip-audit: no known vulnerabilities.
+  - Whole workspace with the ci profile, CI=1 and Postgres: 830 passed, 0 failed.
+- **Push:** a normal push to u7-admin-cli-aws was rejected as non-fast-forward, as a rebase of already-pushed commits must be. A force-push is not permitted, and pulling would duplicate the six commits. The rebased branch was therefore pushed with a normal push as **u7-admin-cli-aws-pr2**, and PR 2 is opened from it. The old remote u7-admin-cli-aws still holds the pre-rebase commits and can be deleted once PR 2 merges."
+**Context**: CONSTRUCTION - U7 Code Generation Part B, PR 2.
+- Decision: PR 2's head branch is u7-admin-cli-aws-pr2 instead of u7-admin-cli-aws, because force-push isn't permitted.
+- Reviewers, per the user: KilroyHere (Aryan) for AWS mode and roster snapshot; heyuday (Uday) for the admin handler and the refresh-event note.
+- The Part B Code Generation approval still waits for PR 2 to merge (user, 2026-12-14T18:19:27Z).
+- Rule 1: no change to requirements.md or stories.md.
+
+---
+
+## U7 Admin CLI - PR 2 Opened
+**Timestamp**: 2026-12-14T20:57:37Z
+**User Input**: "(none; continues the request logged at the previous entry)"
+**AI Response**: "Opened PR 2: https://github.com/coursefit/coursefit/pull/17 (base master, head u7-admin-cli-aws-pr2, 7 commits, mergeable). Review requested from KilroyHere (AWS mode and roster snapshot) and heyuday (the admin handler and the refresh-event note)."
+**Context**: CONSTRUCTION - U7 Code Generation Part B. The Part B approval waits for PR #17 to merge.
+
+---
+
 ## U5 Planning - Functional Design start
 **Timestamp**: 2026-12-14T22:39:57Z
 **User Input**: "Go to aidlc-docs/aidlc-state.md, find U5 Planning, and start its Functional Design. Use FakeModelGateway per packages/coursefit-recommend/README.md. Standing rules: every time you update a document, check whether it impacts the requirements and user stories and prompt me; when you make a design decision during code generation, update the docs before proceeding. Work on the u5-planning branch."
@@ -1869,6 +1978,163 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 
 ---
 
+## U8 Benchmark - Functional Design start
+**Timestamp**: 2026-12-15T04:46:07Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U8 Benchmark, and start its Functional Design. Work on the u8-benchmark branch, based on u5-planning. Keep the scope small: two models and a few scenarios are enough for the MVP."
+**AI Response**: "Confirmed u8-benchmark is at the u5-planning tip (0bfce0d). Read the U8 unit definition, US-7.6, FR-9, C14, S6, risk R5, and the U4 gateway (allow_fallback, on_attempt, cost_usd) and U5 PlanningServices. Wrote the U8 Functional Design plan with questions (aidlc-docs/construction/plans/u8-benchmark-functional-design-plan.md) and asked them in chat. Rule 1: the 'two models, a few scenarios' scope differs from FR-9.2 (four candidates) and the story map ('U8 runs all ten'); edits will be proposed once the scenarios are chosen."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Steps 1-4
+
+---
+
+## U8 Benchmark - Functional Design answers (Q1-Q5)
+**Timestamp**: 2026-12-15T04:56:47Z
+**User Input**: "Q1: Comparing one cheap, fast model with one strong model answers the question that matters for our product: whether paying more buys better follow-up questions and shortlists. So Gemini flas with sonnet makes sense. Two cheap models can't show that, and two expensive ones put the 60-second target at risk.
+Q2: S1, S2 and S7 are the scenarios where the model's questions and ranking actually matter, including how it handles a correction. The other scenarios mostly test deterministic code that U5's tests already cover with a fake model.
+Q3: Scripted answers are free, repeatable and identical across models, so the comparison is fair. A simulated student would add cost and its own randomness, and fixed-order answers can mismatch the questions asked.
+Q4: Hard-constraint and timing checks catch real failures automatically, and expected course IDs give a simple relevance number for the report. Reading shortlists side by side covers what numbers miss, without an LLM judge's cost and bias.
+Q5: A saved Spring 2027 snapshot makes every run see the same courses, works offline and needs no Postgres, so results are comparable and the benchmark is easy to rerun. Falling back to U2's fixtures keeps us unblocked."
+**AI Response**: "Recorded Q1 A (gemini-3.1-flash-lite + claude-sonnet-4.6), Q2 A (S1, S2, S7), Q3 A (scripted keyword responder; resolves R5), Q4 A (hard-constraint and 60 s checks plus expected course IDs), Q5 A (roster snapshot JSON in memory, in-memory plans), each with its reason, in the plan file. No ambiguity; no follow-ups needed."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Step 5 (answers)
+
+---
+
+## U8 Benchmark - Functional Design artifacts and Rule 1 approvals
+**Timestamp**: 2026-12-15T04:56:47Z
+**User Input**: "FR-9.2: Apply: the requirement should match what the MVP actually runs, so graders and teammates see the real scope, and the wording still allows the other two candidates to be added later as model entries.
+Scenario docs: Apply: keeps the Inception docs consistent with the approved U8 scope instead of describing work we didn't do, and U5's tests already cover all ten scenarios with the fake model."
+**AI Response**: "Wrote u8-benchmark/functional-design/{domain-entities,business-rules,business-logic-model}.md. Updated component-methods.md C14 (sync responder returning ResponderAnswer; run_scenario takes roster, catalog, gateway, usage collector; run_benchmark takes the snapshot path; check_hard_constraints takes the stored plan) and services.md S6 (in-memory repos, snapshot file, up to three student messages). Applied the approved Rule 1 edits: FR-9.2 names the MVP pair; the story map and unit-of-work.md U8 say S1, S2 and S7 against two models. US-7.6 unchanged. Design notes: the snapshot file is built from U2's INFO and BIOG fixtures because U7 roster snapshot writes to Postgres, not a file (the Q5 fallback); S7's scripted correction is 'until 2pm' rather than the story's 5pm example so the expected-course check has Friday mid-afternoon sections to find. Extensions: Security Baseline SECURITY-03 and SECURITY-12 addressed (no key in records or logs, BR-REP-4); SECURITY-05 addressed by validating scenarios with U0 input models (BR-SCN-2); others N/A for an offline benchmark app. PBT Partial: P-U8-1 (responder determinism) and P-U8-6 (report round trip) planned. Resiliency disabled, skipped. Presented the completion message."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design, Steps 6-8; awaiting approval
+
+---
+
+## U8 Benchmark - Functional Design approval
+**Timestamp**: 2026-12-15T04:57:40Z
+**User Input**: "Continue to Next Stage. The functional design matches our Q1–Q5 answers. We accept both decisions: building the snapshot from U2's saved INFO and BIOG responses is the Q5 fallback we approved, and S7 using \"until 2pm\" tests the same correction behavior with more real courses to match. Commit and push all changes to u8-benchmark before starting NFR Requirements."
+**AI Response**: "Recorded approval with the user's reasons. Marked U8 FD [x] (approved 2026-12-15) in aidlc-state.md and plan step 9. Committed and pushed all changes to u8-benchmark, then started NFR Requirements."
+**Context**: CONSTRUCTION - U8 Benchmark, Functional Design approved; next NFR Requirements
+
+---
+
+## U8 Benchmark - NFR Requirements answers, artifacts and completion
+**Timestamp**: 2026-12-15T05:00:53Z
+**User Input**: "Q1: A $5 default cap protects us from a looping model or a typo picking an expensive model, while six normal runs cost well under a dollar. Checking between runs keeps it inside U8 without touching U5's turn loop.
+Q2: We want to know how models behave for real students, so we use production settings with no temperature override. Recording the commit, model IDs and file hashes makes every report traceable, and --repeat is there if we need steadier numbers.
+Q3: Model calls dominate the time, so in-process timing is a fair measure, and showing the margin makes the gap visible. A 50-second limit would fail models that actually meet the target, and running through the deployed server breaks the offline design.
+Q4: Committing only the report we used to choose the demo model keeps evidence for that decision without filling the repository with trial runs. Reports hold no personal data or keys, so the committed one is safe."
+**AI Response**: "Recorded Q1 A (--max-cost, default $5, checked between runs, skipped_budget), Q2 A (production settings, --repeat N default 1, provenance in every report), Q3 A (in-process timing vs 60 s with margin shown), Q4 A (benchmark/results/ gitignored except the deciding report). Wrote u8-benchmark/nfr-requirements/{nfr-requirements,tech-stack-decisions}.md: cost C1-C4, reproducibility R1-R5, performance P1-P3, security S1-S5, results storage D1-D2, reliability L1-L2, testing M1-M4; no new third-party dependencies. Rule 2: updated the FD files for skipped_budget, repeat, provenance, interrupted, exit codes and CLI options. Added NFR-U8-L2 (partial report on Ctrl-C) as a default. Rule 1: no requirement or story impact. Extensions: Security Baseline SECURITY-03, 05, 10, 12 compliant; the others N/A for an offline app. PBT Partial: PBT-02, 07, 08, 09 covered by NFR-U8-M3; PBT-03 by P-U8-1. Resiliency disabled, skipped. Presented the completion message."
+**Context**: CONSTRUCTION - U8 Benchmark, NFR Requirements; awaiting approval
+
+---
+
+## U8 Benchmark - NFR Requirements approval
+**Timestamp**: 2026-12-15T05:03:20Z
+**User Input**: "Continue to Next Stage. The NFR requirements match our Q1–Q4 answers. We accept the added Ctrl-C partial report: it keeps results we already paid for, and it's documented. The remote is the same repository (SakshamDiwan/coursefit redirects to coursefit/coursefit). Commit and push all changes to u8-benchmark, then stop before Code Generation.
+[Request interrupted by user]
+continue"
+**AI Response**: "Recorded approval with the user's reasons, including acceptance of NFR-U8-L2 and confirmation that SakshamDiwan/coursefit redirects to coursefit/coursefit. Marked U8 NFR-R [x] in aidlc-state.md and plan step 7. NFR Design and Infrastructure Design are SKIP for U8. Committed and pushed to u8-benchmark. Stopped before Code Generation, as asked."
+**Context**: CONSTRUCTION - U8 Benchmark, NFR Requirements approved; next Code Generation (not started)
+
+---
+
+## U8 Benchmark - Code Generation start
+**Timestamp**: 2026-12-15T05:05:00Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U8 Benchmark, and start Code Generation. Please ask any questions you have before proceeding."
+**AI Response**: "Started U8 Code Generation Part 1 (Planning). Loaded code-generation.md, the U8 FD and NFR artifacts and plans, the U5 code generation plan as a template, and the upstream interfaces (U4 OpenRouterGateway and AttemptUsage, U5 PlanningServices.build, U3 blocked_time and check_combination, U2 InMemoryRosterRepository, RosterClient and map_class, U0 turn types). Found that U2's saved roster fixtures hold only 11 classes (4 INFO, 1 BIOG), none data-related, which is too few for the S1 and S7 expected-course checks planned in FD Q5. Asked the user about the snapshot source, its subjects, the PR timing and the live run before writing the plan."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; questions asked in chat
+
+---
+
+## U8 Benchmark - Code Generation question answers
+**Timestamp**: 2026-12-15T05:26:09Z
+**User Input**: "Q1 (snapshot source): Fetch a small Spring 2027 snapshot (INFO, CS, STSCI, COMM, ORIE) once with C5's existing RosterClient and map_class, and save it as a JSON file under benchmark/. Don't write a new client. Reason: 11 fixture classes are too few to show relevance differences; the roster API is public and needs no key, and a saved file keeps the benchmark offline and repeatable per FD Q5.
+Q2 (subjects): INFO, CS, STSCI, COMM, ORIE  is good. These cover the data, tech and communication interests in S1, S2 and S7, so the expected-course checks have real matches, while keeping the snapshot small and the fetch quick at one request per second.
+Q3 (PR timing): 1 in the end. U8 changes no other owner's package, so an early draft PR gives reviewers nothing to do. One PR after the full verification is simpler, and teammates review it once.
+Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in coursefit/.env as OPENROUTER_API_KEY (git-ignored). Load it from there when running, and never print, log or commit it. Run the six live runs and commit the one report we use to choose the demo model, as decided in NFR Q4."
+**AI Response**: "Recorded Q1 A, Q2 D (INFO, CS, STSCI, COMM, ORIE), Q3 A, Q4 A with reasons. Rule 2: updated domain-entities.md (RosterSnapshotFile), business-logic-model.md §1 (new coursefit-bench snapshot command), the FD plan's design notes, tech-stack-decisions.md, and component-methods.md C14 (build_snapshot). Rule 1: no requirement or story impact (FR-9.1 and US-7.6 don't name the data source). The code reads OPENROUTER_API_KEY from the environment only; for the live run the shell loads .env without printing it. Wrote aidlc-docs/construction/plans/u8-benchmark-code-generation-plan.md (14 steps)."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; plan written
+
+---
+
+## U8 Benchmark - Code Generation plan approval prompt
+**Timestamp**: 2026-12-15T05:26:09Z
+**AI Response**: "Presented the U8 code generation plan (aidlc-docs/construction/plans/u8-benchmark-code-generation-plan.md) and asked for approval, with a reason, before any code is generated."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1; awaiting plan approval
+
+---
+
+## U8 Benchmark - Code Generation plan approval
+**Timestamp**: 2026-12-15T05:27:15Z
+**User Input**: "Approve the code generation plan. It covers every design decision, keeps code in apps/benchmark/ and benchmark/, reuses U2's roster client instead of writing a new one, and the live run is capped at $5 with a check that the key never appears in results. Stop and tell me if the live run finds a violation."
+**AI Response**: "Recorded plan approval with the user's reason. Started Code Generation Part 2 at Step 1. Will stop and report if the live run (Step 13) finds a violation."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Part 1 approved; Part 2 started
+
+---
+
+## U8 Benchmark - Code Generation design note (Rule 2)
+**Timestamp**: 2026-12-15T05:33:21Z
+**AI Response**: "Step 6: check_hard_constraints takes (shortlist of U0 Recommendations, stored plan, courses by ID) instead of (RunRecord, plan), because the record keeps a trimmed ShortlistItem without the section combination U3 needs. Updated component-methods.md C14 before continuing. Rule 1: no requirement or story impact."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 6
+
+---
+
+## U8 Benchmark - Code Generation design note (Rule 2)
+**Timestamp**: 2026-12-15T05:39:23Z
+**AI Response**: "Step 8: clarified BR-RUN-4 in business-rules.md. A question returned on the 10th say call is not answered (no call is left to send it), so default-answer counts cover only answers sent; an AckTurn from say ends the run as no_shortlist. Rule 1: no requirement or story impact."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 8
+
+---
+
+## U8 Benchmark - Code Generation Step 13 live run blocked
+**Timestamp**: 2026-12-15T05:53:55Z
+**AI Response**: "Ran the live benchmark (2 models x S1, S2, S7) with the key loaded from .env into the environment only. All 6 runs failed with model_unavailable on the first model call, 0 violations, exit 0. Diagnosed with 3 more single calls that logged only the attempt outcome and the provider's error text, with the key redacted: OpenRouter returned HTTP 400 because every provider (Google AI Studio, Google, Anthropic, Bedrock, Azure, Claude Platform on AWS) rejected U4's Interpretation structured-output schema as too complex. This is a U4 gateway issue (U4's live OpenRouter check was still pending), not a U8 defect. Stopped before any fix, because the fix belongs in U4 (owner Sai Vamsi Allada), and asked the user how to proceed. Key check: the key value is in no report, log or output."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; blocked on U4
+
+---
+
+## U8 Benchmark - Code Generation Q5 (U4 schema fix)
+**Timestamp**: 2026-12-15T06:11:29Z
+**User Input**: "Fix in U4, own commit (Recommended)" then, asked for the reason (Rule 3): "This bug breaks every real model call, including the demo, so it has to be fixed now. Simplifying only what we send to providers, while still validating every reply locally against the full model, keeps the rules just as strict. One separate commit for Sai to review, like I-U4-1, avoids waiting on another PR."
+**AI Response**: "Recorded Q5 A with the reason. Will change U4's OpenRouterGateway to send providers a simplified JSON schema (same structure; constraint keywords and titles removed) while validating replies against the full Pydantic model, as a separate commit (I-U4-2) for Sai Vamsi Allada to review, then rerun the 6 live runs."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13
+
+---
+
+## U8 Benchmark - I-U4-2 provider schema (Rule 2)
+**Timestamp**: 2026-12-15T06:14:59Z
+**AI Response**: "Implemented I-U4-2 in packages/coursefit-recommend (Q5 A). OpenRouterGateway sends provider_schema(schema): the same structure, every field required, with titles, defaults and length, count, pattern, format and range keywords removed. Replies are still validated against the full Pydantic model. Stripping the keywords alone fixed Gemini (live S2: results in 3.2 s, $0.0019). Anthropic also needed every field required (its cap on optional fields). After that, Sonnet's interpret and expand_terms succeeded, and its rank call timed out twice at U4's 20 s attempt limit. That is a real latency result for the benchmark, so U4's budget was not changed. Added 6 U4 tests. Updated U4 logical-components.md, the U4 README, the U4 code summary and component-methods.md. Rule 1: no requirement or story impact (FR-8 and FR-9 don't specify the schema form)."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13; I-U4-2 commit for Sai's review
+
+---
+
+## U8 Benchmark - Step 13 live run complete
+**Timestamp**: 2026-12-15T06:18:55Z
+**AI Response**: "Reran the live benchmark after I-U4-2. Exit 0, zero violations, both models ran, so the unit's Done when is met. Gemini 3.1 Flash Lite: 3/3 results, median shortlist 5.4 s, $0.0207. Claude Sonnet 4.6: S2 results in 42.5 s; S1 failed when rank timed out at U4's 20 s attempt limit; S7 hit the 10-call cap with repeated requirement questions the profile can't answer. Expected hits 0 for both models. Verified the key is in no results file. Force-added benchmark/results/2026-12-15T06-15-04Z/ (NFR-U8-D1). The first, all-failed report stays git-ignored."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation Step 13 complete
+
+---
+
+## U8 Benchmark - Code Generation complete, approval prompt
+**Timestamp**: 2026-12-15T06:24:59Z
+**AI Response**: "Step 14: merged origin/master into u8-benchmark (PR #18 had merged; conflicts in aidlc-state.md and audit.md resolved by keeping both histories) and reverified: lock, ruff, format, strict mypy (219 files), pip-audit clean, 1029 tests passed. Wrote u8-benchmark/code/code-summary.md with extension compliance (Security Baseline 03, 05, 10, 11, 12, 15 compliant, others N/A; PBT-02, 03, 07, 08, 09 covered; Resiliency disabled). Rule 1: proposed ticking all four US-7.6 criteria in stories.md, without editing. Pushed u8-benchmark and opened the PR to master. Presented the Code Generation completion message and asked for approval."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation; awaiting approval
+
+---
+
+## U8 Benchmark - PR opened
+**Timestamp**: 2026-12-15T06:25:19Z
+**AI Response**: "Opened PR #19 (u8-benchmark to master): https://github.com/coursefit/coursefit/pull/19. Sai Vamsi Allada reviews the I-U4-2 commit."
+**Context**: CONSTRUCTION - U8 Benchmark, Code Generation; awaiting approval
+
+---
+
+## U8 Benchmark - Code Generation approval
+**Timestamp**: 2026-12-15T06:32:23Z
+**User Input**: "Yes, tick the four US-7.6 criteria in stories.md, since the live run proves each one. Approve Code Generation: the code matches the plan, CI is green on PR #19, and the U4 schema fix is isolated for Sai's review. Gemini Flash Lite is our demo model, based on this report. Do NOT start Build & Test; it runs once for the whole team after U6. Commit and push, then stop."
+**AI Response**: "Confirmed CI passes on PR #19. Ticked the four US-7.6 criteria in stories.md with a note citing the committed report (Rule 1, approved). Recorded the Code Generation approval and its reason in the plan, and marked U8 CG [x] in aidlc-state.md. Recorded the demo model decision, google/gemini-3.1-flash-lite, in the state, the plan and the code summary. Did not start Build and Test. Committed and pushed to u8-benchmark, then stopped."
+**Context**: CONSTRUCTION - U8 Benchmark complete (NFR-D and ID skipped); Build and Test waits for the whole team after U6
+
+---
+
 ## U6 MCP Server - NFR Requirements start
 **Timestamp**: 2026-12-15T03:35:09Z
 **User Input**: "Go to aidlc-docs/aidlc-state.md, find U6 MCP Server, and start its first stage for my part (tools and handler). Work on the u6-mcp-server branch, which is based on u5-planning; PR #18 will merge into master soon. Aditya owns the infrastructure and the Infrastructure Design stage. The U5 wiring is in packages/coursefit-planning/README.md."
@@ -1914,5 +2180,7 @@ Batch 2: Q5: \"Two separate connections reproduce what actually happens with two
 **User Input**: "Yes, change NFR-2.5 to \"limited before parsing, in the MCP server's request gate\", since that's how it actually works. Continue to Next Stage: the NFR design matches our Q1–Q5 answers. Commit and push everything to u6-mcp-server, then stop. Aditya will run Infrastructure Design next in his own session."
 **AI Response**: "Rule 1 edit approved and applied: requirements.md NFR-2.5 now reads 'Request body size is limited before parsing, in the MCP server's request gate.' Recorded approval in the plan file and marked U6 NFR-D [x] in aidlc-state.md; ID is next for Aditya in his own session. Committed and pushed to u6-mcp-server, then stopped."
 **Context**: CONSTRUCTION - U6 MCP Server, NFR Design approved; next stage Infrastructure Design (Aditya)
+
+---
 
 ---
