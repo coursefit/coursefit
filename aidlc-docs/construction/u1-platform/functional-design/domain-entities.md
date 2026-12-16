@@ -102,6 +102,7 @@ One JSON object per line. Only the allow-listed fields below can appear (Q14, BR
 | `term`, `outcome`, `reason`, `subject` | `SP27`; `swapped` / `failed_kept_previous` / `already_running`; a short snake_case code; a roster subject code such as `INFO` | Added in U2 C5 Code Generation (2026-12-14) for roster refresh and cache events (NFR-C5-M1 to M4). Public codes only. |
 | `snapshot_id`, `course_count`, `subject_count`, `failed_count`, `skipped_count`, `carried_count`, `request_count` | `int` | Counts only. Added in U2 C5 Code Generation (2026-12-14). |
 | `rules_sha256` | `sha256:` plus 64 lowercase hex characters | The SHA-256 of the rule file's bytes, so a deploy can be traced to a rule file version. Added in U2 C4 Code Generation (2026-12-14, C4-NFR-O1). |
+| `http_method`, `http_path`, `http_status`, `mcp_method`, `sdk_logger` | `GET`/`POST`/`DELETE`/`OPTIONS`/`other`; `/mcp` or `other`; an integer 100–599; `initialize`/`notifications/initialized`/`tools/list`/`tools/call`/`ping`/`other`; a logger name matching `^mcp(\.[a-z_]+)*$` | Added in U6 Code Generation (2026-12-16, I-U1-1) for the `http_request` access-log event and the `sdk_log` bridge. Fixed sets only: no paths, query strings, headers or bodies. |
 | `model_id` | `str`, up to 100 characters | |
 | `model_task`, `model_outcome` | Fixed U4 task and attempt outcome values | Model attempt events |
 | `input_tokens`, `output_tokens` | Nonnegative integers | Included when reported by the provider |

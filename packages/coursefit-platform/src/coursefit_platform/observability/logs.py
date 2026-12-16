@@ -92,6 +92,12 @@ def _number(value: object) -> float | int | None:
     return value
 
 
+def _http_status(value: object) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int) or not 100 <= value <= 599:
+        return None
+    return value
+
+
 def _flag(value: object) -> bool | None:
     return value if isinstance(value, bool) else None
 
@@ -151,6 +157,16 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
     "skipped_count": _count,
     "carried_count": _count,
     "request_count": _count,
+    # U6 MCP server access log and SDK log bridge (I-U1-1, U6 NFR Design P5): fixed sets only.
+    "http_method": _member(frozenset({"GET", "POST", "DELETE", "OPTIONS", "other"})),
+    "http_path": _member(frozenset({"/mcp", "other"})),
+    "http_status": _http_status,
+    "mcp_method": _member(
+        frozenset(
+            {"initialize", "notifications/initialized", "tools/list", "tools/call", "ping", "other"}
+        )
+    ),
+    "sdk_logger": _matching(re.compile(r"^mcp(\.[a-z_]+)*$")),
 }
 """The allow-listed caller fields and their checks (domain-entities.md, LogEvent).
 
@@ -161,6 +177,8 @@ FIELD_VALIDATORS: Final[Mapping[str, Callable[[object], object | None]]] = {
 in U2 C4 Code Generation for the ``catalog_rules_loaded`` event (C4-NFR-O1). ``term``,
 ``outcome``, ``reason`` (a short snake_case code), ``subject`` (a public roster subject code),
 and the roster counts were added in U2 C5 Code Generation (NFR-C5-M1 to M4).
+``http_method``, ``http_path``, ``http_status``, ``mcp_method``, and ``sdk_logger`` were added in
+U6 Code Generation (I-U1-1) for the ``http_request`` and ``sdk_log`` events.
 """
 
 _FIELDS_ATTR = "coursefit_fields"

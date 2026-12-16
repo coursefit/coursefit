@@ -377,3 +377,43 @@ def test_configure_metrics_routes_discards_and_restores(
     emit_metric("auth_failure", 1)
     assert len(_stdout_lines(elsewhere.getvalue())) == 1
     assert len(_stdout_lines(capsys.readouterr().out)) == 1
+
+
+# ------------------------------------------------------------------ U6 access log (I-U1-1)
+def test_u6_http_fields_pass_when_valid() -> None:
+    with captured_logs() as logs:
+        get_logger("coursefit.server").info(
+            "http_request",
+            http_method="POST",
+            http_path="/mcp",
+            http_status=200,
+            mcp_method="tools/call",
+        )
+        get_logger("coursefit.server").warning("sdk_log", sdk_logger="mcp.server.streamable_http")
+    first, second = logs.lines
+    assert first["http_method"] == "POST" and first["http_path"] == "/mcp"
+    assert first["http_status"] == 200 and first["mcp_method"] == "tools/call"
+    assert second["sdk_logger"] == "mcp.server.streamable_http"
+    assert "dropped_fields" not in first and "dropped_fields" not in second
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("http_method", "PATCH"),
+        ("http_path", "/mcp?key=secret"),
+        ("http_status", 99),
+        ("http_status", 600),
+        ("http_status", True),
+        ("http_status", "200"),
+        ("mcp_method", "tools/secret"),
+        ("sdk_logger", "httpx"),
+        ("sdk_logger", "mcp.server Bearer abc"),
+    ],
+)
+def test_u6_http_fields_dropped_when_invalid(field: str, value: object) -> None:
+    with captured_logs() as logs:
+        get_logger("coursefit.server").info("http_request", **{field: value})
+    [line] = logs.lines
+    assert field not in line
+    assert line["dropped_fields"] == [field]
