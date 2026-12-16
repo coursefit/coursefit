@@ -152,7 +152,7 @@ class HttpGate:
             client_token = CLIENT_ID.set(client_id)
             request_token = REQUEST_ID.set(request_id)
             try:
-                await self._app(scope, _replay(body), tracked_send)
+                await self._app(scope, _replay(body), _generic_errors(tracked_send))
             finally:
                 CLIENT_ID.reset(client_token)
                 REQUEST_ID.reset(request_token)
@@ -216,6 +216,39 @@ class HttpGate:
             headers.append((b"www-authenticate", b"Bearer"))
         await send({"type": "http.response.start", "status": status, "headers": headers})
         await send({"type": "http.response.body", "body": body})
+
+
+GENERIC_SDK_ERROR: Final = _jsonrpc_error(-32600, "Invalid request.")
+
+
+def _generic_errors(send: Send) -> Send:
+    """Replace the body of any SDK error response (status >= 400) with a generic JSON-RPC
+    error. The SDK's own 400 bodies quote Pydantic text and the rejected input value, which
+    must never be echoed (NFR-U6-S6, P6; found by P-U6-1 in Code Generation)."""
+    rewriting = False
+
+    async def wrapped(message: Message) -> None:
+        nonlocal rewriting
+        if message["type"] == "http.response.start" and int(message["status"]) >= 400:
+            rewriting = True
+            headers = [
+                (k, v)
+                for k, v in message.get("headers", [])
+                if k.lower() not in (b"content-length", b"content-type")
+            ]
+            headers += [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(GENERIC_SDK_ERROR)).encode()),
+            ]
+            await send({**message, "headers": headers})
+            return
+        if rewriting and message["type"] == "http.response.body":
+            if not message.get("more_body", False):
+                await send({"type": "http.response.body", "body": GENERIC_SDK_ERROR})
+            return
+        await send(message)
+
+    return wrapped
 
 
 def _replay(body: bytes) -> Receive:

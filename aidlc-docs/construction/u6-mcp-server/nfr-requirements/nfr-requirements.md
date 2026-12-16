@@ -78,7 +78,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
 ## 8. Handoffs
 
 - **To Aditya (Infrastructure Design):**
-  - MCP Lambda timeout of **90 s** (Q2).
+  - MCP Lambda timeout of **90 s** (Q2). *Changed in U6 Code Generation (2026-12-16, CG Q1 A) to **75 s**, matching the infrastructure in PR #20. Still above the 55 s tool deadline and the 60 s end-to-end target.*
   - The Function URL in BUFFERED mode with auth type NONE, since auth is in code (AD-1).
   - Three job entry points plus the MCP handler in the same bundle. The handler names are fixed in NFR Design.
   - Log retention of at least 90 days for the access log (NFR-2.7).

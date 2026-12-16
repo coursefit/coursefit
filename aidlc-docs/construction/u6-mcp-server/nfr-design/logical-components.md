@@ -24,10 +24,10 @@ No queue, cache or circuit breaker is added. The only caches are C5's roster cac
 
 | Lambda | Handler | Timeout | Reserved concurrency |
 |---|---|---|---|
-| MCP (Function URL, BUFFERED, auth NONE) | `coursefit_server.lambda_handler.handler` | 90 s (NFR-R Q2) | 10 (U1-NFR-L2) |
-| Roster refresh (EventBridge, daily) | `coursefit_server.jobs.roster_refresh_handler` | 15 min (U1-NFR-T9) | 1 |
-| Plan cleanup (EventBridge, daily) | `coursefit_server.jobs.plan_cleanup_handler` | Infrastructure Design decides; above the 30 s statement limit (U1-NFR-T8) | 1 |
-| Migrate (deploy step) | `coursefit_server.jobs.migrate_handler` | Infrastructure Design decides | 1 |
+| MCP (Function URL, BUFFERED, auth NONE) | `coursefit_server.lambda_handler.handler` | 75 s (U6 CG Q1, matching PR #20; was 90 s in NFR-R Q2) | 10 (U1-NFR-L2) |
+| Roster refresh (EventBridge, daily) | `coursefit_server.jobs.roster_refresh_handler` | 600 s (C5 NFR, PR #20; replaces the 15 min estimate) | 1 |
+| Plan cleanup (EventBridge, daily) | `coursefit_server.jobs.plan_cleanup_handler` | 60 s (PR #20) | 1 |
+| Migrate (deploy step) | `coursefit_server.jobs.migrate_handler` | 300 s (PR #20) | 1 |
 
 ## 3. Environment variables (proposed; confirmed in Infrastructure Design)
 
@@ -58,3 +58,17 @@ No queue, cache or circuit breaker is added. The only caches are C5's roster cac
 - Runtime: `mcp` (2.3.x), plus the workspace packages.
 - Local-only group: `uvicorn`, pinned to the locked version (NFR Design Q5).
 - Tests: existing workspace tools. `httpx2` comes with `mcp`.
+
+## 6. Code Generation decisions (2026-12-16, Team Standing Rule 2)
+
+Recorded by Aryan Patel, driver of U6 tools and handler Code Generation. Plan: `plans/u6-mcp-server-tools-code-generation-plan.md`.
+
+1. **Timeouts (CG Q1 A).** MCP 75 s, matching PR #20. The tool deadline stays `monotonic() + 55`.
+2. **OpenRouter secret format (CG Q2 A).** A plain key or `{"api_key": "..."}`. A bad value fails startup naming the variable only.
+3. **Fallback model (CG Q3 A).** None unless `COURSEFIT_FALLBACK_MODEL` is set.
+4. **List results are wrapped as `{"items": [...]}`.** MCP's `structuredContent` must be an object, so tools whose U0 result is a list (`list_requirements`, `list_plans`) return `{"items": [...]}`. `list_section_options` returns U3's `FeasibleSet` as `{"combinations": [...], "total": n}`. The text item holds the same JSON.
+5. **SDK error bodies are made generic.** The SDK's own 400 responses quote Pydantic text and the rejected input value. `HttpGate` replaces the body of any SDK error response (status 400 or higher) with `{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request."}}`, keeping the status. Property test P-U6-1 found this.
+6. **Request context.** `HttpGate` passes the client ID and request ID to the dispatcher through context variables. The SDK runs the tool handler in the request's context; a prototype on `mcp` 2.3.0 confirmed this.
+7. **`coursefit-server init-local`.** Local mode needs U1's roles and migrations, and U1's own command reads AWS secrets only. `init-local` runs U1's `bootstrap` and `run_migrations` on a loopback Postgres. It takes the app password from `COURSEFIT_LOCAL_APP_PASSWORD`, uses a random migrator password once, and prints no secret.
+8. **The Lambda adapter calls `begin_invocation()` itself.** On Lambda the gate doesn't repeat it. In local mode the gate calls it for each request.
+9. **Unknown tool names** return `invalid_input` ("Unknown tool.") through the error boundary.

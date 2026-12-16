@@ -2214,3 +2214,45 @@ Approve the plan: it covers every NFR design decision and Aditya's handler contr
 **Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 approved
 
 ---
+
+## U6 MCP Server - User Messages During Code Generation
+**Timestamp**: 2026-12-16T20:30:00Z
+**User Input**: "anything else would be required form me before the pr for this part as part of ai dlc?" / "i wont be able to look at this so once code is finhsed put up the pr, ask review from aditya and ask him to try and run it locally with his openrouter key"
+**AI Response**: Listed what AI-DLC still needs before the PR:
+- the Code Generation completion approval (letter plus reason) after the code is read and run;
+- a local run with a real OpenRouter key;
+- answers to any Rule 1 prompt;
+- awareness of the Rule 2 decisions;
+- agreement to open the PR.
+
+The user delegated: open the PR when the code is finished, request Aditya's review, and ask him to run it locally with his OpenRouter key. The Code Generation approval is therefore recorded as pending; Aditya's local run is the "run before approving" check.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 2
+
+---
+
+## U6 MCP Server - Code Generation Part 2 Complete (approval pending)
+**Timestamp**: 2026-12-16T23:55:00Z
+**User Input**: (none; executing the approved plan, Steps 1-17)
+**AI Response**: All 17 steps are done on u6-mcp-server.
+- Added the apps/mcp-server workspace member (mcp 2.3.0; local-only uvicorn).
+- I-U1-1 log fields are in their own commit, for Saksham.
+- Built the server: settings, the 12-tool registry, the dispatcher (P1 chain, field-path-only validation, 55 s deadline), HttpGate (256 KB, Bearer, access log), app and runtime (stateless JSON Streamable HTTP, one loop, keeper task, lazy services), `coursefit-server local` and `init-local`, the Function URL adapter, and the roster, cleanup and migrate jobs (AdvisoryLock, remaining-time deadline).
+- Tests: 37 U6 tests (tools through the SDK client, gate and adapter, jobs, Postgres demo flow, P-U6-1, P-U6-2, speed).
+
+Verification:
+- Lock, ruff and format: clean.
+- Strict mypy: 241 files clean.
+- pip-audit: no known vulnerabilities.
+- Whole workspace with Postgres (ci profile, factor 2): 1,076 passed.
+- Local smoke test against the real SP27 roster: 4,606 courses loaded with 174 requests; 12 tools over real HTTP; 401 without a key; model_unavailable with a dummy OpenRouter key; logs hold no key or student text.
+
+Rule 2 decisions are recorded in u6-mcp-server/nfr-design/logical-components.md §6 and in component-methods.md C1 and C12; U6 NFR Requirements and the U5 README are updated for the 75 s timeout. The SDK's 400 bodies echoed input values; this was found by P-U6-1 and fixed in HttpGate.
+
+Rule 1: no requirement or story impact.
+
+Not done, recorded in tools-code-summary.md: a real model call and desktop host checks (they need a key; assigned to Aditya's local run), S1-S10 through MCP (one flow, plus U5's service-level S1-S10), the per-tool speed test, and the migrate success path on Postgres.
+
+The Code Generation approval is pending: per the user's instruction, opening the PR with Aditya as reviewer and asking him to run it locally with his OpenRouter key.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 2 complete (approval pending)
+
+---

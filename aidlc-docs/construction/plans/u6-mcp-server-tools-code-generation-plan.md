@@ -106,20 +106,20 @@ X) Other (describe after the [Answer]: tag below)
   
   Jobs with fakes, and the roster job's lock and deadline.
 - [x] **Step 13: S1–S10 through MCP on Postgres** (`tests/u6_db.py`, the U5 pattern).
-- [ ] **Step 14: Properties and speed.**
+- [x] **Step 14: Properties and speed.**
   - P-U6-1: `HttpGate` with generated bodies.
   - P-U6-2: cross-client `not_found` on Postgres.
   - Speed: p95 ≤ 50 ms × `COURSEFIT_PERF_FACTOR` over 200 warm calls per tool.
-- [ ] **Step 15: Verify and smoke test.**
+- [x] **Step 15: Verify and smoke test.**
   - `uv lock --check`, ruff, format, strict mypy (CI list plus U6), pytest in both profiles with Docker, pip-audit.
   - Run `coursefit-server local` against a local Postgres with the real roster and an MCP client: initialize, `tools/list`, `start_plan`, `say`.
-- [ ] **Step 16: Documentation (Rule 2).**
+- [x] **Step 16: Documentation (Rule 2).**
   - `apps/mcp-server/README.md`: local run, connecting Claude Desktop or Claude Code, variables, getting an OpenRouter key; no real keys.
   - `aidlc-docs/construction/u6-mcp-server/code/code-summary.md`.
   - `component-methods.md` C1 and C12 if anything changes.
   - U6 NFR docs updated for Questions 1–3.
   - Rule 1 check.
-- [ ] **Step 17: State, audit, push, present.** Update the U6 line in `aidlc-state.md`, log in `audit.md`, commit and push, present the completion message. Ask before opening a PR.
+- [x] **Step 17: State, audit, push, present.** Update the U6 line in `aidlc-state.md`, log in `audit.md`, commit and push, present the completion message. Ask before opening a PR.
 
 ## Story traceability
 

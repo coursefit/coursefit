@@ -47,6 +47,12 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 > - Results and `ToolError`s are both returned as `CallToolResult`, with the JSON in `structuredContent` and in one text item. `isError` is true for a `ToolError`.
 > - Model-backed tools pass `deadline = monotonic() + 55`.
 
+> **Update (U6 Code Generation, 2026-12-16):** implemented in `apps/mcp-server` (`coursefit_server`).
+> - Tools whose result is a list return `{"items": [...]}`, because MCP's `structuredContent` must be an object.
+> - `list_section_options` returns `{"combinations": [...], "total": n}`.
+> - The body of an SDK error response is replaced with a generic JSON-RPC error.
+> - Details: `aidlc-docs/construction/u6-mcp-server/nfr-design/logical-components.md` §6.
+
 ---
 
 ## Platform and shared database (U1)
@@ -288,6 +294,13 @@ def migrate_handler(event, context) -> dict                                     
 ```
 
 > **Update (U6 NFR Design, 2026-12-15):** the three handlers live in `coursefit_server.jobs` and share the MCP Lambda bundle. Each one keeps one event loop per instance, calls `begin_invocation()` first, and on failure re-raises a generic `RuntimeError("job failed")` after logging the exception type only.
+
+> **Update (U6 Code Generation, 2026-12-16):** the entry points and events match the infrastructure handoff (PR #20):
+> - roster refresh: `{"term": "SP27"}` → numeric counts, with `AdvisoryLock(db)` and a deadline of the remaining time minus 10 s;
+> - plan cleanup: `{}` → `{"deleted": n}` (plans idle 30 days);
+> - migrate: `{}` → `{"applied": [...]}`.
+>
+> Timeouts: 600 s, 60 s and 300 s.
 
 > **Update (U1 NFR Requirements, 2026-12-12):** `migrate_handler` runs as its own deploy step, with the migrator role, before new code takes traffic (U1-NFR-M1). Job handlers open database sessions with explicit, longer timeouts than the request path (U1-NFR-T7).
 
