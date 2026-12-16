@@ -1,6 +1,6 @@
 # U6 Infrastructure Design plan
 
-[Logical components](../u6-mcp-server/nfr-design/logical-components.md) · [Design patterns](../u6-mcp-server/nfr-design/nfr-design-patterns.md) · [Database handoff](../u1-platform/nfr-requirements/database-handoff.md)
+[Logical components](../u6-mcp-server/infra/nfr-design/logical-components.md) · [Design patterns](../u6-mcp-server/infra/nfr-design/nfr-design-patterns.md) · [Database handoff](../u1-platform/nfr-requirements/database-handoff.md)
 
 ## Progress
 

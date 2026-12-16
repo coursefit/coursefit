@@ -1,6 +1,6 @@
 # U6 infrastructure — local implementation checkpoint
 
-Branch u6-infrastructure, December 16, 2026. [Plan](../../plans/u6-mcp-server-code-generation-plan.md) · [Operator runbook](runbook.md) · [Desktop test matrix](../nfr-design/logical-components.md)
+Branch u6-infrastructure, December 16, 2026. [Plan](../../plans/u6-mcp-server-code-generation-plan.md) · [Operator runbook](runbook.md) · [Desktop test matrix](../infra/nfr-design/logical-components.md)
 
 ## Delivered
 

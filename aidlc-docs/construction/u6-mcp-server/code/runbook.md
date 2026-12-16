@@ -41,7 +41,7 @@ COURSEFIT_SEED_VERIFIED=yes infra/demo.sh activate
 infra/demo.sh verify
 ```
 
-5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Store sanitized evidence for both desktop clients. The CLI cannot certify live user workflows.
+5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../infra/nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Store sanitized evidence for both desktop clients. The CLI cannot certify live user workflows.
 
 ## Temporary supervised AWS mode
 

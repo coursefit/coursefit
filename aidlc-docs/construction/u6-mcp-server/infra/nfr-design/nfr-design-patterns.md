@@ -1,6 +1,6 @@
 # U6 NFR design patterns
 
-[Approved requirements](../nfr-requirements/nfr-requirements.md) · [Decisions Q1–Q4](../../plans/u6-mcp-server-nfr-design-plan.md) · [Component boundaries and evidence](logical-components.md)
+[Approved requirements](../nfr-requirements/nfr-requirements.md) · [Decisions Q1–Q4](../../../plans/u6-mcp-server-infra-nfr-design-plan.md) · [Component boundaries and evidence](logical-components.md)
 
 ## Warm execution and isolation (Q1, U6-P1)
 

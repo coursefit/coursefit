@@ -1,6 +1,6 @@
 # U6 MCP Server — Non-functional requirements
 
-Approved 2026-12-16. These are acceptance criteria, not live test results. See the [decision record](../../plans/u6-mcp-server-nfr-requirements-plan.md) and [database handoff](../../u1-platform/nfr-requirements/database-handoff.md). Aditya owns infrastructure, packaging, deployment and R2. Uday owns tools, handlers, jobs and integration tests.
+Approved 2026-12-16. These are acceptance criteria, not live test results. See the [decision record](../../../plans/u6-mcp-server-infra-nfr-requirements-plan.md) and [database handoff](../../../u1-platform/nfr-requirements/database-handoff.md). Aditya owns infrastructure, packaging, deployment and R2. Uday owns tools, handlers, jobs and integration tests.
 
 ## Request path and capacity
 
@@ -41,4 +41,4 @@ Use U1's fixed windows of 60 calls per client per minute, including at most 10 m
 
 ## U6-P1 and U6-O1 temporary AWS exception — 2026-12-16
 
-[Decision A](../../plans/u6-demo-concurrency-proposal.md) permits supervised AWS demos without reservations across all five functions while regional capacity is inadequate. Default reservations, normal load targets and the 60-second end-to-end requirement remain. The 14-slot estimate and guaranteed isolation do not apply during the exception. No local substitute, warmers, database pooling changes or relaxation of rate limits. Live desktop acceptance remains required.
+[Decision A](../../../plans/u6-demo-concurrency-proposal.md) permits supervised AWS demos without reservations across all five functions while regional capacity is inadequate. Default reservations, normal load targets and the 60-second end-to-end requirement remain. The 14-slot estimate and guaranteed isolation do not apply during the exception. No local substitute, warmers, database pooling changes or relaxation of rate limits. Live desktop acceptance remains required.

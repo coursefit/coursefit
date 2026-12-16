@@ -10,7 +10,7 @@ Aditya owns AWS, the bundle, deployment and the R2 spike. Uday owns tools, handl
 - [x] Validate answers and reasons. Resolve conflicts with the owners.
 - [x] Specify load, latency, availability and cost targets and verification methods.
 - [x] Specify security, alerting, job failure behavior, host compatibility and bundle checks.
-- [x] Write nfr-requirements.md and tech-stack-decisions.md under construction/u6-mcp-server/nfr-requirements/. Include Security Baseline coverage and Hypothesis (PBT-09) for applicable pure functions and serialization (PBT-02, 03, 07, 08).
+- [x] Write nfr-requirements.md and tech-stack-decisions.md under construction/u6-mcp-server/infra/nfr-requirements/. Include Security Baseline coverage and Hypothesis (PBT-09) for applicable pure functions and serialization (PBT-02, 03, 07, 08).
 - [x] Check requirements and story impact. R2 updated with approval. Shared host wording follow-up in the NFR Design plan.
 - [x] Obtain explicit stage approval and update U6 state before NFR Design.
 

@@ -1,6 +1,6 @@
 # U6 logical components and verification
 
-[Design patterns](nfr-design-patterns.md) · [Existing contracts](../../../inception/application-design/component-methods.md)
+[Design patterns](nfr-design-patterns.md) · [Existing contracts](../../../../inception/application-design/component-methods.md)
 
 ## Request and job boundaries
 
