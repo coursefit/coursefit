@@ -2385,3 +2385,21 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — temporary concurrency evaluation
+**Timestamp**: 2026-12-16T22:15:05Z
+**User Input**: "The AWS Lambda concurrency quota increase to 1,000 is still pending. Do not submit another request.
+
+Evaluate a temporary demo deployment mode that conditionally omits reserved concurrency if the quota remains insufficient. Assess the implications for database connections, scheduled jobs, rate limiting, and concurrent requests. Preserve the existing reserved concurrency configuration as the preferred deployment mode once approved.
+
+Do not introduce Lambda warmers as a workaround, since they address cold starts rather than concurrency limits.
+
+Recommend the simplest viable fallback with minimal architectural changes. Identify any affected AIDLC decisions and documentation, and present the recommendation for approval before implementing it.
+
+Also review whether any remaining infrastructure preparation, validation, or integration testing can be completed independently of Uday's implementation. Provide a concise handoff checklist covering exactly what is required from Uday, including the timeout discrepancies.
+
+Keep integration and live verification pending until their dependencies are available. Do not provision AWS resources yet."
+**AI Response**: "Reviewed safety tradeoffs and prepared construction/plans/u6-demo-concurrency-proposal.md with Uday handoff. 13 targeted tests passed. Existing preflight rejected simulated 50 and 113 and accepted 114. A — approve explicit supervised fallback implementation, B — keep reserved-only, C — request changes. Include a reason."
+**Context**: Proposal only, awaiting approval. No changes to implementation, requirements, stories, active decisions, AWS or integration status. Security and partial PBT retained. Resiliency disabled and skipped.
+
+---
