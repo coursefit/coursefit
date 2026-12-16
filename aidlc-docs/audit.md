@@ -2198,3 +2198,19 @@ Asking for answers with reasons, then plan approval.
 **Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 (plan awaiting answers)
 
 ---
+
+## U6 MCP Server - Code Generation Plan Answers and Approval
+**Timestamp**: 2026-12-16T19:20:00Z
+**User Input**: "Q1 A: 75 s, to match Aditya's infrastructure in PR [#20](https://github.com/coursefit/coursefit/pull/20). It's still well above the 55 s tool deadline and the 60 s end-to-end target, and it avoids changing the template on deadline day.
+
+Q2 A: Accept a plain string or {"api_key": "..."}, so a formatting mismatch between Sai and Aditya can't break startup. A bad value still fails fast without printing the key.
+
+Q3 A: Primary only until Sai picks a fallback. U4 already supports no fallback, and Sonnet timed out in the benchmark, so defaulting to it would be a bad choice.
+
+Q4 A: Demo path first, because the deadline is tonight and the demo is 30% of the grade. Anything left unfinished gets recorded honestly in the code summary.
+
+Approve the plan: it covers every NFR design decision and Aditya's handler contracts, and the code goes in apps/mcp-server."
+**AI Response**: Recorded Q1-Q4 as A with the user's reasons and the plan approval in the plan file. Starting Part 2 at Step 1.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 approved
+
+---

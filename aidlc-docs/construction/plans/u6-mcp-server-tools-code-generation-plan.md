@@ -32,28 +32,31 @@ A) 75 s, as in the infrastructure. The tool deadline stays `monotonic() + 55`, a
 B) 90 s, and ask Aditya to change the template.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: 75 s, to match Aditya's infrastructure in PR #20. It's still well above the 55 s tool deadline and the 60 s end-to-end target, and it avoids changing the template on deadline day.
 
 ### Question 2: OpenRouter secret format in Secrets Manager
 A) Accept either a plain string or JSON `{"api_key": "..."}`, and send the format to Sai and Aditya. A wrong or empty value fails startup with a message naming the variable, never the value.
 B) JSON `{"api_key": "..."}` only.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: Accept a plain string or {"api_key": "..."}, so a formatting mismatch between Sai and Aditya can't break startup. A bad value still fails fast without printing the key.
 
 ### Question 3: Fallback model when `COURSEFIT_FALLBACK_MODEL` is unset
 A) No fallback: primary only. U4 already supports `fallback_model=None`. Sai sets the variable once he picks the model, with no code change.
 B) Default to `anthropic/claude-sonnet-4.6`.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: Primary only until Sai picks a fallback. U4 already supports no fallback, and Sonnet timed out in the benchmark, so defaulting to it would be a bad choice.
 
 ### Question 4: Order of work, with the deadline tonight
 A) Build the demo path first, local mode included, so the product runs end to end as early as possible. Then the Lambda adapter and jobs, then the rest of the approved test design (properties and speed). If anything is unfinished at the deadline, the code summary says so plainly.
 B) Follow the design's component order strictly.
 X) Other (describe after the [Answer]: tag below)
 
-[Answer]:
+[Answer]: A: Demo path first, because the deadline is tonight and the demo is 30% of the grade. Anything left unfinished gets recorded honestly in the code summary.
+
+## Approval
+[Answer]: Approved 2026-12-16: "it covers every NFR design decision and Aditya's handler contracts, and the code goes in apps/mcp-server."
 
 ## Steps
 
