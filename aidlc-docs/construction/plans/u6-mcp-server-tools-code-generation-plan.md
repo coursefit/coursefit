@@ -97,7 +97,7 @@ X) Other (describe after the [Answer]: tag below)
   - `plan_cleanup_handler`: `delete_idle(30 days)`.
   - `migrate_handler`: migrator profile, `run_migrations`.
   - Each with a generic `RuntimeError("job failed")` on failure (P8).
-- [ ] **Step 12: Handler and job tests.** Synthetic Function URL events:
+- [x] **Step 12: Handler and job tests.** Synthetic Function URL events:
   - no key, a bad key, a blocked address;
   - 256 KB + 1, and the largest valid `set_busy_blocks`;
   - malformed JSON, base64 body;
@@ -105,7 +105,7 @@ X) Other (describe after the [Answer]: tag below)
   - log redaction.
   
   Jobs with fakes, and the roster job's lock and deadline.
-- [ ] **Step 13: S1–S10 through MCP on Postgres** (`tests/u6_db.py`, the U5 pattern).
+- [x] **Step 13: S1–S10 through MCP on Postgres** (`tests/u6_db.py`, the U5 pattern).
 - [ ] **Step 14: Properties and speed.**
   - P-U6-1: `HttpGate` with generated bodies.
   - P-U6-2: cross-client `not_found` on Postgres.

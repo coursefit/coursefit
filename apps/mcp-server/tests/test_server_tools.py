@@ -104,9 +104,7 @@ async def test_say_select_remove_through_mcp() -> None:
         [rec] = second["recommendations"]
         assert rec["course_id"] == INFO_2955
         options = ok(
-            await s.call_tool(
-                "list_section_options", {"plan_id": plan_id, "course_id": INFO_2955}
-            )
+            await s.call_tool("list_section_options", {"plan_id": plan_id, "course_id": INFO_2955})
         )
         assert options["total"] >= 1
         combo = rec["recommended_combination"]["id"]
@@ -161,7 +159,7 @@ async def test_other_clients_plan_is_not_found(tool: str) -> None:
 async def test_validation_names_fields_never_values() -> None:
     h = in_memory_harness()
     await h.runtime.start()
-    secret_text = "my-private-note-XYZ"
+    secret_text = "my-private-note-XYZ"  # noqa: S105 - test text, not a secret
     async with h.session() as s:
         result = await s.call_tool(
             "start_plan", {"term": secret_text, "target_credits": secret_text, "extra": secret_text}

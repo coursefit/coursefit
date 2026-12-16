@@ -12,6 +12,7 @@ from coursefit_cornell.roster import (
     RosterClient,
     RosterRefresher,
 )
+from coursefit_cornell.roster.refresher import RosterSource
 from coursefit_platform import Platform
 from coursefit_platform.db.database import Database
 from coursefit_platform.db.migrate import run_migrations
@@ -77,18 +78,24 @@ async def refresh_roster(
     term: str,
     deadline: timedelta,
     *,
-    client: RosterClient | None = None,
+    source: RosterSource | None = None,
 ) -> dict[str, int]:
-    """C5 with the advisory lock on this job's connection (PR #20 review, C5 NFR Design)."""
+    """C5 with the advisory lock on this job's connection (PR #20 review, C5 NFR Design).
+
+    ``source`` is for tests; by default a new ``RosterClient`` (1 request/s), closed after.
+    """
     await db.ensure_ready()
-    roster_client = client or RosterClient()
+    created = RosterClient() if source is None else None
     try:
         refresher = RosterRefresher(
-            roster_client, PostgresRosterRepository(db), lock=AdvisoryLock(db)
+            created or source,  # type: ignore[arg-type]
+            PostgresRosterRepository(db),
+            lock=AdvisoryLock(db),
         )
         report = await refresher.refresh(term, deadline=deadline)  # type: ignore[arg-type]
     finally:
-        await roster_client.aclose()
+        if created is not None:
+            await created.aclose()
     return report_counts(report)
 
 

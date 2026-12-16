@@ -89,6 +89,7 @@ def in_memory_harness(
     *,
     courses: Sequence[Course] = COURSES,
     max_calls: int | None = None,
+    host: str = "127.0.0.1",
 ) -> Harness:
     plans = InMemoryPlanRepository()
     access = FakeAccess({KEY_A: CLIENT_A, KEY_B: CLIENT_B}, plans=plans, max_calls=max_calls)
@@ -99,7 +100,7 @@ def in_memory_harness(
     async def factory() -> ToolServices:
         return ToolServices(PlanningServices.build(plans, roster, RULES, fake), RULES)
 
-    runtime = ServerRuntime(platform, LazyServices(factory))
+    runtime = ServerRuntime(platform, LazyServices(factory), host=host)
     return Harness(runtime, fake, plans, access)
 
 
