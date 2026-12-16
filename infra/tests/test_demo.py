@@ -18,6 +18,7 @@ case "${0##*/} $1 $2" in
   'aws lambda get-account-settings') echo "$SLOTS" ;;
   'aws cloudformation describe-stacks')
     name=$4
+    if [[ $EMPTY == yes ]]; then echo "does not exist" >&2; exit 1; fi
     if [[ $name == *migration && ! -f "$FAKE/mode" ]]; then echo "does not exist" >&2; exit 1; fi
     if [[ $name == *app && ! -f "$FAKE/app" && $EXISTING != yes ]]; then echo "does not exist" >&2; exit 1; fi
     jq -n --arg live "$EXISTING" --arg owner "$OWNER" --arg repo "$REPO" --arg mode "$(cat "$FAKE/mode" 2>/dev/null || true)" '
@@ -34,7 +35,9 @@ case "${0##*/} $1 $2" in
       *Mode=migrate*) echo migrate > "$FAKE/mode" ;;
       *Mode=staged*) touch "$FAKE/app" ;;
     esac ;;
-  'aws sns list-subscriptions-by-topic') echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"arn:test"}]}' ;;
+  'aws sns list-subscriptions-by-topic')
+    if [[ $PENDING == yes ]]; then echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"PendingConfirmation"}]}'; exit 0; fi
+    echo '{"Subscriptions":[{"Protocol":"email","SubscriptionArn":"arn:test"}]}' ;;
   'aws ecr list-images') echo '{"imageIds":[{"imageTag":"'$HASH'","imageDigest":"sha256:'$HASH'"}]}' ;;
   'aws lambda get-function-configuration')
     if [[ $* == *"--query Role"* ]]; then echo role; else echo '{"Environment":{"Variables":{}}}'; fi ;;
@@ -71,6 +74,8 @@ def demo(tmp_path):
         FAKE=str(tmp_path),
         IDENTITY=ACCOUNT,
         EXISTING="no",
+        EMPTY="no",
+        PENDING="no",
         OWNER="coursefit-demo",
         SLOTS="150",
         FAIL_AT="",
@@ -78,7 +83,7 @@ def demo(tmp_path):
         REPO=f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/coursefit-demo-foundation-images-test",
         COURSEFIT_ACCOUNT=ACCOUNT,
         COURSEFIT_READY="yes",
-        COURSEFIT_OPENROUTER_SECRET_ARN="ref",  # noqa: S106 - synthetic ARN
+        COURSEFIT_OPENROUTER_SECRET_ARN=f"arn:aws:secretsmanager:us-east-1:{ACCOUNT}:secret:example",
         COURSEFIT_PRIMARY_MODEL="primary",
         COURSEFIT_FALLBACK_MODEL="fallback",
     )
@@ -145,3 +150,31 @@ def test_unconfirmed_activation_refused(demo):
     proc, log = demo("activate")
     assert proc.returncode != 0
     assert "Mode=live" not in log
+
+
+def test_only_explicit_recovery_can_repeat_failed_bootstrap(demo):
+    proc, _ = demo("deploy", FAIL_AT="bootstrap")
+    assert proc.returncode != 0
+    proc, log = demo("deploy", COURSEFIT_RETRY_BOOTSTRAP="yes")
+    assert proc.returncode == 0, proc.stderr
+    assert log.count("Mode=bootstrap") == 2
+    assert log.count("Mode=migrate") == 2
+
+
+def test_controls_do_not_expand_foundation(demo):
+    proc, log = demo("controls")
+    assert proc.returncode != 0
+    assert "cloudformation deploy" not in log
+
+
+def test_unconfirmed_notifications_stop_before_build(demo):
+    proc, log = demo("deploy", PENDING="yes")
+    assert proc.returncode != 0
+    assert "docker " not in log and "cloudformation deploy" not in log
+
+
+def test_new_controls_stop_before_paid_network_and_db(demo):
+    proc, log = demo("controls", EMPTY="yes", COURSEFIT_EMAIL="operator@example.invalid")
+    assert proc.returncode == 0, proc.stderr
+    assert "Provision=no" in log and "Provision=yes" not in log
+    assert "lambda invoke" not in log

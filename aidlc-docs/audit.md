@@ -2357,3 +2357,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — fix(u6): gate bootstrap recovery and preserve the previous release digest
+**Timestamp**: 2026-12-16T21:56:36Z
+**AI Response**: "18 infrastructure tests pass. New controls deploy with Provision=no. Pending subscriptions block expansion. Explicit recovery is limited to pre-app deployments. Same-image reruns preserve rollback state. Actual email delivery waits for deployment."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

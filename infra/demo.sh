@@ -137,7 +137,10 @@ restore_migration() {
 
 migrate() {
   local name role master app_secret
-  if [[ $jobs == '{}' ]] || [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == bootstrap ]]; then
+  if [[ ${COURSEFIT_RETRY_BOOTSTRAP:-no} == yes && $service != '{}' ]]; then
+    die "Refusing bootstrap recovery with an existing app"
+  fi
+  if [[ $jobs == '{}' || ${COURSEFIT_RETRY_BOOTSTRAP:-no} == yes ]] || [[ $(jq -r '.Parameters[]|select(.ParameterKey=="Mode").ParameterValue' <<<"$jobs") == bootstrap ]]; then
     # Even an interrupted first installation must return to the migrator role.
     trap 'restore_migration; cleanup' EXIT
     apply "$migration" template Mode=bootstrap "${params[@]}"
@@ -145,8 +148,8 @@ migrate() {
     name=$(output "$jobs" MigrateName)
     invoke "$name" '{}' '.ok==true' || die "Bootstrap failed"
   fi
-  restore_migration
   trap cleanup EXIT
+  restore_migration
   jobs=$(describe "$migration")
   name=$(output "$jobs" MigrateName)
   aws lambda get-function-configuration --function-name "$name" --output json |
@@ -171,6 +174,8 @@ deploy() {
     die "Confirm email subscription first"
   [[ ${COURSEFIT_READY:-} == yes ]] || die "Confirm credits, release checks and evaluation date first"
   : "${COURSEFIT_OPENROUTER_SECRET_ARN:?}" "${COURSEFIT_PRIMARY_MODEL:?}" "${COURSEFIT_FALLBACK_MODEL:?}"
+  [[ $COURSEFIT_OPENROUTER_SECRET_ARN == "arn:aws:secretsmanager:us-east-1:$COURSEFIT_ACCOUNT:secret:"?* ]] ||
+    die "Expected a Secrets Manager ARN in the deployment account and region"
   build release
   repo=$(output "$base" Repository)
   publish "$repo"
@@ -187,7 +192,9 @@ deploy() {
       die "Roster seed failed. URL still disabled."
     echo "Confirm the SP27 swap and admin checks. Run activate when ready."
   else
-    jq -er '.Parameters[] | select(.ParameterKey=="Image").ParameterValue' <<<"$service" > "$out/previous-image"
+    local prior
+    prior=$(jq -er '.Parameters[] | select(.ParameterKey=="Image").ParameterValue' <<<"$service")
+    if [[ $image != "$prior" ]]; then printf '%s\n' "$prior" > "$out/previous-image"; fi
     apply "$app" template Mode=live "${params[@]}"
   fi
 }
