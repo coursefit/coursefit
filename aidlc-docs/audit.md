@@ -2184,3 +2184,17 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 ---
 
 ---
+
+## U6 MCP Server - Code Generation Part 1 (driver change and plan)
+**Timestamp**: 2026-12-16T19:00:00Z
+**User Input**: "can i finish u6?" / "uday hasn't started, start U6 code generation"
+**AI Response**: Aryan Patel takes over U6 tools and handler Code Generation from Uday Tyagi, who hadn't started the code (the u6-mcp-server branch had only the approved NFR Requirements and NFR Design at b91bac8).
+- Branched from origin/u6-mcp-server and merged master. The audit.md conflict was resolved by keeping both histories.
+- Read code-generation.md, the U6 NFR Requirements and NFR Design (P1-P8 and the test design), component-methods.md C1 and C12, the U5 wiring README, and Aditya's integration handoff in PR #20 (entry points, environment variables, and timeouts: 75 s MCP, 600 s roster, 60 s cleanup, 300 s migration).
+- Confirmed that mcp 2.3.0 is the latest release on PyPI.
+- Wrote aidlc-docs/construction/plans/u6-mcp-server-tools-code-generation-plan.md: 17 steps and 4 questions (MCP timeout, OpenRouter secret format, fallback model, order of work). It is named differently from Aditya's infrastructure plan so the two don't collide.
+
+Asking for answers with reasons, then plan approval.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 (plan awaiting answers)
+
+---
