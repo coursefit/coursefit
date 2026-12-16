@@ -2329,3 +2329,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — build(u6): package locked Lambda dependencies and verify the independent image
+**Timestamp**: 2026-12-16T21:48:09Z
+**AI Response**: "Built amd64 independent stage and verified U1 migrations, CA checksum, catalog, timezone, bootstrap and admin with network disabled. Generated CycloneDX report. Release requires Uday's handlers."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
