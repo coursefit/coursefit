@@ -2364,3 +2364,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — docs(u6): document staged deployment, recovery and manual teardown
+**Timestamp**: 2026-12-16T21:57:54Z
+**AI Response**: "Validated runbook links and shell syntax. Verified us-east-1 PostgreSQL 17 gp3 availability on db.t4g.micro with 20 GiB. CASE_OPENED, 50 unreserved. Recheck credits, recipient, evaluation date and capacity immediately before any provisioning."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
