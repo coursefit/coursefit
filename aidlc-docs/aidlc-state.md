@@ -72,7 +72,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **U6 infrastructure**: Code Generation Part 1 approved 2026-12-16. Part 2 in progress on u6-infrastructure.
+- **U6 infrastructure**: Code Generation Part 1 approved 2026-12-16. Part 2 on u6-infrastructure. [Local results](construction/u6-mcp-server/code/code-summary.md) recorded. Resume Step 13 when MCP handlers arrive. Step 17 awaits Lambda capacity and live deployment.
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13. U8 Code Generation approved 2026-12-15 (PR #19); demo model `google/gemini-3.1-flash-lite`.
 - **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).

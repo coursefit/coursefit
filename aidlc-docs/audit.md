@@ -2378,3 +2378,10 @@ Avoid unnecessary abstractions, keep deployment and teardown straightforward, an
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+
+## U6 Code Generation — docs(u6): record local validation and remaining integration gates
+**Timestamp**: 2026-12-16T22:00:14Z
+**AI Response**: "15/18 complete. Read-only quota and branch checks confirm external dependencies. No cloud provisioning, push, PR or stage approval. Next action is Step 13 against the actual handler revision."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---

@@ -48,3 +48,7 @@ A) Request Changes — describe the change and why.
 B) Continue to Code Generation — approve the full sequence and give a reason. Local work can start while AWS and handler integration are pending.
 
 [Answer]: B: Approved for simplicity, reproducibility and compatibility. Work on u6-infrastructure locally.
+
+## Local checkpoint — 2026-12-16
+
+See [implementation evidence](../u6-mcp-server/code/code-summary.md). Steps 13, 17 and 18 remain open. The independent container and fake inventory tests passed. No live acceptance or teardown was performed.
