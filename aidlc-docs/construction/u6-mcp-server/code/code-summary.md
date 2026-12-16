@@ -1,6 +1,6 @@
 # U6 infrastructure — local implementation checkpoint
 
-Branch u6-infrastructure, December 16, 2026. [Plan](../../plans/u6-mcp-server-code-generation-plan.md) · [Operator runbook](runbook.md) · [Desktop test matrix](../infra/nfr-design/logical-components.md)
+Branch u6-infrastructure, December 16, 2026. [Plan](../../plans/u6-mcp-server-code-generation-plan.md) · [Integration handoff](integration-handoff.md) · [Operator runbook](runbook.md) · [Desktop test matrix](../infra/nfr-design/logical-components.md)
 
 ## Delivered
 
@@ -24,7 +24,7 @@ SECURITY-01, 06, 07, 12 are mapped to encryption, private networking, restricted
 
 ## Remaining gates
 
-1. Step 13. Remote U6 revision b91bac8 contains design documents only. Merge shared document paths carefully. Confirm the exact five commands, 55-second planning allowance inside the 60-second target, 75-second MCP timeout and 600-second C5 timeout with the actual handlers. Verify counts-only roster results and the applied migration list. Do not overwrite either owner's NFR artifacts.
+1. Step 13. Remote U6 revision b91bac8 contains design documents only. Infrastructure NFR files now use distinct paths. Merge the state, audit and shared inception documents carefully. Confirm the exact five commands, 55-second planning allowance inside the 60-second target, 75-second MCP timeout and 600-second C5 timeout with the actual handlers. Verify counts-only roster results and the applied migration list. Do not overwrite either owner's NFR artifacts.
 2. Step 17. The existing quota request for 1,000 is CASE_OPENED. The observed unreserved value was 50. Require 114 unreserved for the first reserved release. The approved temporary mode permits private staging at 50, pending actual RDS headroom before public activation. Recheck credits and operator details. Verify alert delivery, admin permissions, jobs, latency, security and both required desktop clients. No live acceptance criteria have been marked complete.
 3. Step 18. Preview against real stack inventory after deployment. Append sanitized live evidence and obtain Code Generation approval. Leave teardown until after evaluation. Whole-team Build and Test has not begun.
 
