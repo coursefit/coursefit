@@ -16,7 +16,7 @@ check() {
   done
   cfn-lint -r us-east-1 -t infra/*.yaml
   sam validate --lint -t infra/template.yaml
-  trivy config --skip-dirs infra/.artifacts --severity HIGH,CRITICAL --exit-code 1 infra
+  trivy config --skip-files infra/Dockerfile.dockerignore --skip-dirs infra/.artifacts --severity HIGH,CRITICAL --exit-code 1 infra
   uv run --locked pytest -q infra/tests
 }
 
