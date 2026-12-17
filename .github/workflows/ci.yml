@@ -11,14 +11,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
-  checks:
+  lint-and-typecheck:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      HYPOTHESIS_PROFILE: ci
-      # Speed tests: laptop targets x2 on shared runners (best of 3 runs); still a regression check.
-      COURSEFIT_PERF_FACTOR: "2"
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
 
@@ -38,15 +38,65 @@ jobs:
       - name: Mypy (strict workspace packages and apps)
         run: uv run mypy packages/coursefit-contracts packages/coursefit-platform packages/coursefit-cornell packages/coursefit-schedule packages/coursefit-recommend packages/coursefit-planning apps/admin-cli apps/benchmark apps/mcp-server
 
-      # U1 database tests start a postgres:17 container with testcontainers; the
-      # ubuntu runner already has Docker.
-
-      - name: Tests (Hypothesis ci profile prints a replay blob on failure)
-        run: uv run pytest --hypothesis-show-statistics
-
       # U7: the shipped command guards the real rule file on every PR (FD BR-U7-CK-5).
       - name: Catalog rule file check
         run: uv run coursefit-admin catalog check rules/2026-27.yaml
 
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+
+      - name: Install (locked)
+        run: uv sync --locked --all-packages
+
       - name: Dependency vulnerability scan
         run: uv run pip-audit --skip-editable
+
+  tests-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+
+      - name: Install (locked)
+        run: uv sync --locked --all-packages
+
+      - name: Unit and property tests (parallel; Hypothesis ci profile prints a replay blob on failure)
+        run: uv run pytest -n auto -m "not db" -k "not performance" --hypothesis-show-statistics
+
+  tests-db-and-perf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HYPOTHESIS_PROFILE: ci
+      # Speed tests: laptop targets x2 on shared runners (best of 3 runs); still a regression check.
+      COURSEFIT_PERF_FACTOR: "2"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+
+      - name: Install (locked)
+        run: uv sync --locked --all-packages
+
+      # U1/C5/U5/U6/U7 database tests start postgres:17 containers with testcontainers;
+      # the ubuntu runner already has Docker. Run serially to avoid duplicate containers per worker.
+      - name: Database tests (Hypothesis ci profile prints a replay blob on failure)
+        run: uv run pytest -m db --hypothesis-show-statistics
+
+      - name: Performance tests (serial to avoid CPU contention)
+        run: uv run pytest -m "not db" -k "performance" --hypothesis-show-statistics
