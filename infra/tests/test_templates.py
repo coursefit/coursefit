@@ -18,13 +18,14 @@ def intrinsic(loader, tag, node):
 Template.add_multi_constructor("!", intrinsic)
 
 
-def resources(name):
+def load_template(name):
     path = Path(__file__).parents[1] / f"{name}.yaml"
-    return yaml.load(path.read_text(), Loader=Template)["Resources"]  # noqa: S506
+    return yaml.load(path.read_text(), Loader=Template)  # noqa: S506
 
 
-base = resources("foundation")
-app = resources("template")
+base = load_template("foundation")["Resources"]
+template = load_template("template")
+app = template["Resources"]
 
 
 def test_budget_precedes_hourly_resources():
@@ -100,6 +101,20 @@ def test_shared_image_private_roles_and_reservations():
     assert "aws:MultiFactorAuthPresent" in str(app["Operator"])
 
 
+def test_optional_mcp_fallback_model():
+    parameters = template["Parameters"]
+    assert parameters["FallbackModel"]["Default"] == ""
+    assert "Default" not in parameters["PrimaryModel"]
+    assert template["Conditions"]["HasFallbackModel"] == {
+        "Not": [{"Equals": [{"Ref": "FallbackModel"}, ""]}]
+    }
+    env = app["Mcp"]["Properties"]["Environment"]["Variables"]
+    assert env["COURSEFIT_FALLBACK_MODEL"] == {
+        "If": ["HasFallbackModel", {"Ref": "FallbackModel"}, {"Ref": "AWS::NoValue"}]
+    }
+    assert env["COURSEFIT_PRIMARY_MODEL"] == {"Ref": "PrimaryModel"}
+
+
 def test_scheduled_job_retry_policy_and_alarm_dimensions():
     assert app["Roster"]["Properties"]["EventInvokeConfig"]["MaximumEventAgeInSeconds"] == 900
     for name, hour in [("Roster", 6), ("Cleanup", 7)]:
@@ -117,8 +132,6 @@ def test_scheduled_job_retry_policy_and_alarm_dimensions():
 
 
 def test_reserved_default_independent_of_release_phase():
-    path = Path(__file__).parents[1] / "template.yaml"
-    template = yaml.load(path.read_text(), Loader=Template)  # noqa: S506
     choice = template["Parameters"]["ConcurrencyMode"]
     assert choice["Default"] == "reserved" and choice["AllowedValues"] == ["reserved", "demo"]
     assert template["Conditions"]["Reserve"] == {"Equals": [{"Ref": "ConcurrencyMode"}, "reserved"]}

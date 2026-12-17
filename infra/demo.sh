@@ -165,8 +165,9 @@ publish() {
 
 parameters() {
   local key value
+  # An empty override clears any fallback left by an earlier deployment.
   params=("ConcurrencyMode=$policy" "Image=$image" "OpenRouterSecret=${COURSEFIT_OPENROUTER_SECRET_ARN:?}" \
-    "PrimaryModel=${COURSEFIT_PRIMARY_MODEL:?}" "FallbackModel=${COURSEFIT_FALLBACK_MODEL:?}")
+    "PrimaryModel=${COURSEFIT_PRIMARY_MODEL:?}" "FallbackModel=${COURSEFIT_FALLBACK_MODEL:-}")
   for key in InternalSubnet AppSubnet AppSecret MigratorSecret MasterSecret Host McpGroup RosterGroup CleanupGroup MigrateGroup AdminGroup; do
     value=$(output "$base" "${key}Id")
     params+=("$key=$value")
@@ -217,7 +218,7 @@ deploy() {
     jq -e 'any(.Subscriptions[]; .Protocol=="email" and (.SubscriptionArn|startswith("arn:")))' >/dev/null ||
     die "Confirm email subscription first"
   [[ ${COURSEFIT_READY:-} == yes ]] || die "Confirm credits, release checks and evaluation date first"
-  : "${COURSEFIT_OPENROUTER_SECRET_ARN:?}" "${COURSEFIT_PRIMARY_MODEL:?}" "${COURSEFIT_FALLBACK_MODEL:?}"
+  : "${COURSEFIT_OPENROUTER_SECRET_ARN:?}" "${COURSEFIT_PRIMARY_MODEL:?}"
   [[ $COURSEFIT_OPENROUTER_SECRET_ARN == "arn:aws:secretsmanager:us-east-1:$COURSEFIT_ACCOUNT:secret:"?* ]] ||
     die "Expected a Secrets Manager ARN in the deployment account and region"
   build release

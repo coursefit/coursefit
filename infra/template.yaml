@@ -42,7 +42,9 @@ Parameters:
     Type: String
   FallbackModel:
     Type: String
+    Default: ''
 Conditions:
+  HasFallbackModel: !Not [!Equals [!Ref FallbackModel, '']]
   Reserve: !Equals [!Ref ConcurrencyMode, reserved]
   Capacity: !Equals [!Ref Mode, capacity]
   Bootstrap: !Equals [!Ref Mode, bootstrap]
@@ -91,7 +93,7 @@ Resources:
           COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
           COURSEFIT_OPENROUTER_SECRET_ARN: !Ref OpenRouterSecret
           COURSEFIT_PRIMARY_MODEL: !Ref PrimaryModel
-          COURSEFIT_FALLBACK_MODEL: !Ref FallbackModel
+          COURSEFIT_FALLBACK_MODEL: !If [HasFallbackModel, !Ref FallbackModel, !Ref 'AWS::NoValue']
           COURSEFIT_RULES_PATH: /var/task/rules/2026-27.yaml
   RosterLogs:
     Type: AWS::Logs::LogGroup

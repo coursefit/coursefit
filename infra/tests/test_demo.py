@@ -110,7 +110,6 @@ def demo(tmp_path):
         COURSEFIT_READY="yes",
         COURSEFIT_OPENROUTER_SECRET_ARN=f"arn:aws:secretsmanager:us-east-1:{ACCOUNT}:secret:example",
         COURSEFIT_PRIMARY_MODEL="primary",
-        COURSEFIT_FALLBACK_MODEL="fallback",
     )
 
     def run(*commands, **options):
@@ -152,6 +151,23 @@ def test_first_deploy_is_private_until_verified(demo):
     )
     assert "Mode=live" not in log
     assert "RosterName" in log
+
+
+@pytest.mark.parametrize("existing,mode", [("no", "staged"), ("yes", "live")])
+@pytest.mark.parametrize("fallback", [None, "", "provider/fallback-model"])
+def test_deploy_passes_optional_fallback_model(demo, existing, mode, fallback):
+    options = {"EXISTING": existing}
+    if fallback is not None:
+        options["COURSEFIT_FALLBACK_MODEL"] = fallback
+    proc, log = demo("deploy", **options)
+    assert proc.returncode == 0, proc.stderr
+    app_deploy = next(
+        line
+        for line in log.splitlines()
+        if "cloudformation deploy --stack-name coursefit-demo-app" in line
+    )
+    assert f"Mode={mode}" in app_deploy.split()
+    assert f"FallbackModel={fallback or ''}" in app_deploy.split()
 
 
 @pytest.mark.parametrize(
