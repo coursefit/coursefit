@@ -18,21 +18,25 @@ Infrastructure Design owns exact resource settings, access-log coverage, egress,
 
 ## Desktop acceptance record (Q3 and Q4)
 
-Run each row independently with native Bearer authentication on the deployed endpoint. Use synthetic student data and two disposable identities. Claude Code is optional and cannot replace either required client.
+Run all checks using a single client on the deployed AWS endpoint. Choose ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop and use native Bearer authentication. Use synthetic student data and two disposable identities. Claude Code is optional for development. Local smoke results count as development evidence.
 
-| Check | ChatGPT Desktop (Codex) | Claude Desktop |
-|---|---|---|
-| Valid key initializes the connection and discovers all 12 tools | Pending | Pending |
-| Missing, invalid and revoked keys yield no private data | Pending | Pending |
-| A and B can only list, read, modify and delete their own plans | Pending | Pending |
-| Start SP27, set goal and availability, complete interview, receive shortlist, select a course and confirm saved selection after resume | Pending | Pending |
-| Student workflow recording reviewed for sensitive data | Pending | Pending |
+| Client | Version | Release revision | Date | Overall result |
+|---|---|---|---|---|
+| Pending | Pending | Pending | Pending | Pending |
 
-Also resume the same user's saved plan across clients in both directions. If a client blocks invalid input locally, record that limitation and test rejection directly at the transport boundary. Keep the affected client check pending until demonstrated. Consider a reviewed bridge only after documenting a native failure.
+| Check | Result and evidence |
+|---|---|
+| Valid key initializes the connection and discovers all 12 tools | Pending |
+| Missing, invalid and revoked keys yield no private data | Pending |
+| Each of the two identities can only list, read, modify and delete its own plans | Pending |
+| Start SP27, set goal and availability, complete the interview, receive a shortlist, select a course, then resume the saved plan and confirm the selection | Pending |
+| Student workflow recording reviewed for sensitive data | Pending |
 
-**Recording.** Show the student workflow on each required client. Keep key setup, account settings and negative tests out of the recording.
+Reconnect with the same identity to resume the saved plan on the chosen client. If it blocks invalid input locally, record the limitation and test rejection at the transport boundary. Consider a reviewed bridge only after documenting a native failure.
 
-**Separate security evidence.** Record build, client version, time, synthetic actor label, test case, expected and actual outcome, pass/fail and sanitized correlation ID. Include authentication failures, cross-user attempts, rate limits, malformed inputs, log redaction and recovery after an uncertain save. Exclude credentials and personal data. Keep US-6.1 unchecked until both required clients pass.
+**Recording.** Show the full student flow on the chosen client. Keep key setup, account settings and negative tests out of the recording.
+
+**Separate security evidence.** Record build, client version, time, synthetic actor label, test case, expected and actual outcome, pass/fail and sanitized correlation ID. Include authentication failures, cross-user attempts, rate limits, malformed inputs, log redaction and recovery after an uncertain save. Exclude credentials and personal data. Keep US-6.1 unchecked until the complete deployed pass succeeds.
 
 ## Capacity check
 

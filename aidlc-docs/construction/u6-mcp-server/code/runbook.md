@@ -41,7 +41,7 @@ COURSEFIT_SEED_VERIFIED=yes infra/demo.sh activate
 infra/demo.sh verify
 ```
 
-5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../infra/nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Store sanitized evidence for both desktop clients. The CLI cannot certify live user workflows.
+5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../infra/nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Record the chosen desktop client, version and checklist results. The CLI cannot certify live user workflows.
 
 The roster Lambda uses a 900-second maximum async event age and zero function-error retries. A throttled event can wait in Lambda's async queue for up to 15 minutes before it expires. The roster handler has a separate 600-second execution timeout. Use the roster `AsyncEventsDropped` alarm and check the latest swap before issuing another refresh. [Lambda async error handling](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html)
 
@@ -78,7 +78,7 @@ COURSEFIT_SEED_VERIFIED=yes infra/demo.sh activate
 infra/demo.sh verify
 ```
 
-Use the resulting endpoint on both desktop clients. Confirm successful discovery, isolation and planning again. For unreserved updates, pause before redeploying, then repeat capacity and activation checks. Live image rollback is reserved-only. A failed demo verification requires pause and private recovery. Follow normal teardown after evaluation.
+Run the full desktop checklist against the resulting endpoint on one approved desktop client. Confirm successful discovery, isolation and planning again. For unreserved updates, pause before redeploying, then repeat capacity and activation checks. Live image rollback is reserved-only. A failed demo verification requires pause and private recovery. Follow normal teardown after evaluation.
 
 ## Updates and recovery
 

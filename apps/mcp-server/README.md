@@ -1,6 +1,6 @@
 # coursefit-server (U6 MCP server)
 
-CourseFit's MCP server: the 12 tools a student's assistant (Claude Desktop, Claude Code, Codex) calls, plus the scheduled jobs. Design: `aidlc-docs/construction/u6-mcp-server/`.
+CourseFit's MCP server: the 12 tools a student's assistant calls, plus the scheduled jobs. Design: `aidlc-docs/construction/u6-mcp-server/`.
 
 - **Request path:** `HttpGate` (256 KB limit, `Authorization: Bearer` only, access log) → the MCP SDK's stateless Streamable HTTP app at `/mcp` → our dispatcher (rate limit → validate → plan ownership → 55 s deadline → U5 service → error boundary).
 - **Two ways to run it:** **local mode** on your laptop (this README), or **AWS Lambda** (entry points below; infrastructure is Aditya's, PR #20).
@@ -36,7 +36,7 @@ export COURSEFIT_PRIMARY_MODEL=google/gemini-3.1-flash-lite   # optional; this i
 uv run coursefit-server local --port 8000
 ```
 
-The server listens on `http://127.0.0.1:8000/mcp` only, with DNS-rebinding protection on.
+The server listens on `http://127.0.0.1:8000/mcp` only, with DNS-rebinding protection on. Local smoke tests count as development evidence. AWS acceptance requires one full pass against the deployed endpoint on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. See the [AWS checklist](../../aidlc-docs/construction/u6-mcp-server/infra/nfr-design/logical-components.md).
 
 ### Connect an assistant
 

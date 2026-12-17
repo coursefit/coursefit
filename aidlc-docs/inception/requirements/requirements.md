@@ -19,7 +19,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 | # | Input documents said | Now |
 |---|---|---|
-| D1 | A React demo client and a loopback FastAPI bridge | **Removed.** The demo and recording require ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. |
+| D1 | A React demo client and a loopback FastAPI bridge | **Removed.** The demo and recording use one desktop client, chosen from ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Claude Code is optional for development. |
 | D2 | CourseFit parses `.ics` files (icalendar, recurring-ical-events) and owns calendar privacy handling | **The student's AI assistant reads the calendar** and sends CourseFit busy times in CourseFit's structured format. An `.ics` file is optional and never reaches CourseFit. |
 | D3 | Local stdio service, in-memory sessions, no persistent stores for student data | **Hosted service on AWS Lambda with PostgreSQL on RDS.** Sessions persist, keyed by session ID and client ID. |
 | D4 | Cloud hosting is outside the pilot | **Cloud hosting is in scope**, with a simple architecture and sensible defaults. |
@@ -140,8 +140,8 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 1.8 Model access
 
-- **FR-8.1 Primary model.** Inference goes through OpenRouter. The primary model is set with `COURSEFIT_MODEL`.
-- **FR-8.2 Retry and fallback.** A failed or timed-out call is retried once, then sent to `COURSEFIT_FALLBACK_MODEL`. If OpenRouter is down entirely, CourseFit returns a clear error and leaves the session unchanged. One exception: a selection that passed every check is kept, and the reply says the shortlist couldn't be refreshed. *(U5 FD Q4, 2026-12-14)*
+- **FR-8.1 Primary model.** Inference goes through OpenRouter. The primary model is set with `COURSEFIT_PRIMARY_MODEL`.
+- **FR-8.2 Retry and fallback.** CourseFit retries a failed or timed-out primary call once. If the retry fails, it calls the fallback only when `COURSEFIT_FALLBACK_MODEL` is configured. If the configured attempts fail, CourseFit returns a generic model-unavailable error and leaves the session unchanged. One exception: a selection that passed every check is kept, and the reply says the shortlist couldn't be refreshed. *(U5 FD Q4, 2026-12-14)*
 - **FR-8.3 Model recording.** Every model call records which model actually answered.
 
 ### 1.9 Benchmark harness
@@ -198,7 +198,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 2.5 Compatibility
 - **NFR-5.1 Transport.** The service speaks MCP over Streamable HTTP.
-- **NFR-5.2 Hosts.** End-to-end verification must pass on both **ChatGPT Desktop (Codex)** and **Claude Desktop**. Claude Code is optional.
+- **NFR-5.2 Hosts.** One complete end-to-end pass against the deployed AWS endpoint is required on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, its version and the results. Claude Code is optional for development.
 
 ---
 
@@ -232,7 +232,7 @@ The discovery comparison against keyword search has been removed (D5).
 ## 5. Risks and Items for Design Stages
 
 - **R1: Request timeouts.** API Gateway's integration timeout (about 29–30 s by default) is below the 60-second target. Application or Infrastructure Design must pick an approach, such as a Lambda Function URL with streaming, a raised timeout quota, or a tool flow where no single call waits on long model work.
-- **R2: Native MCP authentication and planning workflow.** [ChatGPT Desktop (Codex)](https://developers.openai.com/codex/mcp/) and [Claude Desktop](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) document native Bearer support. On each client verify valid authentication, discovery of all 12 tools, invalid-key rejection, per-user session isolation and successful completion of the planning workflow. Consider a bridge only if native integration fails. Live verification remains pending.
+- **R2: Native MCP authentication and planning workflow.** Choose one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop and verify native Bearer authentication, discovery of all 12 tools, invalid-key rejection, per-user session isolation and planning through a shortlist and plan resume against the deployed AWS endpoint. Record the chosen client, version and results. Local smoke tests count as development evidence. Consider a bridge only if native integration fails. Live verification remains pending.
 - **R3: Lambda and Postgres.** Lambda connecting to Postgres needs VPC placement and connection pooling (RDS Proxy or equivalent). Lambda also needs a way to reach OpenRouter and Cornell from the VPC (a NAT gateway, which costs money).
 - **R4: Scheduled jobs.** The daily roster refresh and the 30-day session cleanup need scheduled jobs, for example EventBridge triggering a Lambda.
 - **R5: Simulated student in benchmarks.** The harness needs a way to answer follow-up questions from a fixed student profile, such as scripted answers or a simulated student model. This is decided in design.

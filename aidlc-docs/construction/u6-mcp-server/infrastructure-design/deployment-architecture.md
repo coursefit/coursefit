@@ -4,11 +4,13 @@
 
 ## Release order
 
+Local release validation checks all five image commands and the packaged settings, catalog, migrations and CA before any deployment. Exercise the packaged bootstrap and normal migration separately on disposable PostgreSQL 17. Use synthetic Secrets Manager responses and local-only database transport in that check. Verify the migration rerun applies nothing. AWS IAM, TLS and live resources are verified at the deployment gate.
+
 1. While quota is pending, verify all five handler imports with Uday and U7, including coursefit_admin.lambda_handler.handler. Use SAM CLI and a Linux container builder. Validate SAM, lint and scan CloudFormation, and inspect change sets. Build once from uv.lock with Linux psycopg binaries, pinned boto3, catalog rules, time zone data and checksum-verified RDS CA. Smoke-test every image command. Run workspace and in-process tests, scan the image and generate an SBOM.
 2. Confirm identity, us-east-1, applied concurrency headroom, credit eligibility, evaluation end date and private email destination. Verify RDS availability and stack ownership. Establish budget alerts before hourly resources.
 3. Deploy a tagged CloudFormation foundation for ECR, networking, database, secrets, retained logs and notifications. Publish the scanned image with immutable tags and verify its digest. Supply OpenRouter credentials privately. Confirm SNS delivery.
 4. Deploy migration capacity first. Temporarily grant the migrate function bootstrap access to the master and both role secrets. Run U1 bootstrap once. Even on failure, remove temporary grants and environment references. Verify denial. Run normal migrations synchronously and check the function result before routing traffic.
-5. Deploy the SAM application with schedules initially disabled. Test private admin access, seed SP27 and check the snapshot. Enable schedules and the Function URL after readiness checks. Verify reservations, auth failures, alarm delivery and logging. Run the [desktop matrix](../infra/nfr-design/logical-components.md) on both required clients before marking US-6.1 complete.
+5. Deploy the SAM application with schedules initially disabled. Test private admin access, seed SP27 and check the snapshot. Enable schedules and the Function URL after readiness checks. Verify reservations, auth failures, alarm delivery and logging. Run the [desktop matrix](../infra/nfr-design/logical-components.md) on one approved desktop client before marking US-6.1 complete.
 
 **Rollback.** Stop on migration failure and keep the previous application running. For later failures disable schedules and revert to the previous verified digest with backward-compatible schema. Never reverse database changes automatically. Close the URL and remove unused hourly resources after failed initial deployment.
 

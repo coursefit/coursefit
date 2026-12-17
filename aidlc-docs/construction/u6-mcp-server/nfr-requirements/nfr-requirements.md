@@ -14,7 +14,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
 - **NFR-U6-H3 · Local mode.** (Q1, Q8) The same MCP app and request chain can run on a developer's laptop against a local PostgreSQL 17, served over Streamable HTTP by uvicorn, declared in a local-only dependency group (NFR Design Q5).
   - It binds only to `127.0.0.1` and requires the same Bearer key, issued with the U7 `keys issue` command against the local database.
   - It reads the database URL and the OpenRouter key from the developer's environment. It is never used on AWS, and the Lambda handler never reads secrets from environment variables (U1-NFR-S5).
-  - Purpose: development, host verification and a demo fallback if the AWS deploy isn't ready. Claude Code connects directly, and Claude Desktop connects through `mcp-remote`.
+  - Purpose is local development, including optional Claude Code smoke tests. Local smoke results count as development evidence.
 - **NFR-U6-H4 · Statelessness.** The tools hold no per-request or per-plan state between calls, so any instance can serve any call. The only per-instance state is the platform, the services, the event loop, the session manager and C5's roster cache.
 
 ## 2. Performance and time
@@ -29,7 +29,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
 ## 3. Security
 
 - **NFR-U6-S1 · API key in the header only.** (Q6) The key is accepted only as `Authorization: Bearer <key>` (FR-1.1). It is never read from the URL, the query string or the body, so it can't leak through logged or displayed URLs (NFR-2.7).
-  - If the R2 spike shows that Claude Desktop can't send the header, users run `mcp-remote` locally, which adds it. This needs no change to the server.
+  - Document any native Bearer failure before considering a reviewed bridge. Follow the R2 acceptance criterion on a supported desktop client.
 - **NFR-U6-S2 · Ownership.** Every tool with a `plan_id` calls `require_plan_owner` before the service. Another client's plan returns `not_found`, the same as a missing plan (NFR-2.4, SECURITY-08). U5's `plans.get(client_id, plan_id)` is a second guard.
 - **NFR-U6-S3 · Body size.** (Q5) The handler rejects a request body over **256 KB** before parsing it, with HTTP 413 and a generic message. The largest valid call, `set_busy_blocks` with 100 weekly and 300 dated blocks, has to fit, and a test checks this (NFR-2.5).
 - **NFR-U6-S4 · Input validation.** Tool inputs are the U0 Pydantic models, with extra fields rejected and U0's size limits applied. The tool's published JSON schema is generated from the same model, so hosts and the server agree.
@@ -68,7 +68,7 @@ The decisions Q1–Q8 are in `aidlc-docs/construction/plans/u6-mcp-server-nfr-re
   - **P-U6-1 Safe reply:** any request body yields a well-formed HTTP response whose content is a valid MCP reply or a `ToolError`, with no stack trace, file path or exception text.
   - **P-U6-2 No cross-client access:** a call by one client on another client's plan returns `not_found` and leaves the plan and its version unchanged.
   - P-U6-2 uses Postgres and U1's database-backed counts (25 in dev, 50 in CI). P-U6-1 is pure and uses U0's profile counts. Failing seeds are printed and replayable (PBT-08).
-- **NFR-U6-T3 · Host verification.** It is done by hand and recorded in the code summary, in Claude Desktop and in Claude Code or Codex (NFR-5.2). The deployed URL is preferred, and a check against local mode also counts for US-6.1 (approved 2026-12-15).
+- **NFR-U6-T3 · Host verification.** Run the full [desktop checklist](../infra/nfr-design/logical-components.md) against the deployed AWS endpoint on one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, version and results for NFR-5.2 and US-6.1.
 
 ## 7. Maintainability
 

@@ -10,7 +10,7 @@ Approved 2026-12-16. These are acceptance criteria, not live test results. See t
 
 ## Native client verification (R2, Q2)
 
-Use stateless Streamable HTTP over HTTPS with `Authorization: Bearer <api-key>`. [Anthropic documents fixed request headers](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities). Use [ChatGPT Desktop (Codex)](https://developers.openai.com/codex/mcp/) and [Claude Desktop](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) as the primary demo and recording clients. Claude Code is optional. Run the full checklist independently on each required client against the deployed endpoint. Record client versions, outcomes and sanitized request IDs for each.
+Use stateless Streamable HTTP over HTTPS with `Authorization: Bearer <api-key>`. Run the full checklist on the deployed AWS endpoint using one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, version, outcomes and sanitized request IDs. Claude Code is optional for development.
 
 1. With separate personal credentials A and B, initialize and discover all 12 tools. As A, start a plan, set a goal and availability, complete the interview, obtain a shortlist, select a course and confirm the saved selection after resuming. Also verify same-user resume across hosts.
 2. Confirm B cannot list A's plan or read, change or delete it by ID. Confirm A's data remains unchanged. Repeat with identities reversed.

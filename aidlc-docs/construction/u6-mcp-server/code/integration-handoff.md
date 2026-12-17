@@ -6,7 +6,7 @@
 
 **Ready.** The SAM template uses one Linux amd64 Python 3.12 image. Function URL events are buffered with application Bearer authentication at `/mcp`. Infrastructure supplies one private migration function, including separate bootstrap and capacity commands.
 
-**Needed before release.** [Aryan's handler PR #21](https://github.com/coursefit/coursefit/pull/21) supplies the MCP workspace member, lockfile and entry points. The [local real-key planning smoke](code-summary.md#pr-21-development-smoke-checkpoint) passed. Wait for Aditya to approve integration. Preserve both workstreams' state and audit entries during integration. Infrastructure NFR documents live under [infra](../infra/nfr-design/logical-components.md).
+**Needed before release.** [Aryan's handler PR #21](https://github.com/coursefit/coursefit/pull/21) supplies the MCP workspace member, lockfile and entry points. The [local real-key planning smoke](code-summary.md#pr-21-development-smoke-checkpoint) passed. PR #21 is approved and merged into master. Preserve both workstreams' state and audit entries during integration. Infrastructure NFR documents live under [infra](../infra/nfr-design/logical-components.md).
 
 | Required entry point | Contract | SAM timeout |
 |---|---|---|
@@ -43,4 +43,4 @@ Separate from deployment, review the [benchmark](../../../../benchmark/results/2
 
 **Release only after authorization.** Use us-east-1. Prefer reserved 10/1/1/1/1 with 114 initial slots. For the [temporary exception](../../plans/u6-demo-concurrency-proposal.md), explicitly set `COURSEFIT_CONCURRENCY=demo` on deploy, activate and verify. At 50 slots the private probe must find 55 free after deductions. Supervise sequential use, pause on pressure or capacity change and restore reservations privately. No hard per-function ceilings apply in demo mode.
 
-Stage migration and SP27 first. Give operators `AWS_DEFAULT_REGION=us-east-1`, `COURSEFIT_ADMIN_FUNCTION` and `COURSEFIT_REFRESH_FUNCTION` from the stack. Confirm alerts and IAM isolation. Activate only after private checks. Verify both required desktop clients with Uday, then request Code Generation approval before team Build and Test. Teardown follows evaluation.
+Stage migration and SP27 first. Give operators `AWS_DEFAULT_REGION=us-east-1`, `COURSEFIT_ADMIN_FUNCTION` and `COURSEFIT_REFRESH_FUNCTION` from the stack. Confirm alerts and IAM isolation. Activate only after private checks. Record one full AWS acceptance pass on the chosen desktop client, then request Code Generation approval before team Build and Test. Teardown follows evaluation.

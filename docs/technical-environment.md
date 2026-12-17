@@ -9,13 +9,13 @@
 | Hosting | AWS Lambda, with sane defaults and a simple architecture | Serve MCP requests over HTTPS and run scheduled jobs (daily roster refresh, idle-session cleanup). |
 | Cornell data | httpx, Beautiful Soup for catalog HTML, standard-library datetime and zoneinfo | Extract program rules offline, query roster offerings, and check section combinations. |
 | Hosted inference | OpenRouter API over HTTPS using httpx | Interpret preferences and course descriptions, guide questioning, and explain the ordering of verified options. |
-| MCP hosts (clients) | Claude Desktop, and Claude Code or Codex | Collect student input, read the student's calendar if shared, call CourseFit tools, and present results. |
+| MCP hosts (clients) | ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop | Collect student input, read the student's calendar if shared, call CourseFit tools, and present results. |
 
-CourseFit runs as one hosted MCP service on AWS Lambda, backed by PostgreSQL on RDS. Students add it to their AI assistant as a remote MCP server and authenticate with a per-user API key that the team issues. The server maps each key to a client ID, and every planning session belongs to exactly one client. The team demos and dogfoods CourseFit through Claude Desktop and through Claude Code or Codex. There is no separate web client. High availability and disaster recovery are out of scope, so use single-AZ defaults and standard RDS automated backups.
+CourseFit runs as one hosted MCP service on AWS Lambda, backed by PostgreSQL on RDS. Students add it to their AI assistant as a remote MCP server and authenticate with a per-user API key that the team issues. The server maps each key to a client ID, and every planning session belongs to exactly one client. The team demos and dogfoods CourseFit through one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. There is no separate web client. High availability and disaster recovery are out of scope, so use single-AZ defaults and standard RDS automated backups.
 
 Configuration:
-- `COURSEFIT_MODEL` sets the primary model.
-- `COURSEFIT_FALLBACK_MODEL` sets the model used after a failed retry.
+- `COURSEFIT_PRIMARY_MODEL` sets the primary model.
+- `COURSEFIT_FALLBACK_MODEL` sets an optional model used after a failed primary retry.
 - The OpenRouter key and database credentials live in AWS Secrets Manager.
 - Manage dependencies with a uv lockfile.
 
@@ -61,7 +61,7 @@ Settle these early in design:
 4. **Check and rank.** Verify the selected requirement and any hard credit or scheduling constraints in code. Test each allowed combination of lecture, discussion, and lab against busy blocks, stated constraints, and selected courses. For variable-credit courses, assume the largest value that fits the remaining credits and state the assumption. Show prerequisite and restriction text without enforcing it. State unchecked rule conditions, such as unique credit, as assumptions the student can override. Rank feasible candidates using student preferences. Give the model only the course evidence and preference information needed for the task. Accept only verified course and section identifiers in the final response.
 5. **Return results or explain the conflict.** Return a five-course shortlist. Each course has one recommended section combination, a count of the alternatives (listable on request), supporting course and catalog evidence, assumptions, and preference trade-offs. If none qualify, report the blocking constraint and wait for the student's decision. On selection, recheck fit, record the chosen sections and credits once, then recalculate remaining credits and available choices.
 
-**Model failures.** Retry a failed or timed-out OpenRouter call once, then use `COURSEFIT_FALLBACK_MODEL`. Record which model answered each call. If OpenRouter is unavailable entirely, return a clear error and leave the session unchanged.
+**Model failures.** Retry a failed or timed-out OpenRouter call once, then use `COURSEFIT_FALLBACK_MODEL` if configured. Record which model answered each call. If OpenRouter is unavailable entirely, return a clear error and leave the session unchanged.
 
 ## Security and privacy
 
@@ -117,7 +117,7 @@ Use these tools:
 
 Use synthetic busy blocks, including date-boundary and partial-term cases. Verify that neither model requests nor captured logs contain busy blocks, keys, or distinctive student text. Test that an empty schedule, an unchanged selection retried twice, and a selected lecture with a conflicting required lab yield the expected plan. Also test that one client cannot read another client's session.
 
-A scripted benchmark harness runs the fixed scenarios against each `COURSEFIT_MODEL`, with the fallback model disabled. It records model ID, latency, cost from OpenRouter usage data, questions asked, what each answer revealed, and the final shortlist. The initial candidates span several price points.
+A scripted benchmark harness runs the fixed scenarios against each candidate model, with the fallback model disabled. It records model ID, latency, cost from OpenRouter usage data, questions asked, what each answer revealed, and the final shortlist. The initial candidates span several price points.
 
 - **Google Gemini 3.1 Flash Lite** (`google/gemini-3.1-flash-lite`) is the low-cost, low-latency candidate. Test whether it can ask a useful follow-up and return a grounded shortlist quickly. [OpenRouter listing](https://openrouter.ai/google/gemini-3.1-flash-lite)
 - **DeepSeek V4 Flash** (`deepseek/deepseek-v4-flash`) adds a low-cost reasoning option. Compare it with Gemini on interview quality, response time, and cost per completed interview. [OpenRouter listing](https://openrouter.ai/deepseek/deepseek-v4-flash)

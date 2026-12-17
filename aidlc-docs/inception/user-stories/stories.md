@@ -5,7 +5,7 @@
 **Acceptance criteria**: Given/When/Then for core flows, and a checklist for simpler stories.
 **Personas**: P1 Jordan (working student), P2 Sam (elective-seeker), P3 Riley (minor planner), P4 Team operator. See [personas.md](personas.md).
 
-In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (Codex), Claude Desktop, or optionally Claude Code). The student talks to the assistant, and the assistant calls CourseFit.
+In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop). The student talks to the assistant, and the assistant calls CourseFit.
 
 ---
 
@@ -202,7 +202,7 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 - **Given** a valid key, **when** the assistant calls any tool, **then** the request is processed as that key's client.
 - **Given** a missing, unknown, or revoked key, **when** any tool is called, **then** the request is rejected with a generic authentication error and no data is returned.
 - **Given** repeated failed authentication attempts, **when** the threshold is crossed, **then** an operator alert fires and the requests are rate-limited.
-- [ ] End-to-end verification passed on both ChatGPT Desktop (Codex) and Claude Desktop, including native authentication, discovery of all 12 tools, invalid-key rejection, session isolation and the full planning workflow. Claude Code is optional.
+- [ ] One end-to-end pass against the deployed AWS endpoint recorded the client, version and results on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. It covered native authentication, discovery of all 12 tools, invalid-key rejection, session isolation and the planning workflow through shortlist and resume. Claude Code is optional for development.
 
 ### US-6.2 Resume a saved plan
 **As** a student coming back days later, **I want** to list my plans and pick up where I left off, **so that** I don't start over.
@@ -273,11 +273,12 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 - [ ] A failed refresh leaves the previous snapshot in place and is logged.
 
 ### US-7.5 Configure primary and fallback models
-**As** an operator, **I want** to set the primary and fallback models, **so that** a flaky model call doesn't break a student's session.
+**As** an operator, **I want** to set the primary model and optionally configure a fallback, **so that** a flaky model call doesn't break a student's session.
 **Personas**: P4 · **Requirements**: FR-8.1, FR-8.2, FR-8.3
 
-- **Given** the primary model times out, **when** CourseFit retries once and it fails again, **then** the call goes to `COURSEFIT_FALLBACK_MODEL` and the answering model is recorded.
-- **Given** OpenRouter is unavailable entirely, **when** a call fails, **then** the student gets a clear, generic error and the session is unchanged.
+- The primary model is set through `COURSEFIT_PRIMARY_MODEL`.
+- **Given** a configured `COURSEFIT_FALLBACK_MODEL`, **when** the primary call and its retry fail, **then** CourseFit calls the fallback and records which model answers.
+- **Given** no fallback is configured, **when** the primary call and its retry fail, **then** CourseFit returns a generic model-unavailable error. If all configured attempts fail, the session stays unchanged. A selection that passed every check stays saved, and the reply says the shortlist could not be refreshed.
 
 ### US-7.6 Benchmark candidate models
 **As** an operator, **I want** one command that runs the fixed scenarios against each candidate model, **so that** we pick the demo model using evidence.

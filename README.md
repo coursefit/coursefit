@@ -25,7 +25,7 @@ The primary deliverable is a **hosted MCP service** that owns the interview and 
 - reads the student's calendar, if they share it, and sends CourseFit only busy times
 - presents CourseFit's questions and results
 
-We will demo and dogfood CourseFit in **Claude Desktop** and **Claude Code or Codex**. Each student connects with a personal API key, and their plans are saved so they can come back later.
+We will verify and demo the deployed CourseFit service on one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Claude Code is optional for development. Each student connects with a personal API key, and their plans are saved so they can come back later.
 
 CourseFit will call hosted language models through **OpenRouter**, retrying a failed call once and then switching to a configured fallback model. Our initial benchmark includes:
 - **Gemini 3.1 Flash Lite** and **DeepSeek V4 Flash** as low-cost options
