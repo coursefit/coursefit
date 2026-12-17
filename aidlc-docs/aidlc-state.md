@@ -4,7 +4,7 @@
 - **Project Name**: CourseFit
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-25T00:29:19Z
-- **Current Stage**: CONSTRUCTION - per-unit construction (U2 complete, U4 approved and in PR review)
+- **Current Stage**: CONSTRUCTION - Build and Test approved; workflow stopped before Operations
 - **Input Documents**: `docs/vision.md`, `docs/technical-environment.md`
 - **Rule Details Directory**: `.aidlc-rule-details/`
 
@@ -62,20 +62,20 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - [x] Handler Code Generation approved and merged in [PR #21](https://github.com/coursefit/coursefit/pull/21) after CI and a real-key local smoke. See the [handler design](construction/u6-mcp-server/nfr-design/logical-components.md).
 - [ ] FD (SKIP)  - [x] NFR-R ([plan](construction/plans/u6-mcp-server-infra-nfr-requirements-plan.md), [approved 2026-12-16](construction/u6-mcp-server/infra/nfr-requirements/nfr-requirements.md))  - [x] NFR-D ([plan](construction/plans/u6-mcp-server-infra-nfr-design-plan.md), [approved 2026-12-16](construction/u6-mcp-server/infra/nfr-design/nfr-design-patterns.md))  - [x] ID ([plan](construction/plans/u6-mcp-server-infrastructure-design-plan.md), [approved 2026-12-16](construction/u6-mcp-server/infrastructure-design/infrastructure-design.md))  - [x] CG ([infrastructure plan](construction/plans/u6-mcp-server-code-generation-plan.md), approved 2026-12-17, PR #20 on u6-infrastructure, 18/18 steps complete)
 #### U7 Admin CLI (owner: Saksham Diwan)
-- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [ ] CG (plan approved 2026-12-14; Steps 1-16 done 2026-12-14; approval given on condition that PR 2 merges (user, 2026-12-14); US-7.1 ticks wait for an AWS-mode test on the real deploy, or on 2026-12-16 are ticked with a note that local mode was the verified path; Part A local mode in PR #16; Part B, the admin Lambda and AWS mode, on `u7-admin-cli-aws`, rebased into PR 2 after PR #16 merges; [code summary](construction/u7-admin-cli/code/code-summary.md); AWS-mode P3/P5 pending Aditya's deploy)
+- [x] FD (approved 2026-12-14; changed from SKIP by Q1 A; design in `u7-admin-cli/functional-design/`)  - [x] NFR-R (approved 2026-12-14; resolves handoff open item A on the U7 side, pending Aditya)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (**complete 2026-12-16**: Part A merged in PR #16, Part B (admin Lambda, AWS mode) merged in PR #17; AWS-mode `keys issue/list/revoke` verified on the live AWS deploy in U6 Step 17 ([evidence](construction/u6-mcp-server/code/code-summary.md#step-17-live-aws-verification)); AWS-mode P3/P5 latency not separately timed. History: plan approved 2026-12-14; Steps 1-16 done 2026-12-14; approval given on condition that PR 2 merges (user, 2026-12-14); US-7.1 ticks wait for an AWS-mode test on the real deploy, or on 2026-12-16 are ticked with a note that local mode was the verified path; Part A local mode in PR #16; Part B, the admin Lambda and AWS mode, on `u7-admin-cli-aws`, rebased into PR 2 after PR #16 merges; [code summary](construction/u7-admin-cli/code/code-summary.md); AWS-mode P3/P5 pending Aditya's deploy)
 #### U8 Benchmark (owner: Uday Tyagi; branch `u8-benchmark`)
 - [x] FD (approved 2026-12-15, in `u8-benchmark/functional-design/`; MVP: two models, S1, S2, S7)  - [x] NFR-R (approved 2026-12-15, in `u8-benchmark/nfr-requirements/`)  - [ ] NFR-D (SKIP)  - [ ] ID (SKIP)  - [x] CG (approved 2026-12-15; live benchmark: zero violations, two models; demo model `google/gemini-3.1-flash-lite`; I-U4-2 commit for Sai's review; PR #19; [code summary](construction/u8-benchmark/code/code-summary.md))
 
 #### Build and Test (whole team, after all units)
-- [ ] Build and Test
+- [x] Build and Test (run 2026-12-16 on master `4bd921e`: build success, 1,130 tests passed, 0 failed; **approved 2026-12-16**; [summary](construction/build-and-test/build-and-test-summary.md))
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
-- **U6 infrastructure**: Code Generation **approved 2026-12-17** (18/18 steps complete) on [PR #20](https://github.com/coursefit/coursefit/pull/20) (ready for team review; synced with `origin/master` `193c969`). Step 17 live AWS deployment and verification passed in reserved mode (`10/1/1/1/1`, measured RDS headroom 59 free sessions, SP27 4,608 courses swapped, `coursefit-demo-Auth` SNS email confirmed, and full E2E PASS on Antigravity Desktop 2.41.1); see [Step 17 live AWS verification](construction/u6-mcp-server/code/code-summary.md#step-17-live-aws-verification). Step 18 non-destructive stack inventory preview verified all 73 resources across the 3 live stacks with zero resources deleted; see [Step 18 live stack inventory and teardown plan](construction/u6-mcp-server/code/code-summary.md#step-18-live-stack-inventory-and-teardown-plan). Live AWS stacks remain intact for evaluation. Ready for PR #20 merge and whole-team Build and Test.
-- **U6 acceptance**: Complete deployed AWS acceptance passed on **Antigravity Desktop 2.41.1** (2026-12-17); see [Desktop acceptance record](construction/u6-mcp-server/infra/nfr-design/logical-components.md#desktop-acceptance-record-q3-and-q4).
-- **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Per-unit construction. U0, U1, U2, U3 and U4 Code Generation is approved. U4 is in review in PR #15. U2 is complete: C4 and C5 merged in PR #10 and PR #11, and the C4 rule verification merged in PR #13. U8 Code Generation approved 2026-12-15 (PR #19); demo model `google/gemini-3.1-flash-lite`.
-- **Next Stage**: Complete U4 PR review and continue U5 Planning, U6 MCP Server, U7 Admin CLI and U8 Benchmark. Build and Test runs once for the whole team after all units are built (decided 2026-12-14, answer A).
-- **Status**: Inception approved 2026-11-25. Owners assigned 2026-12-12. Construction started 2026-12-12. Updated 2026-12-15.
+- **Lifecycle Phase**: CONSTRUCTION complete. Build and Test approved 2026-12-16.
+- **Units**: U0–U8 Code Generation complete and merged on master (through PR #22). U7 CG was marked complete 2026-12-16, after AWS-mode keys issue/list/revoke was verified live in U6 Step 17.
+- **Build and Test**: build success. Unit + property 986, Postgres 89, performance 11 and infra 44 tests passed, with 0 failures. Live AWS and Antigravity Desktop 2.41.1 E2E PASS carried forward from U6 Step 17. Caveats are listed in the [summary](construction/build-and-test/build-and-test-summary.md).
+- **Live AWS**: three `coursefit-demo-*` stacks remain intact for evaluation. No teardown.
+- **Next Stage**: None. The team decided to stop here; Operations (placeholder) was not started.
+- **Status**: Updated 2026-12-16.

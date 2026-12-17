@@ -2,7 +2,8 @@
 
 **Owner**: Saksham Diwan. **Component**: C13. **App**: `apps/admin-cli`, distribution `coursefit-admin`, console script `coursefit-admin`.
 **Plan**: `aidlc-docs/construction/plans/u7-admin-cli-code-generation-plan.md` (Steps 1–16).
-**PRs**: PR 1, local mode (Steps 1–10): https://github.com/coursefit/coursefit/pull/16. PR 2, the admin Lambda and AWS mode (Steps 11–16): branch `u7-admin-cli-aws`, opened against master after PR #16 merges.
+**PRs**: PR 1, local mode (Steps 1–10): https://github.com/coursefit/coursefit/pull/16. PR 2, the admin Lambda and AWS mode (Steps 11–16): merged in PR #17.
+**Status**: Code Generation complete (2026-12-16). AWS-mode `keys issue/list/revoke` verified on the live AWS deploy in [U6 Step 17](../../u6-mcp-server/code/code-summary.md#step-17-live-aws-verification).
 
 ## Implemented behavior
 
@@ -58,7 +59,7 @@ Each one is recorded in the U7 design documents (Rule 2) and logged in `audit.md
 | P3 `keys *`, local (≤ 5 s) | 0.32 to 0.36 s |
 | P4 `inspect-fields` (≈ 1 s per subject) | 2.60 s for 3 subjects, live |
 | Live local `roster snapshot` (Step 10) | Swapped. 174 requests in 174.2 s, 4,607 courses, 14 classes skipped as `invalid_model` |
-| P3 and P5 in AWS mode | **Pending** the deploy (see open items) |
+| AWS mode on the live deploy (U6 Step 17) | `keys issue/list/revoke` succeeded; `key_issued`/`key_revoked` logged with zero key material; non-admin roles `implicitDeny` on `Admin` invoke. P3/P5 latency was not separately timed. |
 
 No test calls AWS or `catalog.cornell.edu`. AWS is covered by the in-process handler, botocore's `Stubber`, fake clients and a local HTTP endpoint. Catalog tests use the committed saved pages and fixture rule files. The only live calls were the manual roster runs against the public Class Roster API, at 1 request per second.
 
@@ -81,11 +82,11 @@ No test calls AWS or `catalog.cornell.edu`. AWS is covered by the in-process han
 |---|---|---|
 | Create the `coursefit-admin` function (A1 to A5) and the operator policy with MFA identities (S5) | Aditya | Open, to confirm. It resolves `database-handoff.md` open item A. |
 | `roster_refresh_handler` accepts `{"term": "SP27"}`; 0 async retries | Uday, Aditya | Open, to confirm |
-| Measure P3 (≤ 15 s, including a cold start) and P5 (≤ 5 s) in AWS mode | Saksham | After the deploy |
+| Measure P3 (≤ 15 s, including a cold start) and P5 (≤ 5 s) in AWS mode | Saksham | Functional check done in U6 Step 17; latency not timed (open, non-blocking) |
 | `field-mapping.md` lacks `exploreCriteriaIds` and `instrModeDescrshort`; 14 live classes are skipped as `invalid_model` | Aryan | Raised in PR #16 |
 | Review of the `Access.list_clients` protocol addition | Uday | Requested in PR #16 |
-| Tick US-7.1's four criteria (Rule 1 answer B, 2026-12-14) | Saksham | After an AWS-mode test on the real deploy. If there's no deploy before 2026-12-16, tick them with a note that local mode was the verified path. |
-| Open PR 2 (rebase `u7-admin-cli-aws` onto master) | Saksham | When the user confirms PR #16 has merged. Part B's Code Generation approval follows PR 2's merge. |
+| Tick US-7.1's four criteria (Rule 1 answer B, 2026-12-14) | Saksham | Done 2026-12-16, after the AWS-mode test in U6 Step 17 |
+| Open PR 2 (rebase `u7-admin-cli-aws` onto master) | Saksham | Done: merged as PR #17 |
 
 ## Extension compliance
 
