@@ -205,7 +205,18 @@ migrate() {
   app_secret=$(output "$base" AppSecretId)
   aws iam simulate-principal-policy --policy-source-arn "$role" \
     --action-names secretsmanager:GetSecretValue --resource-arns "$master" "$app_secret" --output json |
-    jq -e '(.EvaluationResults|length)==2 and all(.EvaluationResults[]; .EvalDecision | IN("implicitDeny","explicitDeny"))' >/dev/null ||
+    jq -e --arg m "$master" --arg a "$app_secret" '
+      (.EvaluationResults | length) >= 1 and
+      all(.EvaluationResults[]; .EvalDecision | IN("implicitDeny","explicitDeny")) and
+      (
+        ([.EvaluationResults[].ResourceSpecificResults[]? |
+          select(.EvalResourceDecision | IN("implicitDeny","explicitDeny")) |
+          .EvalResourceName] | unique | sort) == ([$m, $a] | sort)
+        or
+        ((.EvaluationResults | length) == 2 and
+          all(.EvaluationResults[]; (.ResourceSpecificResults // []) | length == 0))
+      )
+    ' >/dev/null ||
     die "Could not verify migration role isolation"
   invoke "$name" '{}' '(.applied|type)=="array"' || die "Migration failed. Application unchanged."
 }

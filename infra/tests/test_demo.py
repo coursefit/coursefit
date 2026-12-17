@@ -64,7 +64,7 @@ case "${0##*/} $1 $2" in
   'aws lambda get-function-configuration')
     if [[ $* == *"--query Role"* ]]; then echo role; else echo '{"Environment":{"Variables":{}}}'; fi ;;
   'aws iam simulate-principal-policy')
-    echo '{"EvaluationResults":[{"EvalDecision":"implicitDeny"},{"EvalDecision":"implicitDeny"}]}' ;;
+    jq -n --arg d "${SIM_DECISION:-implicitDeny}" '{EvaluationResults:[{EvalActionName:"secretsmanager:GetSecretValue",EvalDecision:$d,ResourceSpecificResults:[{EvalResourceName:"MasterSecretId",EvalResourceDecision:$d},{EvalResourceName:"AppSecretId",EvalResourceDecision:"implicitDeny"}]}]}' ;;
   'aws lambda invoke')
     mode=$(cat "$FAKE/mode")
     if [[ $FAIL_AT == "$mode" ]]; then echo '{"StatusCode":200,"FunctionError":"Unhandled"}'; exit 0; fi
@@ -303,3 +303,9 @@ def test_partial_conversion_stays_private_and_counts_actual_slots(demo):
     assert demo("reserve", SLOTS="112")[0].returncode != 0
     proc, log = demo("reserve", SLOTS="113")
     assert proc.returncode == 0 and "Mode=live" not in log
+
+
+def test_migration_role_isolation_rejects_allowed_secret(demo):
+    proc, log = demo("deploy", SLOTS="114", SIM_DECISION="allowed")
+    assert proc.returncode != 0 and "Could not verify migration role isolation" in proc.stderr
+    assert "Mode=staged" not in log and "Mode=live" not in log
