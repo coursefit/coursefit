@@ -128,6 +128,7 @@ Resources:
         Variables:
           COURSEFIT_DB_SECRET_ARN: !Ref AppSecret
       EventInvokeConfig:
+        MaximumEventAgeInSeconds: 900
         MaximumRetryAttempts: 0
       Events:
         Daily:

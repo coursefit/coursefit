@@ -100,7 +100,8 @@ def test_shared_image_private_roles_and_reservations():
     assert "aws:MultiFactorAuthPresent" in str(app["Operator"])
 
 
-def test_no_replay_and_alarm_dimensions():
+def test_scheduled_job_retry_policy_and_alarm_dimensions():
+    assert app["Roster"]["Properties"]["EventInvokeConfig"]["MaximumEventAgeInSeconds"] == 900
     for name, hour in [("Roster", 6), ("Cleanup", 7)]:
         props = app[name]["Properties"]
         assert props["EventInvokeConfig"]["MaximumRetryAttempts"] == 0
