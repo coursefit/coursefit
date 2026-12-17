@@ -38,7 +38,7 @@ All paths below are relative to the workspace root. Keep the deploy tooling in `
 ## Live verification and closeout
 
 - [x] Step 16. Write `aidlc-docs/construction/u6-mcp-server/code/runbook.md` with exact commands, prerequisites, rollback and manual teardown. Recheck credits, private email recipient, account, evaluation date, regional support and actual unreserved headroom before provisioning. Require at least 114 unreserved slots initially in reserved mode and count only missing reservations on updates. The approved supervised demo amendment permits explicit omission for a new deployment only. Keep live execution separate from local CI.
-- [ ] Step 17. At the authorized deployment, confirm budget and SNS delivery, private database access, migration result, all five configured caps, job success and denied admin access. Run the full AWS checklist on one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, version and results for native authentication, all 12 tools, invalid-key rejection, isolation, planning through shortlist and plan resume. Preserve separate redacted security evidence and check latency under load.
+- [x] Step 17. At the authorized deployment, confirm budget and SNS delivery, private database access, migration result, all five configured caps, job success and denied admin access. Run the full AWS checklist on one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, version and results for native authentication, all 12 tools, invalid-key rejection, isolation, planning through shortlist and plan resume. Preserve separate redacted security evidence and check latency under load. *(Completed 2026-12-17 in reserved mode `10/1/1/1/1` with Antigravity Desktop 2.41.1; see [code-summary.md](../u6-mcp-server/code/code-summary.md#step-17-live-aws-verification) and [logical-components.md](../u6-mcp-server/infra/nfr-design/logical-components.md#desktop-acceptance-record-q3-and-q4). Live stacks remain running for evaluation; disposable E2E keys revoked.)*
 - [ ] Step 18. Verify teardown preview against the stack inventory. Document post-evaluation manual deletion order, backup and log expiry, NAT and Elastic IP removal and residual billing review. Do not delete the evaluation environment during verification. Write `aidlc-docs/construction/u6-mcp-server/code/code-summary.md` with results, exceptions and extension coverage. Obtain Code Generation approval before whole-team Build and Test.
 
 ## Plan approval
@@ -59,7 +59,7 @@ Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration che
 - [x] Record approval, update designs and identify upstream impact before coding.
 - [x] Implement explicit demo mode, private capacity check, stop and restoration.
 - [x] Validate modes, refusal cases and recovery offline. Update operator instructions.
-- [ ] Measure actual RDS capacity and verify AWS behavior during authorized deployment. Steps 13, 17 and 18 remain open.
+- [x] Measure actual RDS capacity and verify AWS behavior during authorized deployment. *(Measured 2026-12-17 on PostgreSQL 17.9 `db.t4g.micro`: `maximum=79`, `reserved=9`, `observed=11`, `free=59` vs 14 reserved Lambda slots; deployed in full reserved mode because 1,000 unreserved slots were available. Step 18 remains open.)*
 
 ## Infrastructure PR preparation — 2026-12-16
 

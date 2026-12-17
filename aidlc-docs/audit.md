@@ -2721,3 +2721,27 @@ Steps 1–16 (including Step 13 integrated release validation and the S1–S10 M
 **Context**: Team review gate complete. Step 17 preflight starting; no AWS resources modified yet. Step 18 held pending Step 17 completion.
 
 ---
+
+## U6 Code Generation — Step 17 parameters confirmed and controls started
+**Timestamp**: 2026-12-17T01:45:00Z
+**User Input**: "[Confirmed deployment parameters with account ID and operator email redacted per Security Baseline: reserved concurrency mode (10/1/1/1/1) in us-east-1, AWS credits confirmed, create Secrets Manager secret coursefit-demo/openrouter-api-key from local .env without printing key, primary model google/gemini-3.1-flash-lite with fallback unset/disabled, Antigravity Desktop selected for E2E acceptance, isolated commits preferred.]"
+**AI Response**: "Committed and pushed PR #20 ready-for-review AI-DLC updates (c2824fc). Created Secrets Manager secret coursefit-demo/openrouter-api-key in us-east-1 without printing the key value. Launched infra/demo.sh controls to provision KMS key, ECR repository, account-wide USD 25 monthly budget (50/80/100% actual alerts excluding credits/refunds), and SNS alarm topic."
+**Context**: Step 17 controls phase in progress; awaiting SNS email subscription confirmation before running infra/demo.sh deploy.
+
+---
+
+## U6 Code Generation — SNS confirmed and AWS deploy started
+**Timestamp**: 2026-12-17T01:49:00Z
+**User Input**: "I have confirmed the subscription on the AWS SNS email. You can continue working on deploying the infra"
+**AI Response**: "Verifying confirmed SNS subscription on coursefit-demo-alerts and starting infra/demo.sh deploy in reserved concurrency mode (10/1/1/1/1) with primary model google/gemini-3.1-flash-lite and no fallback."
+**Context**: Step 17 full deployment (build/scan/publish release image, provision VPC/NAT/RDS PostgreSQL 17, bootstrap roles, verify migration role isolation, run migrations, stage app stack, seed SP27 roster).
+
+---
+
+## U6 Code Generation — Step 17 live AWS and Antigravity Desktop E2E passed
+**Timestamp**: 2026-12-17T03:04:00Z
+**User Input**: "[Step 17 E2E acceptance results with operator email redacted per Security Baseline: confirmed receipt of ALARM: 'coursefit-demo-Auth' SNS email; Antigravity Desktop 2.41.1 passed valid key + 12-tool discovery, full SP27 student workflow + resume, cross-user isolation with antigravity-e2e-student-2, negative auth client registration block, and recording hygiene. Instructed NOT to delete any live AWS infrastructure; revoke only the two disposable E2E API keys, record sanitized Step 17 evidence, hold Step 18 non-destructively, merge latest origin/master, run local checks, commit cleanly, and push u6-infrastructure.]"
+**AI Response**: "Revoked both disposable E2E API keys (antigravity-e2e-student-1 and antigravity-e2e-student-2), deleted the local gitignored key file, and verified zero active keys remain. Left all three live AWS stacks, RDS, secrets, and the live endpoint completely intact. Merged origin/master (193c969, PR #22 CI parallelization) into u6-infrastructure (eb93866), preserving the infrastructure job and COURSEFIT_PERF_FACTOR=3 in .github/workflows/ci.yml. Recorded sanitized Step 17 live evidence across code-summary.md, logical-components.md, u6-mcp-server-code-generation-plan.md, and aidlc-state.md. Held Step 18 pending explicit go-ahead."
+**Context**: Step 17 complete (17/18). Security Baseline (SECURITY-01–15) verified live; partial PBT N/A for demo.sh parser fix; Resiliency Baseline disabled. Live AWS infrastructure untouched and running for evaluation.
+
+---
