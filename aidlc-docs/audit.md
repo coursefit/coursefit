@@ -2134,3 +2134,125 @@ Q4 (live run): Include the live run in Code Generation. The OpenRouter key is in
 **Context**: CONSTRUCTION - U8 Benchmark complete (NFR-D and ID skipped); Build and Test waits for the whole team after U6
 
 ---
+
+## U6 MCP Server - NFR Requirements start
+**Timestamp**: 2026-12-15T03:35:09Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find U6 MCP Server, and start its first stage for my part (tools and handler). Work on the u6-mcp-server branch, which is based on u5-planning; PR #18 will merge into master soon. Aditya owns the infrastructure and the Infrastructure Design stage. The U5 wiring is in packages/coursefit-planning/README.md."
+**AI Response**: "U6 Functional Design is SKIP (contract fixed in U0), so the first stage is NFR Requirements. Loaded construction/nfr-requirements.md. Reviewed C1 in component-methods.md, the U5 README wiring, requirements NFR-1 to NFR-5 and R1/R2, U1 NFR requirements and NFR Design (T-3 one event loop per instance, awaiting Uday's confirmation), U1 rate-limit rules and U0 busy-block limits. The official MCP SDK is not yet in uv.lock, and no R2 spike result is recorded. Created aidlc-docs/construction/plans/u6-mcp-server-nfr-requirements-plan.md with scope (Uday: tools and handler; Aditya: infra), agreed constraints, and 8 questions: Lambda-to-MCP adapter, deadline vs host timeouts, U6 time budget, Function URL access logging (SECURITY-02), body size limit, API key when a host can't send a header (R2), test layers and properties, new dependencies. Asking in chat with recommended options."
+**Context**: CONSTRUCTION - U6 MCP Server (Uday's part), NFR Requirements Steps 1-4
+
+---
+
+## U6 MCP Server - NFR Requirements answers Q1-Q4
+**Timestamp**: 2026-12-15T03:42:00Z
+**User Input**: "Q1: \"A, plus a local run mode: A small adapter keeps one event loop and starts the session manager once, which Mangum breaks, without changing Aditya's bundle. Also add a local mode that runs the same server on a laptop against local Postgres, so we can develop, verify hosts and demo even if the AWS deploy isn't ready.\" Q2: \"A 55-second deadline guarantees students get CourseFit's reply instead of a host timeout when Codex cuts calls at 60 seconds. NFR-1.1's 60-second target still holds. We'll ask Aditya for a 90-second Lambda timeout so the deadline is always reached first.\" Q3: \"The warm 50 ms target is cheap to test reliably in process. A cold-start test that includes database connection and roster loading would be flaky on shared CI runners, so we'll measure cold start during the demo and host verification instead.\" Q4: \"One structured line per request meets SECURITY-02 without adding CloudFront to an already tight schedule. Excluding keys, source addresses, bodies and student text keeps the log safe, and requests that fail before any tool runs still leave a record.\""
+**AI Response**: "Recorded Q1 A plus a local run mode, Q2 A, Q3 B (warm target only; each reason matched one option), Q4 A. Q1's local mode changes scope, so Q8 was re-asked as a follow-up on how local mode runs and what it adds."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements Step 2
+
+---
+
+## U6 MCP Server - NFR Requirements answers Q5-Q8 and artifacts
+**Timestamp**: 2026-12-15T03:47:17Z
+**User Input**: "Q5: \"Valid calls stay under 100 KB, so 256 KB gives generous room while rejecting oversized bodies before we spend time parsing them. A test proving the largest valid set_busy_blocks call fits prevents us from blocking real users.\" Q6: \"Keys in URLs leak into logs and history, which breaks NFR-2.7. Header-only is safest, and mcp-remote is a well-known fallback if Claude Desktop can't send headers. Waiting for the spike would block U6 on Aditya's schedule.\" Q7: \"The three layers prove what matters: every tool works and is ownership-checked, the handler rejects bad requests safely, and S1–S10 work end to end through MCP. The two properties guard against leaking internals and cross-student access, which are our most serious failure modes.\" Q8: \"Only the official MCP SDK is needed, since our own adapter replaces Mangum and uvicorn. Fewer dependencies means less to audit and a smaller Lambda bundle for Aditya.\""
+**AI Response**: "Recorded Q5 A, Q6 A, Q7 A, Q8 A. Q8 clarification: PyPI shows mcp 2.3.0 already depends on uvicorn, so local mode uses the SDK's own runner and U6 declares only mcp, matching the reason; uvicorn still ships in the bundle transitively (noted as a handoff). Wrote u6-mcp-server/nfr-requirements/nfr-requirements.md (H1-H4, P1-P4, S1-S6, L1-L4, R1-R3, T1-T3, M1-M2, handoffs, extension table) and tech-stack-decisions.md. Q2 decision propagated (deadline start + 55 s): component-methods.md S1-S4 note, U5 nfr-requirements.md, nfr-design-patterns.md, logical-components.md, code-summary.md and packages/coursefit-planning/README.md. U1 nfr-design-patterns.md section 2: T-3 confirmed (one loop per instance). New interface item I-U1-1: U1 log allow-list gains HTTP access-log fields, own commit in U6 CG, Saksham reviews. Rule 1: stories unaffected; NFR-2.3 (secrets in Secrets Manager) is affected by local mode reading secrets from the developer's environment, so a clarifying note is proposed to the user, not applied. Extensions: Security Baseline 02, 03/14, 05, 08, 09/15, 10, 11, 12 compliant; 01, 06, 07, 13 N/A (Infrastructure Design / U1). PBT 03, 07, 08, 09 planned (P-U6-1, P-U6-2); PBT-02 N/A. Resiliency disabled, skipped. Presented the NFR Requirements completion message."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements Steps 2-6
+
+---
+
+## U6 MCP Server - NFR Requirements approval
+**Timestamp**: 2026-12-15T03:55:23Z
+**User Input**: "Yes to both. Add the NFR-2.3 sentence: local mode reads secrets from the developer's own environment, binds only to 127.0.0.1, and is never deployed, which keeps the requirements accurate. And yes, a host check against local mode counts for US-6.1, because the course only requires the product to run locally and this keeps the demo independent of the AWS deploy; record that in US-6.1. Then Continue to Next Stage: the NFR requirements match our Q1–Q8 answers. Commit and push all changes to u6-mcp-server before starting NFR Design."
+**AI Response**: "Rule 1 edits approved and applied: requirements.md NFR-2.3 gains the local-mode sentence; stories.md US-6.1 records that a host check against local mode counts, with the user's reason. NFR-U6-T3 updated to match. Recorded approval in the plan file and marked U6 NFR-R [x] in aidlc-state.md. Committing and pushing to u6-mcp-server, then starting NFR Design."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Requirements approved (Step 7)
+
+---
+
+## U6 MCP Server - NFR Design start, answers and artifacts
+**Timestamp**: 2026-12-15T04:28:56Z
+**User Input**: "Q1: \"Only the low-level Server lets us run C1's order exactly (authenticate before validating) and return our own generic ToolError messages. MCPServer would leak student input in validation errors, and untyped dicts would make hosts fill in tool arguments less reliably.\" Q2: \"FR-1.1 says every MCP request carries a key, so checking it before MCP keeps unauthenticated callers from listing tools or probing the server. Rate limits and ownership stay per tool because they need the tool name and plan ID.\" Q3: \"The bridge keeps SDK problems visible as fixed sdk_log events while dropping message text and stack traces that could contain student input. Silencing would hide real failures, and leaving them unchanged breaks NFR-2.7.\" Q4: \"Running the real MCP client over in-process HTTP tests the actual Bearer header, adapter and chain without a network or port. One shared harness for tools, handler and S1–S10 tests means less test code and no gap in coverage.\" Q5 (follow-up): \"Declaring uvicorn explicitly means an SDK update can't silently break local mode, which is our demo fallback. Keeping it in a local-only dev group pinned to the already-locked version adds nothing new to audit and leaves the Lambda bundle unchanged, so the runtime still declares only mcp.\""
+**AI Response**: "Loaded construction/nfr-design.md. Read the mcp 2.3.0 source (scratchpad): FastMCP renamed MCPServer; MCPServer validates arguments before the tool runs and returns Pydantic error text with input values; SDK logs exception text; session manager run() once per instance; streamable_http_app has max_request_body_size and auto DNS-rebinding protection on 127.0.0.1; in-memory transport has no headers; httpx2.ASGITransport exists. Corrected FastMCP naming in the U6 NFR-R docs (wording only). Created u6-mcp-server-nfr-design-plan.md with Q1-Q4; asked Q5 as a follow-up (low-level Server has no runner). Recorded Q1-Q5 all A. Q5 amends NFR-R Q8: uvicorn in a local-only dependency group; tech-stack-decisions.md and NFR-U6-H3/T1 updated. Wrote nfr-design-patterns.md (P1 dispatcher on low-level Server, P2 auth before MCP, P3 body limit, P4 one loop and keeper task, P5 access log and SDK log bridge, P6 fail closed, P7 configuration, P8 jobs; test design) and logical-components.md (components, Lambda entry points, proposed environment variables, I-U1-1 fields, dependencies). Rule 2: component-methods.md C1 and C12 updates. Rule 1: stories unaffected; NFR-2.5 says the body size is limited 'at the gateway', but it is now limited in code by HttpGate, so a wording change is proposed to the user, not applied. Extensions: Security Baseline 02, 03/14, 05, 08, 09/15, 10, 11, 12 compliant; 01, 06, 07, 13 N/A (Infrastructure Design / U1). PBT 03, 07, 08, 09 designed (P-U6-1, P-U6-2); PBT-02 N/A. Resiliency disabled, skipped. Presented the NFR Design completion message."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Design Steps 1-7
+
+---
+
+## U6 MCP Server - NFR Design approval
+**Timestamp**: 2026-12-15T04:35:56Z
+**User Input**: "Yes, change NFR-2.5 to \"limited before parsing, in the MCP server's request gate\", since that's how it actually works. Continue to Next Stage: the NFR design matches our Q1–Q5 answers. Commit and push everything to u6-mcp-server, then stop. Aditya will run Infrastructure Design next in his own session."
+**AI Response**: "Rule 1 edit approved and applied: requirements.md NFR-2.5 now reads 'Request body size is limited before parsing, in the MCP server's request gate.' Recorded approval in the plan file and marked U6 NFR-D [x] in aidlc-state.md; ID is next for Aditya in his own session. Committed and pushed to u6-mcp-server, then stopped."
+**Context**: CONSTRUCTION - U6 MCP Server, NFR Design approved; next stage Infrastructure Design (Aditya)
+
+---
+
+---
+
+## U6 MCP Server - Code Generation Part 1 (driver change and plan)
+**Timestamp**: 2026-12-16T19:00:00Z
+**User Input**: "can i finish u6?" / "uday hasn't started, start U6 code generation"
+**AI Response**: Aryan Patel takes over U6 tools and handler Code Generation from Uday Tyagi, who hadn't started the code (the u6-mcp-server branch had only the approved NFR Requirements and NFR Design at b91bac8).
+- Branched from origin/u6-mcp-server and merged master. The audit.md conflict was resolved by keeping both histories.
+- Read code-generation.md, the U6 NFR Requirements and NFR Design (P1-P8 and the test design), component-methods.md C1 and C12, the U5 wiring README, and Aditya's integration handoff in PR #20 (entry points, environment variables, and timeouts: 75 s MCP, 600 s roster, 60 s cleanup, 300 s migration).
+- Confirmed that mcp 2.3.0 is the latest release on PyPI.
+- Wrote aidlc-docs/construction/plans/u6-mcp-server-tools-code-generation-plan.md: 17 steps and 4 questions (MCP timeout, OpenRouter secret format, fallback model, order of work). It is named differently from Aditya's infrastructure plan so the two don't collide.
+
+Asking for answers with reasons, then plan approval.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 (plan awaiting answers)
+
+---
+
+## U6 MCP Server - Code Generation Plan Answers and Approval
+**Timestamp**: 2026-12-16T19:20:00Z
+**User Input**: "Q1 A: 75 s, to match Aditya's infrastructure in PR [#20](https://github.com/coursefit/coursefit/pull/20). It's still well above the 55 s tool deadline and the 60 s end-to-end target, and it avoids changing the template on deadline day.
+
+Q2 A: Accept a plain string or {"api_key": "..."}, so a formatting mismatch between Sai and Aditya can't break startup. A bad value still fails fast without printing the key.
+
+Q3 A: Primary only until Sai picks a fallback. U4 already supports no fallback, and Sonnet timed out in the benchmark, so defaulting to it would be a bad choice.
+
+Q4 A: Demo path first, because the deadline is tonight and the demo is 30% of the grade. Anything left unfinished gets recorded honestly in the code summary.
+
+Approve the plan: it covers every NFR design decision and Aditya's handler contracts, and the code goes in apps/mcp-server."
+**AI Response**: Recorded Q1-Q4 as A with the user's reasons and the plan approval in the plan file. Starting Part 2 at Step 1.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 1 approved
+
+---
+
+## U6 MCP Server - User Messages During Code Generation
+**Timestamp**: 2026-12-16T20:30:00Z
+**User Input**: "anything else would be required form me before the pr for this part as part of ai dlc?" / "i wont be able to look at this so once code is finhsed put up the pr, ask review from aditya and ask him to try and run it locally with his openrouter key"
+**AI Response**: Listed what AI-DLC still needs before the PR:
+- the Code Generation completion approval (letter plus reason) after the code is read and run;
+- a local run with a real OpenRouter key;
+- answers to any Rule 1 prompt;
+- awareness of the Rule 2 decisions;
+- agreement to open the PR.
+
+The user delegated: open the PR when the code is finished, request Aditya's review, and ask him to run it locally with his OpenRouter key. The Code Generation approval is therefore recorded as pending; Aditya's local run is the "run before approving" check.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 2
+
+---
+
+## U6 MCP Server - Code Generation Part 2 Complete (approval pending)
+**Timestamp**: 2026-12-16T23:55:00Z
+**User Input**: (none; executing the approved plan, Steps 1-17)
+**AI Response**: All 17 steps are done on u6-mcp-server.
+- Added the apps/mcp-server workspace member (mcp 2.3.0; local-only uvicorn).
+- I-U1-1 log fields are in their own commit, for Saksham.
+- Built the server: settings, the 12-tool registry, the dispatcher (P1 chain, field-path-only validation, 55 s deadline), HttpGate (256 KB, Bearer, access log), app and runtime (stateless JSON Streamable HTTP, one loop, keeper task, lazy services), `coursefit-server local` and `init-local`, the Function URL adapter, and the roster, cleanup and migrate jobs (AdvisoryLock, remaining-time deadline).
+- Tests: 37 U6 tests (tools through the SDK client, gate and adapter, jobs, Postgres demo flow, P-U6-1, P-U6-2, speed).
+
+Verification:
+- Lock, ruff and format: clean.
+- Strict mypy: 241 files clean.
+- pip-audit: no known vulnerabilities.
+- Whole workspace with Postgres (ci profile, factor 2): 1,076 passed.
+- Local smoke test against the real SP27 roster: 4,606 courses loaded with 174 requests; 12 tools over real HTTP; 401 without a key; model_unavailable with a dummy OpenRouter key; logs hold no key or student text.
+
+Rule 2 decisions are recorded in u6-mcp-server/nfr-design/logical-components.md §6 and in component-methods.md C1 and C12; U6 NFR Requirements and the U5 README are updated for the 75 s timeout. The SDK's 400 bodies echoed input values; this was found by P-U6-1 and fixed in HttpGate.
+
+Rule 1: no requirement or story impact.
+
+Not done, recorded in tools-code-summary.md: a real model call and desktop host checks (they need a key; assigned to Aditya's local run), S1-S10 through MCP (one flow, plus U5's service-level S1-S10), the per-tool speed test, and the migrate success path on Postgres.
+
+The Code Generation approval is pending: per the user's instruction, opening the PR with Aditya as reviewer and asking him to run it locally with his OpenRouter key.
+**Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 2 complete (approval pending)
+
+---

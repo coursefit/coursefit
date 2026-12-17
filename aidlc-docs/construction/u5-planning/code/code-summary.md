@@ -77,7 +77,7 @@ Run on 2026-12-15 with Python 3.12, uv 0.11.32 (the CI pin) and Docker Postgres 
 ## Notes for U6 (Uday: tools and handler; Aditya: infrastructure)
 
 - Build `PlanningServices` once per Lambda instance.
-- Pass `deadline = time.monotonic() + 60`, taken at tool-call start, to `say`, `get_recommendations`, `select_course` and `remove_course`.
+- Pass `deadline = time.monotonic() + 55` (55 s since U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off; NFR-1.1 still holds), taken at tool-call start, to `say`, `get_recommendations`, `select_course` and `remove_course`.
 - Register `PlanningInputError` → `invalid_input`.
 - `list_requirements` calls `catalog.list_supported` directly.
 - `list_section_options` returns U3's `FeasibleSet` (at most 50 plus the total). U6 maps it, depending on carry-back item #8.

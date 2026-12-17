@@ -36,7 +36,7 @@ U5 adds no infrastructure: no queue, cache, circuit breaker or background job. I
 
 - **U6 (Uday, tools and handler):**
   - Build `PlanningServices` once per Lambda instance.
-  - Pass `deadline = time.monotonic() + 60.0` taken at tool-call start.
+  - Pass `deadline = time.monotonic() + 55.0` taken at tool-call start (55 s since U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off; NFR-1.1 still holds).
   - Register `PlanningInputError`.
 - **U6 (Aditya, infrastructure):** keep the MCP Lambda's timeout above 60 s. The exact value is set in U6 Infrastructure Design.
 - **U8:** call `PlanningServices.build` with a fallback-disabled gateway, and pass its own deadline per turn.

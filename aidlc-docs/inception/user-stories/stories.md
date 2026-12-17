@@ -203,6 +203,7 @@ In the stories, "the assistant" means the student's MCP host (Claude Desktop, Cl
 - **Given** a missing, unknown, or revoked key, **when** any tool is called, **then** the request is rejected with a generic authentication error and no data is returned.
 - **Given** repeated failed authentication attempts, **when** the threshold is crossed, **then** an operator alert fires and the requests are rate-limited.
 - [ ] Verified working in Claude Desktop and in Claude Code or Codex.
+  - A host check against local mode (NFR-U6-H3) counts, because the course only requires the product to run locally and this keeps the demo independent of the AWS deploy. *(Added 2026-12-15, U6 NFR Requirements approval.)*
 
 ### US-6.2 Resume a saved plan
 **As** a student coming back days later, **I want** to list my plans and pick up where I left off, **so that** I don't start over.
