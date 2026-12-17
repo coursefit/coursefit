@@ -18,6 +18,7 @@ dev = [
     "coursefit-contracts[testing]",
     "coursefit-schedule[testing]",
     "pytest>=9.0.3,<10",
+    "pytest-xdist>=3.6,<4",
     "hypothesis>=6.100,<7",
     "ruff==0.8.6",
     "mypy>=1.13,<2",
