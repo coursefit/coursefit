@@ -166,5 +166,7 @@ def make_db(db_env: DbEnv) -> Callable[..., Database]:
 def pytest_collection_modifyitems(items: list[Any]) -> None:
     """Mark every test that uses the container, so ``-m "not db"`` skips them."""
     for item in items:
-        if "db_env" in getattr(item, "fixturenames", ()):
+        callspec = getattr(item, "callspec", None)
+        params = getattr(callspec, "params", {}) if callspec is not None else {}
+        if "db_env" in getattr(item, "fixturenames", ()) or params.get("store") == "postgres":
             item.add_marker(pytest.mark.db)
