@@ -42,7 +42,7 @@ connect()
 - **A statement is never retried once sent** (Q2). The only retry is reconnecting before any request work. If a statement fails because the connection dropped, the call fails with `internal`, and the holder marks the connection closed so the next invocation reconnects.
 - The 1-second client-side limit on the check is needed because a connection broken during a freeze can hang on the network instead of failing. The server-side `statement_timeout` can't help when the server never receives the query.
 
-## 2. The event loop (D2; Q10) **[confirm: Uday, T-3]**
+## 2. The event loop (D2; Q10) **[confirmed by Uday 2026-12-15, U6 NFR Requirements Q1: one loop per instance, kept by U6's own adapter]**
 
 U1 doesn't create or own a loop. It opens its connection on whatever loop is running at the first invocation and checks for a loop change on every invocation.
 

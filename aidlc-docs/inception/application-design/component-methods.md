@@ -42,6 +42,19 @@ Every tool runs through the same chain: `authenticate` → `check_rate_limit` �
 
 **Errors**: one generic `ToolError{code, message}` for all tools. Codes: `unauthenticated`, `rate_limited`, `not_found` (also used for plans the caller doesn't own), `invalid_input`, `infeasible_selection`, `model_unavailable`, `internal`.
 
+> **Update (U6 NFR Design, 2026-12-15):** the chain is split across two U6 components (design in `aidlc-docs/construction/u6-mcp-server/nfr-design/`).
+> - `HttpGate` authenticates **every** HTTP request before MCP, including `initialize` and `tools/list` (Q2). It also enforces the 256 KB body limit.
+> - `ToolDispatcher` runs on the SDK's low-level `Server` (Q1; `MCPServer`, formerly FastMCP, is not used). It runs `check_rate_limit` → validate the U0 input model → `require_plan_owner` → the U5 service → `error_boundary`.
+> - A validation error returns `invalid_input` naming at most 5 field paths and never values.
+> - Results and `ToolError`s are both returned as `CallToolResult`, with the JSON in `structuredContent` and in one text item. `isError` is true for a `ToolError`.
+> - Model-backed tools pass `deadline = monotonic() + 55`.
+
+> **Update (U6 Code Generation, 2026-12-16):** implemented in `apps/mcp-server` (`coursefit_server`).
+> - Tools whose result is a list return `{"items": [...]}`, because MCP's `structuredContent` must be an object.
+> - `list_section_options` returns `{"combinations": [...], "total": n}`.
+> - The body of an SDK error response is replaced with a generic JSON-RPC error.
+> - Details: `aidlc-docs/construction/u6-mcp-server/nfr-design/logical-components.md` §6.
+
 ---
 
 ## Platform and shared database (U1)
@@ -282,6 +295,15 @@ def plan_cleanup_handler(event, context) -> dict                                
 def migrate_handler(event, context) -> dict                                     # applies pending migrations; {"applied": [versions]}
 ```
 
+> **Update (U6 NFR Design, 2026-12-15):** the three handlers live in `coursefit_server.jobs` and share the MCP Lambda bundle. Each one keeps one event loop per instance, calls `begin_invocation()` first, and on failure re-raises a generic `RuntimeError("job failed")` after logging the exception type only.
+
+> **Update (U6 Code Generation, 2026-12-16):** the entry points and events match the infrastructure handoff (PR #20):
+> - roster refresh: `{"term": "SP27"}` → numeric counts, with `AdvisoryLock(db)` and a deadline of the remaining time minus 10 s;
+> - plan cleanup: `{}` → `{"deleted": n}` (plans idle 30 days);
+> - migrate: `{}` → `{"applied": [...]}`.
+>
+> Timeouts: 600 s, 60 s and 300 s.
+
 > **Update (U1 NFR Requirements, 2026-12-12):** `migrate_handler` runs as its own deploy step, with the migrator role, before new code takes traffic (U1-NFR-M1). Job handlers open database sessions with explicit, longer timeouts than the request path (U1-NFR-T7).
 
 The roster Lambda's asynchronous invocation configuration expires queued events at 900 seconds and sets function-error retries to zero. The handler has a 600-second execution timeout.
@@ -328,7 +350,7 @@ def handler(event: dict, context) -> dict    # AdminEvent -> AdminResponse; keys
 
 ## S1–S4 — Planning Services (U5)
 
-> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 60 s) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
+> **Added (U5 Functional Design, 2026-12-14):** the service signatures, which this document didn't have before. Each method takes the caller's `client_id` and returns U0 types only. Model-backed methods take the caller's absolute monotonic `deadline` (U6 sets it at request start + 55 s; changed from 60 s by U6 NFR Requirements Q2, 2026-12-15, so the reply beats a 60 s host cut-off) and build one `TurnBudget` per request, with a model deadline 3 s earlier (`SAVE_RESERVE = 3.0`, a constant) so the save and the reply always fit (U5 NFR-U5-P2). S2, S3 and S4 take an optional `clock` (default `time.monotonic`) that is passed to each `TurnBudget`, so tests can fix time (U5 NFR Design Q4). Design and rules: `aidlc-docs/construction/u5-planning/functional-design/`.
 
 ```python
 # coursefit_planning
