@@ -6,6 +6,8 @@ These signatures describe interfaces only. Detailed business rules come later in
 
 ## C1 — MCP Interface
 
+The U6 AWS runtime requires `COURSEFIT_PRIMARY_MODEL`. Its optional `COURSEFIT_FALLBACK_MODEL` environment variable is supplied only when a fallback model ID is configured.
+
 Every tool runs through the same chain: `authenticate` → `check_rate_limit` → validate the input schema → (for tools with a plan) `require_plan_owner` → call the service → `error_boundary`.
 
 | # | Tool | Input | Output | Stories |
@@ -281,6 +283,8 @@ def migrate_handler(event, context) -> dict                                     
 ```
 
 > **Update (U1 NFR Requirements, 2026-12-12):** `migrate_handler` runs as its own deploy step, with the migrator role, before new code takes traffic (U1-NFR-M1). Job handlers open database sessions with explicit, longer timeouts than the request path (U1-NFR-T7).
+
+The roster Lambda's asynchronous invocation configuration expires queued events at 900 seconds and sets function-error retries to zero. The handler has a 600-second execution timeout.
 
 ## C13 — Admin CLI
 

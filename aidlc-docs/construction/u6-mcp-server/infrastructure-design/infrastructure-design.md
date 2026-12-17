@@ -18,7 +18,9 @@ AWS SAM and CloudFormation manage five Python 3.12 Linux x86_64 functions. Use o
 | Migrate | 1 | 512 | 300 | Deployment identity only. Migrator secret after one-time bootstrap. |
 | Admin | 1 | 512 | 60 | MFA operator invocation only. App secret. No external model or roster access. |
 
-Proposed UTC times avoid overlap. Disable flexible windows. Scope each scheduler role to its own target. Disable scheduler retries and Lambda asynchronous retries for refresh and cleanup. Alarm on invocation errors, dropped events and missing daily completion. Keep the prior snapshot if refresh fails. Limit Cornell fetches to one per second. Permit operator invocation only for admin and roster.
+Proposed UTC times avoid overlap. Disable flexible windows. Scope each scheduler role to its own target. Set Scheduler delivery retries and Lambda async function-error retries to zero for refresh and cleanup. Cap the roster event age in Lambda's async queue at 900 seconds so a throttled refresh can only wait 15 minutes. Alarm on invocation errors, dropped events and missing daily completion. Keep the prior snapshot if refresh fails. Limit Cornell fetches to one per second. Permit operator invocation only for admin and roster.
+
+MCP requires `COURSEFIT_PRIMARY_MODEL` and accepts an optional `COURSEFIT_FALLBACK_MODEL`. Deploy with an empty `FallbackModel` stack parameter when the operator leaves the fallback unset or empty. SAM then omits the environment variable. A nonempty parameter passes the configured model ID to MCP. Keep the OpenRouter secret reference required.
 
 ## Network and persistence
 

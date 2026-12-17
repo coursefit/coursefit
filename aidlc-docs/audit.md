@@ -2471,3 +2471,61 @@ Once complete, give me the PR link, teammate messages, and a concise checklist o
 **Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
 
 ---
+## U6 Code Generation — PR #20 follow-ups
+**Timestamp**: 2026-12-17T00:00:39Z
+**User Input**: "I’m working on CourseFit U6 infrastructure in `coursefit`. My branch is `u6-infrastructure`, and [draft PR #20](https://github.com/coursefit/coursefit/pull/20) targets `master`. Use AI-DLC. Read `aidlc-docs/aidlc-state.md` and the U6 Code Generation plan to confirm the current state before making changes.
+
+
+
+I reviewed Aryan’s [U6 handler PR #21](https://github.com/coursefit/coursefit/pull/21). CI passed, and the four Lambda entry points, roster advisory lock, and 75/600/60/300-second timeouts match the infrastructure. I’m holding approval until I run a local planning conversation with a real OpenRouter key and confirm that `say` returns a follow-up question and then a shortlist.
+
+
+
+Please handle these PR #20 follow-ups:
+
+1. Address [Aryan’s roster comment](https://github.com/coursefit/coursefit/pull/20#issuecomment-7788828592). Set `MaximumEventAgeInSeconds: 900` on the roster Lambda’s `EventInvokeConfig`, keep `MaximumRetryAttempts: 0`, and update the infrastructure test and runbook. The age limit caps how long a throttled event can wait in Lambda’s async queue.
+2. Make `COURSEFIT_FALLBACK_MODEL` optional in the deployment path, consistent with PR #21. The app accepts an unset fallback, while `infra/demo.sh` currently requires a nonempty value. Preserve support for an explicitly configured fallback model.
+3. Reconcile the acceptance docs during integration. Local smoke tests count as development evidence. AWS acceptance requires end-to-end verification on both ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. Flag proposed changes to upstream requirements or user stories for my approval.
+
+Proceed with the independent PR #20 fixes and local validation now. Wait for my approval before integrating PR #21. Keep integration and live verification pending, and do not provision AWS resources."
+**AI Response**: "Resumed approved U6 Code Generation Part 2. Steps 13, 17 and 18 remain open. Read Aryan's roster comment and compared PR #21 at d7659ba with the infrastructure contract. The authorized scope covers the independent roster and fallback fixes and offline validation. Record upstream edits as proposals for integration. Security Baseline applies. Partial PBT applies to pure transformations and serialization. Resiliency Baseline is disabled and skipped."
+**Context**: Construction, U6 infrastructure. Handler integration, AWS provisioning and live verification remain pending.
+
+---
+
+## U6 Code Generation — deployment design updates
+**Timestamp**: 2026-12-17T00:02:39Z
+**AI Response**: "Updated the U6 infrastructure design, component methods and Code Generation plan before implementation. The roster age limit applies to queue residence. The Bash deploy command will pass an explicit empty FallbackModel override to clear an existing setting, and SAM will omit the MCP environment key. Other operations retain the deployed parameter. Proposed FR-8.1, FR-8.2 and US-7.5 wording in u6-pr20-follow-up-questions.md. Approval is pending with a letter and reason. D1, NFR-5.2, R2 and US-6.1 already specify the required clients."
+**Context**: PR #20 independent fixes. Requirements and stories remain unchanged. Acceptance reconciliation and PR #21 integration are pending.
+
+---
+
+## U6 Code Generation — PR #20 local validation complete
+**Timestamp**: 2026-12-17T00:09:43Z
+**AI Response**: "Implemented the 900-second roster async event age with zero function-error retries and made deployment fallback optional with explicit clearing on redeploy. All 1,071 tests passed, including 42 infrastructure tests, under the CI Hypothesis and performance profile with disposable PostgreSQL. The initial sandboxed attempt could not reach Docker. SAM lint, the offline SAM transform, CloudFormation lint, Trivy high/critical configuration, Bash syntax, ShellCheck, Ruff, strict mypy and catalog validation passed. Recorded the checks and extension status in the code summary. The changes are local to u6-infrastructure. Steps 13, 17 and 18 remain open."
+**Context**: Independent PR #20 scope complete. For the upstream approval gate, record a letter and reason in construction/plans/u6-pr20-follow-up-questions.md for the proposed FR-8.1, FR-8.2 and US-7.5 edits. Requirements and stories were left unchanged. PR #21 integration awaits the owner's local real-key smoke and approval. AWS provisioning and live acceptance remain pending. Local smoke results are development evidence. AWS acceptance requires ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. Resiliency remains disabled.
+
+---
+
+## U6 Code Generation — upstream wording and acceptance decision
+**Timestamp**: 2026-12-17T00:17:45Z
+**User Input**: "**A: Approve the proposed edits to FR‑8.1, FR‑8.2, and US‑7.5.** Name `COURSEFIT_PRIMARY_MODEL` and clarify that fallback runs after the primary retry fails only when `COURSEFIT_FALLBACK_MODEL` is configured. Preserve the saved-selection exception. Record this decision now and apply the edits during integration.
+
+**Commit as you go.** Follow the repo’s existing scoped commit format, `type(u6): short imperative summary`. Make small, validated commits by logical change. Use `fix(u6)` for behavior fixes, `test(u6)` for test-only changes, and `docs(u6)` for documentation-only changes. Keep each fix with its regression test. Split the existing PR #20 work into separate commits for the roster async age limit and the optional fallback, then commit the AI-DLC records. Push the commits to `u6-infrastructure` and keep PR #20 in draft. Continue committing in the same way during integration once I approve it.
+
+**Run the PR #21 local smoke test** in an isolated checkout. Load only `OPENROUTER_API_KEY` from my local `.env` into the test process. Keep the key out of output, logs, and commits. Use the real OpenRouter call and report whether `say` first returns a follow-up question and then returns a shortlist after you answer it. Record the result as development evidence. Wait for my explicit approval before integrating PR #21.
+
+**Update AWS acceptance during integration.** One complete end-to-end pass against the deployed endpoint is sufficient on any one of **ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop**. Run the full checklist on the chosen client, including native authentication, discovery of all 12 tools, invalid-key rejection, session isolation, and the planning workflow through shortlist and resume. Record the client, version, and results. Claude Code remains optional for development.
+
+I approve updating D1, NFR‑5.2, R2, US‑6.1, and the U6 acceptance docs to reflect the one-client criterion. Keep AWS provisioning and live verification pending."
+**AI Response**: "Recorded model decision A to match the deployed primary variable and make fallback conditional while preserving the saved-selection exception. Recorded approval for one complete AWS client pass and queued both changes for integration. Verified draft PR #20 against master and isolated PR #21 at d7659ba."
+**Context**: U6 Code Generation remains open. PR #21 integration requires explicit approval. AWS provisioning and acceptance remain pending. Security Baseline and partial PBT configuration continue. Resiliency Baseline is skipped.
+
+---
+
+## U6 Code Generation — scoped commits and PR #21 smoke preflight
+**Timestamp**: 2026-12-17T00:19:01Z
+**AI Response**: "Committed roster event age and its regression in 820cfba, and optional deployment fallback and its regressions in 55cb41e. CloudFormation lint, ShellCheck and eight targeted tests passed. Attached a clean detached PR #21 checkout at d7659ba and synced locked dependencies. The requested real-key smoke found no OPENROUTER_API_KEY assignment in the repository .env, so no provider call was made. The existing scripted-model MCP conversation test passed on PostgreSQL 17. Asked the owner to supply the key locally or identify the intended .env path."
+**Context**: The real-key smoke, handler integration, approved upstream edits, AWS provisioning and live verification remain pending.
+
+---

@@ -2,11 +2,11 @@
 
 **Status · December 16, 2026.** Infrastructure is ready for review. No AWS stack exists from this work. The release image, deployment, desktop acceptance and team Build and Test remain pending. [Runbook](runbook.md) · [Test evidence](code-summary.md) · [SAM](../../../../infra/template.yaml) · [Foundation](../../../../infra/foundation.yaml)
 
-## Uday Tyagi · U5 and U6
+## Uday Tyagi and Aryan Patel · U5 and U6
 
 **Ready.** The SAM template uses one Linux amd64 Python 3.12 image. Function URL events are buffered with application Bearer authentication at `/mcp`. Infrastructure supplies one private migration function, including separate bootstrap and capacity commands.
 
-**Needed before release.** Supply a mergeable `apps/mcp-server/` workspace member, locked dependencies and tested entry points. The [handler branch at b91bac8](https://github.com/coursefit/coursefit/tree/b91bac8a8ca807e6d7faa390ec9f26a6da105001) contains design only. Preserve both owners’ state and audit entries when merging. Infrastructure NFR documents now live under [infra](../infra/nfr-design/logical-components.md).
+**Needed before release.** [Aryan's handler PR #21](https://github.com/coursefit/coursefit/pull/21) supplies the MCP workspace member, lockfile and entry points. Wait for Aditya to confirm a local planning conversation with a real OpenRouter key and approve integration. Preserve both workstreams' state and audit entries during integration. Infrastructure NFR documents live under [infra](../infra/nfr-design/logical-components.md).
 
 | Required entry point | Contract | SAM timeout |
 |---|---|---|
@@ -15,9 +15,9 @@
 | `coursefit_server.jobs.plan_cleanup_handler(event, context) -> dict` | Accept `{}`. Delete plans idle for 30 days and return `{"deleted": n}`. | 60 s |
 | `coursefit_server.jobs.migrate_handler(event, context) -> dict` | Accept `{}`. Run U1 migrations and return `{"applied": [versions]}`, including an empty list when current. | 300 s |
 
-- Confirm MCP **75 s vs 90 s** in the handler design and roster **600 s vs 900 s**. C5 replaced the original 15-minute estimate. Keep the 60-second end-to-end target. Agree on request start +55 s for U5 instead of the earlier +60 s. U5 subtracts 3 s once, leaving +52 s for model work. Use an absolute monotonic deadline.
+- PR #21 review confirmed the timeouts above. Keep the 60-second end-to-end target, with a 55-second absolute monotonic deadline into U5. U5 reserves 3 seconds, leaving up to 52 seconds for model work.
 - Confirm the [image import checks](../../../../infra/tests/test_image.py), real HTTP adapter, 256 KB body gate, Bearer authentication on every request, 12 tools, owner isolation, generic errors and S1–S10 through MCP. Use one warm loop and call U1 `begin_invocation()` before dispatch. Verify the I-U1-1 access-log allow-list with Saksham. Do not log credentials, bodies or student text.
-- Read `COURSEFIT_DB_SECRET_ARN` on MCP, roster and cleanup. Migration uses `COURSEFIT_MIGRATOR_SECRET_ARN`. MCP also receives `COURSEFIT_OPENROUTER_SECRET_ARN`, `COURSEFIT_PRIMARY_MODEL`, `COURSEFIT_FALLBACK_MODEL` and `COURSEFIT_RULES_PATH=/var/task/rules/2026-27.yaml`. Lambda supplies `AWS_REGION`. Confirm the exact secret payload format with Sai. Raw keys and local database URLs stay out of Lambda configuration.
+- Read `COURSEFIT_DB_SECRET_ARN` on MCP, roster and cleanup. Migration uses `COURSEFIT_MIGRATOR_SECRET_ARN`. MCP also receives `COURSEFIT_OPENROUTER_SECRET_ARN`, `COURSEFIT_PRIMARY_MODEL` and `COURSEFIT_RULES_PATH=/var/task/rules/2026-27.yaml`. Set `COURSEFIT_FALLBACK_MODEL` only to enable a reviewed fallback model. Lambda supplies `AWS_REGION`. Raw keys and local database URLs stay out of Lambda configuration.
 
 ## Saksham Diwan · U1 and U7
 
@@ -27,11 +27,11 @@
 
 ## Aryan Patel · U2 C5
 
-**Ready.** [C5 refresher](../../../../packages/coursefit-cornell/src/coursefit_cornell/roster/refresher.py) implements a session-level advisory lock. **Review with Uday** that the Lambda explicitly passes `AdvisoryLock(db)` on the same job connection. The default is `NullLock`. Confirm overlapping calls return already_running without a second fetch, one Cornell request per second, 600 s timeout and a failed swap preserving the last snapshot. Scheduler and Lambda async retries are configured to zero. Duplicate delivery remains possible.
+**Ready.** [C5 refresher](../../../../packages/coursefit-cornell/src/coursefit_cornell/roster/refresher.py) implements a session-level advisory lock. PR #21 explicitly passes `AdvisoryLock(db)` on the job connection. Confirm overlapping calls return `already_running` without a second fetch, one Cornell request per second, the 600-second execution timeout and a failed swap preserving the last snapshot. Scheduler delivery and Lambda function-error retries are configured to zero. The roster Lambda expires async events after 900 seconds. Duplicate delivery remains possible.
 
 ## Sai Vamsi Allada · U4
 
-**Decision needed.** Confirm the fallback model ID and OpenRouter secret representation with Uday before packaging. U8 selected `google/gemini-3.1-flash-lite` as primary. Use the two SAM model variables above. U8's older `COURSEFIT_MODEL` note is insufficient. Confirm the simplified provider schema in [ec06c95](https://github.com/coursefit/coursefit/commit/ec06c9513ac218ea606887c7578fc1952098ab1a) if still outstanding.
+**Model settings.** U8 selected `google/gemini-3.1-flash-lite` for `COURSEFIT_PRIMARY_MODEL`. Review a model ID with Sai if enabling fallback. PR #21 accepts either a plain key or a JSON object with an `api_key` field in the OpenRouter secret.
 
 ## Uday Tyagi · U8 relevance follow-up
 
@@ -39,7 +39,7 @@ Separate from deployment, review the [benchmark](../../../../benchmark/results/2
 
 ## Aditya Mahesh Chandak · U6 release
 
-**Prepare privately.** Use short-lived AWS credentials in the intended account. Set `COURSEFIT_ACCOUNT`, `COURSEFIT_EMAIL` and the three model settings above. Verify the existing OpenRouter secret and credit eligibility. Confirm scoped deploy permissions in the [runbook](runbook.md), evaluation end date and the account-wide $25 gross monthly budget. Confirm the SNS subscription after controls are created.
+**Prepare privately.** Use short-lived AWS credentials in the intended account. Set `COURSEFIT_ACCOUNT`, `COURSEFIT_EMAIL`, `COURSEFIT_OPENROUTER_SECRET_ARN` and `COURSEFIT_PRIMARY_MODEL`. Verify the existing OpenRouter secret and credit eligibility. Confirm scoped deploy permissions in the [runbook](runbook.md), evaluation end date and the account-wide $25 gross monthly budget. Confirm the SNS subscription after controls are created.
 
 **Release only after authorization.** Use us-east-1. Prefer reserved 10/1/1/1/1 with 114 initial slots. For the [temporary exception](../../plans/u6-demo-concurrency-proposal.md), explicitly set `COURSEFIT_CONCURRENCY=demo` on deploy, activate and verify. At 50 slots the private probe must find 55 free after deductions. Supervise sequential use, pause on pressure or capacity change and restore reservations privately. No hard per-function ceilings apply in demo mode.
 

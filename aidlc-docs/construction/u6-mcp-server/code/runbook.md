@@ -31,7 +31,7 @@ aws service-quotas list-requested-service-quota-change-history-by-quota --region
 ## First deployment
 
 1. Set COURSEFIT_EMAIL privately. Run `infra/demo.sh controls` once. Check the coursefit-demo-foundation stack, account-wide USD 25 gross monthly budget and actual alerts at 50%, 80% and 100%. The budget includes unrelated usage and excludes credits and refunds. Confirm the SNS email subscription. The control phase creates a KMS key and repository and can incur cost. It omits RDS and NAT. Alerts do not cap spending.
-2. Supply COURSEFIT_OPENROUTER_SECRET_ARN pointing to the approved secret in the same account and region. Confirm the secret format with the MCP handler. Set COURSEFIT_PRIMARY_MODEL and COURSEFIT_FALLBACK_MODEL to reviewed model IDs. Keep the raw key in Secrets Manager. Verify checks, dates and budget before the next command.
+2. Supply `COURSEFIT_OPENROUTER_SECRET_ARN` pointing to the approved secret in the same account and region. Confirm the secret format with the MCP handler. Set `COURSEFIT_PRIMARY_MODEL` to a reviewed model ID. Set `COURSEFIT_FALLBACK_MODEL` only to enable a reviewed fallback model. Leaving it unset or empty on `deploy` disables fallback and clears any previously deployed fallback. Activation and rollback keep the deployed model settings. Keep the raw key in Secrets Manager. Verify checks, dates and budget before the next command.
 3. Run `COURSEFIT_READY=yes infra/demo.sh deploy`. This command executes changes. It checks account, project tags and concurrency, tests and publishes the release, provisions the database and network, temporarily bootstraps roles, checks privileges and migrates. It stages the private app and invokes SP27 refresh. Failure after provisioning can leave hourly costs running.
 4. Read the staged stack outputs below. Set COURSEFIT_ADMIN_FUNCTION from AdminName and COURSEFIT_REFRESH_FUNCTION from RosterName in the operator environment. Attach OperatorPolicy only to authorized MFA operators. Verify key issue and revoke using disposable keys. Confirm the actual SP27 snapshot, the swapped metric and the absence of credentials in CloudWatch. Confirm notification delivery and review any errors before enabling public traffic.
 
@@ -42,6 +42,8 @@ infra/demo.sh verify
 ```
 
 5. Verify reports five concurrency values and the endpoint. Independently test the [client matrix](../infra/nfr-design/logical-components.md), job schedules, cleanup, throttling and alarm delivery. Check pre-handler rejections separately. Store sanitized evidence for both desktop clients. The CLI cannot certify live user workflows.
+
+The roster Lambda uses a 900-second maximum async event age and zero function-error retries. A throttled event can wait in Lambda's async queue for up to 15 minutes before it expires. The roster handler has a separate 600-second execution timeout. Use the roster `AsyncEventsDropped` alarm and check the latest swap before issuing another refresh. [Lambda async error handling](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html)
 
 ## Temporary supervised AWS mode
 

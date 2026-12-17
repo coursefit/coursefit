@@ -16,7 +16,7 @@
 | Migrate | coursefit_server.jobs.migrate_handler | 1 | 512 | 300 s |
 | Admin | coursefit_admin.lambda_handler.handler | 1 | 512 | 60 s |
 
-**Integration decisions still open.** Uday's branch gives U5 55 seconds and MCP 90 seconds, versus 60 and 75 here. Both must meet the 60-second end-to-end target. It also lists 900 seconds for roster versus U2 C5's superseding 600 seconds. Preserve the approved settings until reconciled. Confirm bootstrap support in the migration entry point. Confirm native desktop verification on both required clients. Before changing an interface update the affected design, component-methods.md and audit log. Seek approval for any requirements or story changes.
+**Integration gate.** The owner reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 entry points, the roster advisory lock and the 75/600/60/300-second timeouts. The handler uses a 55-second U5 deadline within the 60-second end-to-end target. Step 13 awaits the owner's real-key local `say` check and explicit approval. Verify the integrated release image and migration/bootstrap sequence after approval. Before changing an interface update the affected design, component-methods.md and audit log. Seek approval for any requirements or story changes.
 
 ## Part 2 — local implementation after plan approval
 
@@ -66,3 +66,14 @@ Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration che
 - [x] Fetch remote branches and review PRs. Master e93542b includes U7 AWS via PR 17. No unpublished application changes found on remote team branches. U6 b91bac8 contains design only.
 - [x] Prepare the [owner handoff](../u6-mcp-server/code/integration-handoff.md) and separate infrastructure NFR records from the handler paths.
 - [x] Final independent checks passed (35 infrastructure tests and 1,029 workspace tests under CI settings). Published [draft PR #20](https://github.com/coursefit/coursefit/pull/20) for review. This does not close Steps 13, 17 or 18.
+
+## PR #20 follow-ups — 2026-12-16
+
+- [x] Review both PRs, record the owner's integration gate and document the roster and fallback deployment contracts before implementation.
+- [x] Update the roster SAM async event age, template regression assertion and runbook. Keep the configured retry count at zero.
+- [x] Make the fallback optional in SAM and the deploy script. Add deploy regression cases for omitted, empty and configured values. Document how to clear an existing fallback on redeploy.
+- [x] Run offline validation and record evidence in the code summary and state. All 1,071 tests passed, including 42 infrastructure tests. SAM, CloudFormation lint, ShellCheck and the Trivy configuration scan passed.
+- [x] Record approval to update the upstream model requirements and story, and to accept one full AWS pass on ChatGPT Desktop (Codex), Claude Desktop or Antigravity Desktop. See the [approval record](u6-pr20-follow-up-questions.md).
+- [x] Prepare the isolated PR #21 checkout at `d7659ba`, sync locked dependencies and check for `OPENROUTER_API_KEY` without exposing values.
+- [ ] Run the real-key local smoke after the requested `.env` contains `OPENROUTER_API_KEY`. Record the first `say` follow-up and the result after answering it in the [development checkpoint](../u6-mcp-server/code/code-summary.md#pr-21-development-smoke-checkpoint).
+- [ ] After the owner's PR #21 approval, apply the approved edits to FR-8.1, FR-8.2, US-7.5, D1, NFR-5.2, R2 and US-6.1. Align the U6 acceptance docs and related overview docs. Record the chosen desktop client, version and full checklist results at Step 17. Local smoke results are development evidence. Claude Code is optional for development.
