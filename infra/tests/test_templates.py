@@ -113,6 +113,39 @@ def test_optional_mcp_fallback_model():
         "If": ["HasFallbackModel", {"Ref": "FallbackModel"}, {"Ref": "AWS::NoValue"}]
     }
     assert env["COURSEFIT_PRIMARY_MODEL"] == {"Ref": "PrimaryModel"}
+    assert env["COURSEFIT_OPENROUTER_SECRET_ARN"] == {"Ref": "OpenRouterSecret"}
+    assert env["COURSEFIT_RULES_PATH"] == "/var/task/rules/2026-27.yaml"
+
+
+def test_release_commands_and_bootstrap_only_credentials():
+    commands = {
+        "Mcp": "coursefit_server.lambda_handler.handler",
+        "Roster": "coursefit_server.jobs.roster_refresh_handler",
+        "Cleanup": "coursefit_server.jobs.plan_cleanup_handler",
+        "Admin": "coursefit_admin.lambda_handler.handler",
+    }
+    for resource, handler in commands.items():
+        assert app[resource]["Properties"]["ImageConfig"]["Command"] == [handler]
+    migrate = app["Migrate"]["Properties"]
+    assert migrate["ImageConfig"]["Command"]["If"] == [
+        "Bootstrap",
+        ["coursefit_bootstrap.handler"],
+        {
+            "If": [
+                "Capacity",
+                ["coursefit_bootstrap.capacity"],
+                ["coursefit_server.jobs.migrate_handler"],
+            ]
+        },
+    ]
+    env = migrate["Environment"]["Variables"]
+    assert env["COURSEFIT_MIGRATOR_SECRET_ARN"] == {"Ref": "MigratorSecret"}
+    for key, parameter in (
+        ("COURSEFIT_DB_SECRET_ARN", "AppSecret"),
+        ("COURSEFIT_MASTER_SECRET_ARN", "MasterSecret"),
+        ("COURSEFIT_DB_HOST", "Host"),
+    ):
+        assert env[key] == {"If": ["Bootstrap", {"Ref": parameter}, {"Ref": "AWS::NoValue"}]}
 
 
 def test_scheduled_job_retry_policy_and_alarm_dimensions():
