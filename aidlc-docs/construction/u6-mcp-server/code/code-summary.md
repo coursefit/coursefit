@@ -85,9 +85,33 @@ Authorized deployment completed on `us-east-1` in **reserved concurrency mode** 
 
 Security Baseline (`SECURITY-01–15`) controls for encryption, private networking, least-privilege IAM, temporary bootstrap revocation, authentication, rate limiting, redacted 90-day logging, and SNS alerting are verified live. Partial PBT (`PBT-02/03/07/08/09`) remains N/A to the `demo.sh` IAM simulation parser fix; workspace Hypothesis suites run in CI. Resiliency Baseline is disabled.
 
-## Pending closeout
+## Step 18 live stack inventory and teardown plan
 
-1. Step 18. Run non-destructive `infra/demo.sh teardown` inventory preview (without `--delete-*`) against the live stacks, finalize Code Generation closeout, and obtain approval before whole-team Build and Test. Keep the evaluation environment intact until post-evaluation deletion authorization.
+Ran the non-destructive inventory preview (`infra/demo.sh teardown`, without `--delete-*`) against the live `us-east-1` stacks on 2026-12-17. The preview returned `Preview only. No resources removed.` and matched the exact 73 resources across the three `Project=coursefit-demo` stacks with zero unrelated account resources included:
+
+| Stack | Resource count | Verified resource inventory |
+|---|---|---|
+| `coursefit-demo-app` | 38 | 4 Lambdas (`Mcp`, `Roster`, `Cleanup`, `Admin`), 16 CloudWatch alarms, 4 log groups, 6 IAM roles, 1 IAM managed policy (`Operator`), 2 EventBridge schedules (`RosterDaily`, `CleanupDaily`), 2 event invoke configs, 1 Function URL (`PublicUrl`), 2 URL invoke permissions |
+| `coursefit-demo-migration` | 3 | `Migrate` Lambda, `MigrateLogs`, `MigrateRole` |
+| `coursefit-demo-foundation` | 32 | VPC (`Network`), IGW (`Gateway`/`Attach`), NAT Gateway (`Nat`), Elastic IP (`Address`), 5 subnets (`Public`, `App`, `Internal`, `DbA`, `DbB`), route tables/routes/associations, 7 security groups, Secrets Manager VPC endpoint (`SecretEndpoint`), RDS PostgreSQL 17.9 (`Database`/`DbParameters`/`DbSubnets`), `AppSecret`/`MigratorSecret`, ECR (`Images`), KMS (`AlertKey`), SNS (`Alerts`/`AlertPolicy`), USD 25 monthly `Budget` |
+
+The live evaluation environment remains completely intact and running.
+
+### Post-evaluation manual deletion checklist
+
+1. **Quiesce & revoke**: Run `infra/demo.sh pause` to remove the public Function URL and disable `RosterDaily`/`CleanupDaily`, revoke any remaining demo API keys via `coursefit-admin keys revoke`, and confirm no active Lambda executions remain.
+2. **Ordered stack deletion**: After explicit deletion authorization, run `COURSEFIT_ACCOUNT=<account-id> infra/demo.sh teardown --delete-<account-id>`. The script deletes stacks in strict dependency order: `coursefit-demo-app` → `coursefit-demo-migration` → empties only the verified `Images` ECR repository → `coursefit-demo-foundation`.
+3. **Backup & log expiry**: The demo RDS instance deletes without a final snapshot; confirm existing automated backups expire after their remaining 7-day retention window. Confirm retained CloudWatch log groups expire log events after 90 days (or delete empty log groups manually after evaluation).
+4. **Network, KMS & secret cleanup**: Verify removal of hourly resources—NAT Gateway (`Nat`), Elastic IP (`Address`), VPC ENIs, and Secrets Manager VPC Endpoint (`SecretEndpoint`)—plus ECR repository, SNS topic, and demo budget. Verify KMS key (`AlertKey`) enters pending deletion. Remove the separately managed `coursefit-demo/openrouter-api-key` secret only with explicit authorization. Never remove shared or unrelated account resources.
+5. **Residual billing review**: Check AWS Billing / Cost Explorer 24–48 hours after deletion to confirm zero residual hourly charges.
+
+### Final extension compliance summary
+
+- **Security Baseline (`SECURITY-01–15`)**: Compliant across static checks (cfn-lint, SAM validate, Trivy config & image 0 HIGH/CRITICAL, ShellCheck, pip-audit) and live AWS verification (encryption, private RDS/Secrets Manager VPC endpoint, least-privilege IAM, temporary bootstrap revocation verified via `simulate-principal-policy`, MFA-gated `OperatorPolicy`, 401/400/429 & `authz_denied` enforcement, 90-day redacted logs, and confirmed SNS alarm delivery). Two narrowly scoped `AWS-0104` exceptions remain documented for MCP and Roster TCP 443 egress.
+- **Property-Based Testing (Partial: `PBT-02/03/07/08/09` blocking)**: Workspace Hypothesis suites pass in CI; N/A to infrastructure templates and `demo.sh` orchestration scripts (no new pure domain logic or serialization).
+- **Resiliency Baseline**: Disabled (skipped per `aidlc-state.md`).
+
+All 18 U6 infrastructure Code Generation steps are complete. Awaiting explicit Code Generation approval before whole-team Build and Test.
 
 ## Temporary demo amendment
 

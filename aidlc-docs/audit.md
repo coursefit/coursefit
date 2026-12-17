@@ -2745,3 +2745,23 @@ Steps 1–16 (including Step 13 integrated release validation and the S1–S10 M
 **Context**: Step 17 complete (17/18). Security Baseline (SECURITY-01–15) verified live; partial PBT N/A for demo.sh parser fix; Resiliency Baseline disabled. Live AWS infrastructure untouched and running for evaluation.
 
 ---
+
+## U6 Code Generation — Step 18 initiation
+**Timestamp**: 2026-12-17T03:08:31Z
+**User Input**: "Let's proceed with Step 18 and close out U6 Code Generation:
+
+1. Check the CI results on PR #20 (e271846) and confirm all checks are green.
+2. Run the non-destructive stack inventory preview (infra/demo.sh teardown with no --delete-* flag) against our live AWS stacks and verify it matches the stack inventory. Do NOT delete or tear down any AWS resources — leave all stacks, RDS, secrets, and the live endpoint intact for evaluation.
+3. Document the post-evaluation manual deletion order, backup/log expiry, NAT/Elastic IP removal, and residual billing review in AI-DLC (code-summary.md, u6-mcp-server-code-generation-plan.md, aidlc-state.md, and audit.md), commit cleanly, and push to u6-infrastructure.
+4. Present the standardized U6 Code Generation completion prompt so I can approve Code Generation before whole-team Build and Test."
+**AI Response**: "Loaded construction/code-generation.md, checking PR #20 CI status on e271846, and running non-destructive infra/demo.sh teardown inventory preview (no --delete-* flag)."
+**Context**: Step 18 live stack inventory preview and Code Generation closeout preparation. Live AWS stacks remain completely intact for evaluation.
+
+---
+
+## U6 Code Generation — Step 18 complete and approval prompt logged
+**Timestamp**: 2026-12-17T03:09:30Z
+**AI Response**: "Verified non-destructive infra/demo.sh teardown inventory preview against live AWS stacks (73 resources across coursefit-demo-app [38], coursefit-demo-migration [3], and coursefit-demo-foundation [32]; zero resources removed). Documented post-evaluation manual deletion order, 7-day RDS backup and 90-day log expiry, NAT/Elastic IP/VPC endpoint removal, residual billing review, and extension compliance summary in code-summary.md. Marked Step 18 [x] in u6-mcp-server-code-generation-plan.md and updated aidlc-state.md (18/18 steps complete). Presenting standardized 2-option Code Generation completion prompt for explicit user approval before whole-team Build and Test."
+**Context**: Step 18 complete (18/18). Live AWS evaluation environment intact. Awaiting explicit user approval (Request Changes vs Continue to Next Stage).
+
+---
