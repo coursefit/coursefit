@@ -2256,3 +2256,526 @@ The Code Generation approval is pending: per the user's instruction, opening the
 **Context**: CONSTRUCTION - U6 MCP Server (tools and handler) - Code Generation Part 2 complete (approval pending)
 
 ---
+
+## U6 MCP Server — Construction session resumed
+**Timestamp**: 2026-12-16T19:52:12Z
+**User Input**: "Use AIDLC and help me start work on U6, my team members already started the Construction phase and completed their units.
+
+Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Resumed Construction at U6 NFR Requirements per the user's selection. Earlier empty boxes and U6 FD are marked SKIP. No U6 plan existed. Reviewed scope, dependencies and handoffs, created the plan and linked it from U6. Please fill in the three answer lines with letters and reasons and reply done."
+**Context**: Security enabled, PBT partial, Resiliency skipped per extension configuration. No change to requirements or stories. Awaiting answers before generating NFR artifacts.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:30:37Z
+**User Input**: "Ask me the questions with the options and your recommendation and any tradeoffs I should know. I will select options or fill in my answer if I want to edit something"
+**AI Response**: "Presenting selectable choices with reasons and tradeoffs. Recommend A for private admin access, A for a tested bridge if native auth fails and C for estimate review before deployment."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:47:00Z
+**User Input**: "Ask me again"
+**AI Response**: "Reopening the three U6 questions with selectable reasons and tradeoffs. Recommendations remain 1A, 2A and 3C. No selections recorded."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:51:36Z
+**User Input**: "[{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",0]","question":"1. Should U6 use U7’s private admin Lambda to issue and revoke API keys? It keeps the database private and fits the existing CLI. The tradeoff is another function to maintain and one more planned database connection, raising the total to 14.","answer":"Adopt U7’s existing design to keep RDS private, maintain least-privilege access, and avoid unnecessary rework. The additional Lambda and database connection are acceptable for our expected demo workload."},{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",1]","question":"2. If Claude Desktop can’t send the API key directly, should a local bridge count for demo verification? The bridge requires extra setup and handles the key. Requiring native support could block the demo.","answer":"Prioritize native API-key authentication using the Authorization Bearer header, which Claude Desktop now officially supports. Verify authentication, invalid-key rejection, and per-user session isolation across supported MCP clients. Consider a local bridge only if native integration fails during testing. Avoid introducing additional dependencies unless necessary."},{"questionItemId":"[\"request_user_input_async\",\"call_0fdadf0dc7b84d05a339436f2e945b8c\",2]","question":"3. How should we manage AWS demo costs? Reviewing an estimate adds a decision before deployment. A temporary environment needs teardown, while shared resources depend on team permissions. You can type a custom answer with dates, region or spending limits.","answer":"Use my existing AWS account and available credits to fund a temporary deployment. Retain the approved architecture to minimize additional engineering work and avoid changes to other units. Configure AWS budget alerts, verify credit eligibility, and tear down resources after project evaluation. A detailed cost optimization exercise is unnecessary for the demo."}]"
+**AI Response**: "Mapped free-text answers to A, C, C. Q2 allows consideration only, not automatic acceptance of a bridge. Q3 specifies an existing account with temporary resources. Confirmed native header documentation and existing bearer contract. No deployment or account checks performed."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements review
+**Timestamp**: 2026-12-16T20:52:36Z
+**AI Response**: "Drafted U6 requirements and technology decisions. Security baseline mapped, PBT partial, Resiliency disabled. Request Changes or Continue to Next Stage (NFR Design) with reason. Separately approve updating R2 to reflect documented native header support pending live verification, or keep existing text. US-6.1 and US-6.3 unchanged."
+**Context**: Awaiting approval. No deployment.
+
+---
+
+## U6 NFR Requirements — decision questions
+**Timestamp**: 2026-12-16T20:59:44Z
+**User Input**: "Ask me the 2 questions again, they're not visible"
+**AI Response**: "Repeating both approvals in chat. 1A Continue to NFR Design or 1B Request Changes. 2A Update R2 to distinguish documented support from live verification or 2B keep R2 until live testing. Awaiting selections and reasons."
+**Context**: U6 NFR Requirements plan, questions 1–3.
+
+---
+
+## U6 NFR Requirements approval and NFR Design planning
+**Timestamp**: 2026-12-16T21:01:18Z
+**User Input**: "Q1 - Approve the NFR requirements. Designate ChatGPT Desktop (Codex) as the primary demo and recording environment alongside Claude Desktop. Prioritize end-to-end verification on these two clients. Claude Code can remain optional.
+
+Q2 - Update R2 to reflect native Bearer authentication support in both Claude Desktop and ChatGPT Desktop (Codex). Verify authentication, tool discovery, invalid-key rejection, per-user session isolation, and successful completion of the planning workflow on both clients. Consider a bridge only if native integration fails."
+**AI Response**: "Q1 A to prioritize both desktop demo clients. Q2 A because both document Bearer support and need live verification. Updated R2, U6 requirements, plan and state. No live results claimed. Opened NFR Design questions on warm reuse, retries and recording evidence. Proposed aligning D1, NFR-5.2, US-6.1 and unit wording separately."
+**Context**: Security enabled, PBT partial, Resiliency skipped per configuration. Awaiting design answers and shared wording decision.
+
+---
+
+## U6 NFR Design decisions
+**Timestamp**: 2026-12-16T21:03:48Z
+**User Input**: "Q1 - Reuse the event loop and database connection across warm Lambda invocations to minimize connection overhead and latency. Ensure request-specific state is isolated and stale connections are handled appropriately. This also aligns with U1’s existing design.
+
+Q2 - Avoid automatic request retries to prevent duplicate operations and unintended changes to saved plans. Return a user-friendly error and retrieve the latest persisted state before attempting another modification.
+
+Q3 - Keep the demo recording focused on the end-to-end student experience. Maintain separate test evidence for authentication failures, session isolation, and other security checks to demonstrate compliance without complicating the recording.
+
+Q4 - Update all four references to consistently reflect ChatGPT Desktop (Codex) and Claude Desktop as the required clients, with Claude Code remaining optional. Keep verification pending until both clients have passed end-to-end testing."
+**AI Response**: "Q1 A for latency and U1 consistency. Q2 A to prevent duplicate writes. Q3 A for a focused recording with independent security evidence. Q4 A for consistent host requirements. Updated D1, NFR-5.2, US-6.1 and the U6 unit description including owner references. Both clients remain unverified."
+**Context**: Construction, U6 NFR Design. Reviewed U1 invocation handling and U5 persisted plan reads.
+
+---
+
+## U6 NFR Design review
+**Timestamp**: 2026-12-16T21:04:58Z
+**AI Response**: "Prepared design patterns and logical components. Confirmed stale connection recovery precedes dispatch. No U6 request replay. Desktop tests pending. A — Request Changes or B — Continue to Next Stage (Infrastructure Design). Give a letter and reason."
+**Context**: Security 01–15 mapped, PBT 02, 03, 07, 08 and 09 addressed, Resiliency disabled and skipped. No interface change.
+
+---
+
+## U6 NFR Design approval
+**Timestamp**: 2026-12-16T21:06:38Z
+**User Input**: "Approve the NFR design as it aligns with the existing unit implementations, security requirements, and intended demo workflow. Proceed to Infrastructure Design, prioritizing a simple AWS deployment that leverages our available credits and avoids unnecessary architectural changes or operational complexity."
+**AI Response**: "B — Continue to Infrastructure Design. Recorded approval based on existing implementations, security and demo alignment. Prioritize a simple temporary AWS deployment using eligible credits."
+**Context**: U6 NFR Design approved. Security enabled, partial PBT, Resiliency skipped per configuration. No story or requirement changes.
+
+---
+
+## U6 Infrastructure Design planning
+**Timestamp**: 2026-12-16T21:08:45Z
+**AI Response**: "Reviewed NFR artifacts and AWS handoffs. Read-only checks found eligible credits and 50 unreserved slots in each region checked, below the 114 needed. No quota request or deployment made. Prepared four decisions on region and quota, packaging, network and storage, and operations and budget. Recommend A for each. Answer with letters and reasons."
+**Context**: U6 ID in progress. Existing requirements and stories unchanged. Security enabled, partial PBT, Resiliency skipped per configuration. Private billing values excluded.
+
+---
+
+## U6 Infrastructure Design decisions
+**Timestamp**: 2026-12-16T21:26:43Z
+**User Input**: "**1A:** Use `us-east-1` and request a Lambda concurrency quota increase to 150. This preserves the existing database connection limits and concurrency safeguards without additional implementation work. Continue development while awaiting approval.
+
+**2A:** Use AWS SAM CLI with CloudFormation and a shared ECR container image for all five Lambda functions. Prioritize rapid implementation, reproducible deployments, and straightforward teardown.
+
+**3A:** Use a dedicated demo VPC, a single NAT Gateway, private single-AZ PostgreSQL 17 RDS, and restricted security groups. Retain the existing connection management approach without RDS Proxy. Available AWS credits make this acceptable.
+
+**4A:** Configure a $25 gross spending budget with alerts at 50%, 80%, and 100%, CloudWatch alarms, email notifications, and the required EventBridge schedules. Document a simple manual teardown procedure for after evaluation."
+**AI Response**: "1A for safeguards, 2A for reproducibility, 3A for eligible credits and 4A for spend visibility. AWS declined 150. No pending request at that check. Support API unavailable on this plan."
+**Context**: U6 ID. Security enabled, partial PBT, Resiliency skipped per configuration.
+
+---
+
+## U6 Infrastructure Design decisions
+**Timestamp**: 2026-12-16T21:26:43Z
+**User Input**: "1A: Use us-east-1. I have already manually requested a Lambda concurrency quota increase to 1,000, as AWS did not accept 150. The request is pending approval (CASE_OPENED). Preserve the existing reserved concurrency design and continue implementation while awaiting approval.\
+\
+2A: Use AWS SAM CLI with CloudFormation and a shared ECR container image for all five Lambda functions. Prioritize rapid implementation, reproducible deployments, and straightforward teardown.\
+\
+3A: Use a dedicated demo VPC, a single NAT Gateway, private single-AZ PostgreSQL 17 RDS, and restricted security groups. Retain the existing connection management approach without RDS Proxy. My available AWS credits make this architecture acceptable.\
+\
+4A: Configure a $25 gross spending budget with alerts at 50%, 80%, and 100%, CloudWatch alarms, email notifications, and the required EventBridge schedules. Document a simple manual teardown procedure for after project evaluation."
+**AI Response**: "Confirmed the owner’s replacement request for 1,000 in us-east-1 is CASE_OPENED. No duplicate. Preserve 14 reservations. All four A answers recorded."
+**Context**: U6 ID. Security enabled, partial PBT, Resiliency skipped per configuration.
+
+---
+
+## U6 Infrastructure Design review
+**Timestamp**: 2026-12-16T21:28:41Z
+**AI Response**: "Prepared the three design artifacts and manual teardown. Proposed private Secrets Manager endpoint, monthly account-wide gross budget and staggered UTC jobs. No provisioning. A — Request Changes or B — Continue to Next Stage (Code Generation planning). Include a reason."
+**Context**: Security controls mapped. Partial PBT has no new infrastructure functions to test. Resiliency disabled. No requirement or story change.
+
+---
+
+## U6 Infrastructure Design approval
+**Timestamp**: 2026-12-16T21:32:44Z
+**User Input**: "B: Approve the infrastructure design, including the private Secrets Manager endpoint and account-wide monthly budget alerts. The design aligns with our existing architecture and demo requirements. Proceed to Code Generation and prepare the implementation plan while AWS processes the concurrency quota increase. Prioritize simplicity, rapid implementation, and reproducible deployment and teardown."
+**AI Response**: "Recorded B for architectural and demo alignment, including the private endpoint and gross account-wide alerts. Verified the existing us-east-1 request for 1,000 is CASE_OPENED, with 50 unreserved. Reviewed the U6 handoff on b91bac8 against e93542b."
+**Context**: Construction, U6 Code Generation Part 1. Security enabled, partial PBT, Resiliency disabled and skipped. No requirements or story edits.
+
+---
+
+## U6 Code Generation Part 1 — plan review
+**Timestamp**: 2026-12-16T21:33:52Z
+**AI Response**: "Prepared aidlc-docs/construction/plans/u6-mcp-server-code-generation-plan.md. Steps 1–3 cover readiness, 4–15 local implementation and integration, 16–18 release verification and closeout. Uday’s branch still lacks handlers and has different U5, MCP and roster timing values. A — Request Changes or B — Continue to Code Generation. Approve the full sequence with a reason."
+**Context**: Awaiting explicit plan approval. Existing requirements and stories unchanged. No infrastructure provisioned.
+
+---
+
+## U6 Code Generation — docs(u6): preserve approved designs and record infrastructure implementation plan
+**Timestamp**: 2026-12-16T21:38:29Z
+**User Input**: "**B: Approve the 18-step implementation plan.** Begin implementation immediately, prioritizing simplicity, reproducibility, and compatibility with existing units.
+
+Create a new branch named `u6-infrastructure` before starting implementation. Preserve existing uncommitted AIDLC changes and commit them appropriately on the new branch. Make small, logically isolated commits as independent pieces of work are completed, using descriptive commit messages and keeping AIDLC documentation synchronized. Follow existing repository conventions.
+
+Install required development tooling, including SAM CLI. Complete all independent infrastructure work and local testing while awaiting AWS quota approval and Uday's handler implementation. Reconcile timeout differences before integration.
+
+Avoid unnecessary abstractions, keep deployment and teardown straightforward, and notify me of genuine blockers. Continue following AIDLC approval gates. Do not push or open a PR until I request it."
+**AI Response**: "Created u6-infrastructure before implementation. Approved B. Local commits only. Installed SAM CLI, cfn-lint and Checkov in isolated uv environments."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — feat(u6): stage demo budget alerts and immutable image repository before compute
+**Timestamp**: 2026-12-16T21:40:36Z
+**AI Response**: "Added control phase, tooling and identity checks. SAM 1.175.0, cfn-lint 1.63.0, Checkov 3.4.15 and Trivy installed. Documented staged deployment, scoped bootstrap adapter and timing reconciliation. Live checks pending."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — commit attribution
+**Timestamp**: 2026-12-16T21:41:28Z
+**User Input**: "You are okay to add yourself as a coauthor in git commits, continue working"
+**AI Response**: "Continuing implementation with the existing repository commit style."
+**Context**: Optional attribution permitted.
+
+---
+
+## U6 Code Generation — feat(u6): isolate postgres and private jobs behind scoped network paths
+**Timestamp**: 2026-12-16T21:41:52Z
+**AI Response**: "Foundation lint passed. Added two isolated DB subnets, private endpoint, NAT, encrypted RDS and generated role secrets. Live bootstrap and endpoint checks remain release prerequisites."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — feat(u6): wire five SAM functions with staged access, schedules and alarms
+**Timestamp**: 2026-12-16T21:45:03Z
+**AI Response**: "Matched U1 auth_failure and per-tool authz_denied and U2 snapshot metrics. SAM and CloudFormation lint passed. Use daily invocation and error alarms plus two missing swap periods. Actual job completion requires integration evidence. U2 timing retest 4 passed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — fix(u6): encrypt alarm notifications and constrain HTTPS exceptions
+**Timestamp**: 2026-12-16T21:48:05Z
+**AI Response**: "Trivy reviewed. Added dedicated SNS KMS key and scoped exceptions for dynamic public HTTPS only. High/critical IaC recheck clean."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — build(u6): package locked Lambda dependencies and verify the independent image
+**Timestamp**: 2026-12-16T21:48:09Z
+**AI Response**: "Built amd64 independent stage and verified U1 migrations, CA checksum, catalog, timezone, bootstrap and admin with network disabled. Generated CycloneDX report. Release requires Uday's handlers."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — test(u6): enforce network and function limits and patch Lambda base packages
+**Timestamp**: 2026-12-16T21:51:21Z
+**AI Response**: "Patched high severity Amazon Linux dependencies at explicit versions. Rebuilt independent Linux image, passed offline smoke and Trivy HIGH/CRITICAL scan. Four template invariant tests passed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — feat(u6): guard staged releases and preview teardown with offline failure tests
+**Timestamp**: 2026-12-16T21:52:54Z
+**AI Response**: "Implemented check, build, controls, deploy, activate, verify, rollback and preview-first teardown. Mock AWS tests exercise 114-slot boundary, failed bootstrap and migration, activation, rollback and stack ownership. ShellCheck and 14 infrastructure tests passed. Live behavior unverified."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — ci(u6): validate SAM, scan IaC and exercise deployment guards without AWS credentials
+**Timestamp**: 2026-12-16T21:55:15Z
+**AI Response**: "SAM validation, CloudFormation lint, ShellCheck, Trivy high/critical configuration and rebuilt image checks, 14 offline tests, Ruff, strict mypy (220 files), catalog and pip-audit passed. Pinned package install replaces dnf update. Trivy skips Dockerfile.dockerignore because it is a context filter, not an image definition."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — fix(u6): gate bootstrap recovery and preserve the previous release digest
+**Timestamp**: 2026-12-16T21:56:36Z
+**AI Response**: "18 infrastructure tests pass. New controls deploy with Provision=no. Pending subscriptions block expansion. Explicit recovery is limited to pre-app deployments. Same-image reruns preserve rollback state. Actual email delivery waits for deployment."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): document staged deployment, recovery and manual teardown
+**Timestamp**: 2026-12-16T21:57:54Z
+**AI Response**: "Validated runbook links and shell syntax. Verified us-east-1 PostgreSQL 17 gp3 availability on db.t4g.micro with 20 GiB. CASE_OPENED, 50 unreserved. Recheck credits, recipient, evaluation date and capacity immediately before any provisioning."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — test(u6): exercise bootstrap secrets and confirmed teardown on fake stacks
+**Timestamp**: 2026-12-16T21:59:21Z
+**AI Response**: "21 infrastructure tests passed. Simulated deletion ordering and cross-host rejection verified. Workspace CI profile passed 1,029 tests after the initial performance miss and clean standalone performance rerun. No live deletion."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): record local validation and remaining integration gates
+**Timestamp**: 2026-12-16T22:00:14Z
+**AI Response**: "15/18 complete. Read-only quota and branch checks confirm external dependencies. No cloud provisioning, push, PR or stage approval. Next action is Step 13 against the actual handler revision."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — temporary concurrency evaluation
+**Timestamp**: 2026-12-16T22:15:05Z
+**User Input**: "The AWS Lambda concurrency quota increase to 1,000 is still pending. Do not submit another request.
+
+Evaluate a temporary demo deployment mode that conditionally omits reserved concurrency if the quota remains insufficient. Assess the implications for database connections, scheduled jobs, rate limiting, and concurrent requests. Preserve the existing reserved concurrency configuration as the preferred deployment mode once approved.
+
+Do not introduce Lambda warmers as a workaround, since they address cold starts rather than concurrency limits.
+
+Recommend the simplest viable fallback with minimal architectural changes. Identify any affected AIDLC decisions and documentation, and present the recommendation for approval before implementing it.
+
+Also review whether any remaining infrastructure preparation, validation, or integration testing can be completed independently of Uday's implementation. Provide a concise handoff checklist covering exactly what is required from Uday, including the timeout discrepancies.
+
+Keep integration and live verification pending until their dependencies are available. Do not provision AWS resources yet."
+**AI Response**: "Reviewed safety tradeoffs and prepared construction/plans/u6-demo-concurrency-proposal.md with Uday handoff. 13 targeted tests passed. Existing preflight rejected simulated 50 and 113 and accepted 114. A — approve explicit supervised fallback implementation, B — keep reserved-only, C — request changes. Include a reason."
+**Context**: Proposal only, awaiting approval. No changes to implementation, requirements, stories, active decisions, AWS or integration status. Security and partial PBT retained. Resiliency disabled and skipped.
+
+---
+
+## U6 Code Generation — approved temporary concurrency exception
+**Timestamp**: 2026-12-16T22:24:51Z
+**User Input**: "A: Approve the temporary unreserved concurrency approach. AWS deployment remains a firm requirement. We do not intend to switch to local deployment.\
+\
+Given our expected low demo traffic and the pending AWS quota increase, temporarily omit reserved concurrency across all five Lambda functions. Make reserved concurrency configurable through SAM so we can restore the original limits once AWS approves the increase without redesigning the infrastructure.\
+\
+Retain existing security controls, rate limiting, database connection management, advisory locking, and CloudWatch monitoring. Verify database capacity and document the operational risks. Keep the implementation minimal and avoid introducing warmers, additional services, or unnecessary complexity.\
+\
+Follow AI-DLC by updating the affected designs before implementation, identifying any upstream documentation changes, and preserving traceability. Prioritize completing AWS deployment, integration, whole-team Build and Test, and final submission requirements within our deadline."
+**AI Response**: "Recorded A and updated U6 designs and shared handoff before coding. AWS only. Read-only preflight found 50 unreserved, no foundation or CourseFit RDS, and no new MCP revision. No additional quota request."
+**Context**: Code Generation amendment. No requirements or story changes. Security and partial PBT apply. Resiliency disabled and skipped.
+
+---
+
+## U6 Code Generation — feat(u6): conditionally omit reservations and measure private PostgreSQL capacity
+**Timestamp**: 2026-12-16T22:26:28Z
+**AI Response**: "Default SAM reservations stay 10/1/1/1/1. Added independent capacity command using U1 migration profile. Eight bootstrap and template tests passed including real disposable PostgreSQL 17 with simulated RDS allowance. SAM lint and independent image scan passed. No deployed capacity claimed."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — feat(u6): gate AWS demo activation and restore verified reservations privately
+**Timestamp**: 2026-12-16T22:48:53Z
+**User Input**: "Continue working, I've reset my usage limit"
+**AI Response**: "Completed mode safeguards, private capacity gate, pause, partial restore and operator guidance. 35 infrastructure and 13 relevant regression tests passed. Handler branch b91bac8 and 50 unreserved slots unchanged. No AWS changes or duplicate quota request."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): separate verified service scenarios from pending submission evidence
+**Timestamp**: 2026-12-16T22:50:42Z
+**AI Response**: "10 U5 service scenarios passed. Matched benchmark artifact hashes and flagged limited scenario coverage, expected-course misses and model setting handoff. No real MCP results assumed. Step 13 awaits Uday, then AWS checks and Code Generation approval precede team Build and Test."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): separate infrastructure decisions from handler design paths
+**Timestamp**: 2026-12-16T22:56:59Z
+**User Input**: "Check the latest remote branches and PRs once more for any new implementations from Uday or other teammates. Integrate and validate any compatible changes that are available.\
+\
+If we have completed everything within my ownership that can be done independently, proceed with the following:\
+1\. Prepare a concise infrastructure integration handoff document organized by teammate and unit. Include exact handler signatures, environment variables, timeout agreements, database requirements, advisory locking, deployment expectations, outstanding decisions, and relevant file references. Clearly distinguish completed work from required actions.\
+2\. Prepare short, ready-to-send individual messages for Uday, Saksham, Aryan, and any other teammate who genuinely needs to take action. Avoid unnecessary handoffs. Flag the benchmark relevance concern to its owner separately.\
+3\. Identify anything I personally need to prepare before AWS deployment, including credentials, secrets, permissions, notification subscriptions, and configuration values. Never include actual secrets in committed files.\
+4\. Complete final independent validation, synchronize AIDLC documentation, and commit remaining changes.\
+5\. Push u6-infrastructure and open a PR against master for team review. Include a clear implementation summary, validation results, temporary concurrency decision, outstanding integration dependencies, and handoff links.\
+Keep the PR focused on my infrastructure responsibilities. Do not modify teammates' implementations, provision AWS resources, or mark pending integration and live verification steps as complete. Follow the remaining AIDLC approval gates.\
+\
+Once complete, give me the PR link, teammate messages, and a concise checklist of exactly what remains before deployment."
+**AI Response**: "Fetched all branches. No open PRs. U7 AWS changes already merged in PR 17, no U6 handler implementation at b91bac8. Isolated six conflicting NFR artifacts in the infrastructure scope. Validated links and retained approved shared documentation. Preparing draft PR to master and private message drafts."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): add owner handoff and predeployment responsibilities
+**Timestamp**: 2026-12-16T22:59:01Z
+**AI Response**: "Documented required Lambda signatures, secrets by variable name only, timeout conflicts and responsibilities. Verified U7 patch equivalence and U6 branch status. No compatible code left to merge. No messages sent. Credential scan found no secrets in the branch diff. Integration and AWS acceptance remain pending."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+
+## U6 Code Generation — docs(u6): record independent validation and draft PR 20
+**Timestamp**: 2026-12-16T23:02:27Z
+**AI Response**: "Pushed u6-infrastructure and opened https://github.com/coursefit/coursefit/pull/20 against master via GitHub CLI after connector permission failure. 35 infrastructure and 1,029 workspace tests passed locally. Prepared individual messages and predeployment checklist. Steps 13, 17 and 18 remain open. No AWS provisioning or teammate application edits."
+**Context**: U6 infrastructure. Security and partial PBT enabled. Resiliency skipped. No changes to requirements or stories.
+
+---
+## U6 Code Generation — PR #20 follow-ups
+**Timestamp**: 2026-12-17T00:00:39Z
+**User Input**: "I’m working on CourseFit U6 infrastructure in `coursefit`. My branch is `u6-infrastructure`, and [draft PR #20](https://github.com/coursefit/coursefit/pull/20) targets `master`. Use AI-DLC. Read `aidlc-docs/aidlc-state.md` and the U6 Code Generation plan to confirm the current state before making changes.
+
+
+
+I reviewed Aryan’s [U6 handler PR #21](https://github.com/coursefit/coursefit/pull/21). CI passed, and the four Lambda entry points, roster advisory lock, and 75/600/60/300-second timeouts match the infrastructure. I’m holding approval until I run a local planning conversation with a real OpenRouter key and confirm that `say` returns a follow-up question and then a shortlist.
+
+
+
+Please handle these PR #20 follow-ups:
+
+1. Address [Aryan’s roster comment](https://github.com/coursefit/coursefit/pull/20#issuecomment-7788828592). Set `MaximumEventAgeInSeconds: 900` on the roster Lambda’s `EventInvokeConfig`, keep `MaximumRetryAttempts: 0`, and update the infrastructure test and runbook. The age limit caps how long a throttled event can wait in Lambda’s async queue.
+2. Make `COURSEFIT_FALLBACK_MODEL` optional in the deployment path, consistent with PR #21. The app accepts an unset fallback, while `infra/demo.sh` currently requires a nonempty value. Preserve support for an explicitly configured fallback model.
+3. Reconcile the acceptance docs during integration. Local smoke tests count as development evidence. AWS acceptance requires end-to-end verification on both ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. Flag proposed changes to upstream requirements or user stories for my approval.
+
+Proceed with the independent PR #20 fixes and local validation now. Wait for my approval before integrating PR #21. Keep integration and live verification pending, and do not provision AWS resources."
+**AI Response**: "Resumed approved U6 Code Generation Part 2. Steps 13, 17 and 18 remain open. Read Aryan's roster comment and compared PR #21 at d7659ba with the infrastructure contract. The authorized scope covers the independent roster and fallback fixes and offline validation. Record upstream edits as proposals for integration. Security Baseline applies. Partial PBT applies to pure transformations and serialization. Resiliency Baseline is disabled and skipped."
+**Context**: Construction, U6 infrastructure. Handler integration, AWS provisioning and live verification remain pending.
+
+---
+
+## U6 Code Generation — deployment design updates
+**Timestamp**: 2026-12-17T00:02:39Z
+**AI Response**: "Updated the U6 infrastructure design, component methods and Code Generation plan before implementation. The roster age limit applies to queue residence. The Bash deploy command will pass an explicit empty FallbackModel override to clear an existing setting, and SAM will omit the MCP environment key. Other operations retain the deployed parameter. Proposed FR-8.1, FR-8.2 and US-7.5 wording in u6-pr20-follow-up-questions.md. Approval is pending with a letter and reason. D1, NFR-5.2, R2 and US-6.1 already specify the required clients."
+**Context**: PR #20 independent fixes. Requirements and stories remain unchanged. Acceptance reconciliation and PR #21 integration are pending.
+
+---
+
+## U6 Code Generation — PR #20 local validation complete
+**Timestamp**: 2026-12-17T00:09:43Z
+**AI Response**: "Implemented the 900-second roster async event age with zero function-error retries and made deployment fallback optional with explicit clearing on redeploy. All 1,071 tests passed, including 42 infrastructure tests, under the CI Hypothesis and performance profile with disposable PostgreSQL. The initial sandboxed attempt could not reach Docker. SAM lint, the offline SAM transform, CloudFormation lint, Trivy high/critical configuration, Bash syntax, ShellCheck, Ruff, strict mypy and catalog validation passed. Recorded the checks and extension status in the code summary. The changes are local to u6-infrastructure. Steps 13, 17 and 18 remain open."
+**Context**: Independent PR #20 scope complete. For the upstream approval gate, record a letter and reason in construction/plans/u6-pr20-follow-up-questions.md for the proposed FR-8.1, FR-8.2 and US-7.5 edits. Requirements and stories were left unchanged. PR #21 integration awaits the owner's local real-key smoke and approval. AWS provisioning and live acceptance remain pending. Local smoke results are development evidence. AWS acceptance requires ChatGPT Desktop (Codex) and Claude Desktop. Claude Code is optional. Resiliency remains disabled.
+
+---
+
+## U6 Code Generation — upstream wording and acceptance decision
+**Timestamp**: 2026-12-17T00:17:45Z
+**User Input**: "**A: Approve the proposed edits to FR‑8.1, FR‑8.2, and US‑7.5.** Name `COURSEFIT_PRIMARY_MODEL` and clarify that fallback runs after the primary retry fails only when `COURSEFIT_FALLBACK_MODEL` is configured. Preserve the saved-selection exception. Record this decision now and apply the edits during integration.
+
+**Commit as you go.** Follow the repo’s existing scoped commit format, `type(u6): short imperative summary`. Make small, validated commits by logical change. Use `fix(u6)` for behavior fixes, `test(u6)` for test-only changes, and `docs(u6)` for documentation-only changes. Keep each fix with its regression test. Split the existing PR #20 work into separate commits for the roster async age limit and the optional fallback, then commit the AI-DLC records. Push the commits to `u6-infrastructure` and keep PR #20 in draft. Continue committing in the same way during integration once I approve it.
+
+**Run the PR #21 local smoke test** in an isolated checkout. Load only `OPENROUTER_API_KEY` from my local `.env` into the test process. Keep the key out of output, logs, and commits. Use the real OpenRouter call and report whether `say` first returns a follow-up question and then returns a shortlist after you answer it. Record the result as development evidence. Wait for my explicit approval before integrating PR #21.
+
+**Update AWS acceptance during integration.** One complete end-to-end pass against the deployed endpoint is sufficient on any one of **ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop**. Run the full checklist on the chosen client, including native authentication, discovery of all 12 tools, invalid-key rejection, session isolation, and the planning workflow through shortlist and resume. Record the client, version, and results. Claude Code remains optional for development.
+
+I approve updating D1, NFR‑5.2, R2, US‑6.1, and the U6 acceptance docs to reflect the one-client criterion. Keep AWS provisioning and live verification pending."
+**AI Response**: "Recorded model decision A to match the deployed primary variable and make fallback conditional while preserving the saved-selection exception. Recorded approval for one complete AWS client pass and queued both changes for integration. Verified draft PR #20 against master and isolated PR #21 at d7659ba."
+**Context**: U6 Code Generation remains open. PR #21 integration requires explicit approval. AWS provisioning and acceptance remain pending. Security Baseline and partial PBT configuration continue. Resiliency Baseline is skipped.
+
+---
+
+## U6 Code Generation — scoped commits and PR #21 smoke preflight
+**Timestamp**: 2026-12-17T00:19:01Z
+**AI Response**: "Committed roster event age and its regression in 820cfba, and optional deployment fallback and its regressions in 55cb41e. CloudFormation lint, ShellCheck and eight targeted tests passed. Attached a clean detached PR #21 checkout at d7659ba and synced locked dependencies. The requested real-key smoke found no OPENROUTER_API_KEY assignment in the repository .env, so no provider call was made. The existing scripted-model MCP conversation test passed on PostgreSQL 17. Asked the owner to supply the key locally or identify the intended .env path."
+**Context**: The real-key smoke, handler integration, approved upstream edits, AWS provisioning and live verification remain pending.
+
+---
+
+## U6 Code Generation — real OpenRouter development smoke passed
+**Timestamp**: 2026-12-17T00:20:29Z
+**AI Response**: "Reran the smoke after the requested .env assignment became available. Used only OPENROUTER_API_KEY from that file and kept the value out of output and commits. PR #21 at d7659ba served the MCP conversation through the local app with disposable PostgreSQL and the 304-course committed SP27 benchmark snapshot. With google/gemini-3.1-flash-lite the first say returned a nonempty question in 2.64 s and the answer returned a three-course shortlist in 5.76 s. Verified the three prior PR #20 commits were pushed and PR #20 remained draft."
+**Context**: Development evidence. Handler integration and both approved upstream documentation updates await explicit owner approval of PR #21 integration. AWS provisioning and live verification remain pending.
+
+---
+
+## U6 Code Generation — Step 13 integration approval
+**Timestamp**: 2026-12-17T00:26:37Z
+**User Input**: "I approved PR #21 because CI and the real-key `say` smoke test passed, and I’ve merged it into `master`. Update `u6-infrastructure` from the latest `master` and proceed with U6 Step 13. Keep PR #20 focused on the infrastructure follow-ups and integration changes.
+
+Reconcile the acceptance docs with the approved one-client criterion. AWS acceptance requires one full end-to-end pass against the deployed endpoint on **ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop**. Record the client, version, and results when that check runs. Keep the real-key local smoke result as development evidence. Apply the approved model wording in FR‑8.1, FR‑8.2, and US‑7.5, plus the approved updates to D1, NFR‑5.2, R2, and US‑6.1.
+
+Build and validate the integrated release image locally, including all five Lambda entry points, the migration/bootstrap sequence, and the model environment mapping. Update the AI-DLC plan, state, audit, and validation evidence. Commit each validated change using the repo’s scoped commit conventions and push to `u6-infrastructure`.
+
+Keep PR #20 in draft and AWS provisioning and live verification pending. Report what passed and what remains before PR #20 is ready for review."
+**AI Response**: "Verified PR #21 merged into master at f4fbb8c and recorded approval to proceed with Step 13 because CI and the real-key smoke passed. Preserved both workstreams’ audit history and design records while resolving shared-document conflicts."
+**Context**: Step 13 integration only. Security Baseline and partial PBT apply. Resiliency Baseline is disabled and skipped. Steps 17 and 18 remain open.
+
+---
+
+## U6 Code Generation — Step 13 locally validated
+**Timestamp**: 2026-12-17T00:33:53Z
+**AI Response**: "Applied the approved primary model wording, conditional fallback and saved-selection exception. Applied the one-client AWS acceptance criterion to D1, NFR-5.2, R2, US-6.1 and the U6 acceptance docs. Built and scanned the integrated linux/amd64 release image. Validated all five Lambda entry points and startup environment mapping, then ran packaged bootstrap and migrate against disposable PostgreSQL 17 with synthetic Secrets Manager responses. Five migrations applied and the rerun applied zero. The full repository run passed 1,118 tests. The final seven-case template suite also passed, including its new regression. Step 13 is complete."
+**Context**: The real-key local smoke remains development evidence. S1–S10 passed at the service layer. Steps 17 and 18, AWS provisioning, live verification, Code Generation approval and team Build and Test remain pending.
+
+---
+
+## U6 Code Generation — local scenario replay and team review
+**Timestamp**: 2026-12-17T00:50:43Z
+**User Input**: "CI passed. Run S1–S10 through the integrated MCP server locally. Fix any failures within PR #20’s scope, record the results in AI-DLC, and commit and push any changes. If the branch changes, wait for CI on the new head. Once the replay and current CI pass, mark PR #20 ready for team review. Keep AWS provisioning and live verification pending."
+**AI Response**: "Verified both GitHub checks passed on draft PR #20 at 703d8d4. Created a linked u6-infrastructure checkout, preserving the master worktree. Reuse the U5 scenario fixtures, scripted model outputs, MCP SDK client, and disposable PostgreSQL 17."
+**Context**: Step 13 replay and team review only. Step 17 AWS deployment and verification and Step 18 closeout remain pending. Security Baseline and partial PBT apply. Resiliency Baseline is disabled.
+
+---
+
+## U6 Code Generation — local S1–S10 replay passed
+**Timestamp**: 2026-12-17T00:54:30Z
+**AI Response**: "Replayed all ten planning scenarios through the MCP SDK and integrated app against disposable PostgreSQL 17. Fixed a test fixture foreign-key failure by deleting rate-limit counters before client rows. The S6 replay includes the course exclusion from the U5 scenario. All 47 MCP tests passed, including S1–S10. Ruff and strict workspace mypy passed. Recorded the results as development evidence. No production code changes."
+**Context**: Test commit f21b817. Push the evidence with the replay and wait for both checks on the exact revision before marking PR #20 ready. AWS provisioning, live verification, and Code Generation closeout remain pending.
+
+---
+
+## U6 Code Generation — Step 17 initiation and PR #20 review readiness
+**Timestamp**: 2026-12-17T01:34:45Z
+**User Input**: "We are working on CourseFit U6 infrastructure in `coursefit` on branch `u6-infrastructure` (head `8a08aa0`, pushed to `origin/u6-infrastructure`). Draft PR #20 on `coursefit/coursefit` targets `master`, is mergeable, and both CI checks (`checks` and `infrastructure`) have passed on `8a08aa0`.
+
+Follow AI-DLC (`AGENTS.md`). First read:
+- `aidlc-docs/aidlc-state.md`
+- `aidlc-docs/construction/plans/u6-mcp-server-code-generation-plan.md`
+- `aidlc-docs/construction/u6-mcp-server/code/code-summary.md`
+- The deployment runbook and scripts under `infra/`
+
+Steps 1–16 (including Step 13 integrated release validation and the S1–S10 MCP replay) are complete. I am ready to start **AWS provisioning and E2E testing (Step 17)**. Please:
+1. Fetch `origin` and pull/merge the latest `origin/master` into `u6-infrastructure` (resolving any conflicts while preserving AI-DLC records), run local checks, and push if updated.
+2. Mark PR #20 ready for team review on GitHub once both CI checks are green on the latest head, and update the AI-DLC plan, state, and `aidlc-docs/audit.md`.
+3. Begin Step 17: check AWS identity/region/credits/Lambda concurrency quota and operator prerequisites first, confirm deployment parameters with me before provisioning, then guide and execute the deployment, measure actual RDS capacity/headroom, verify alarms, jobs, admin permissions, and isolation, and walk through one full end-to-end acceptance pass against the deployed endpoint on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop.
+4. Record sanitized live evidence in AI-DLC and hold Step 18 (live stack inventory and Code Generation closeout) until Step 17 verification is complete."
+**AI Response**: "Loaded aidlc-state.md, u6-mcp-server-code-generation-plan.md, code-summary.md, runbook.md, infra/demo.sh, and AI-DLC common rules. Beginning Step 1: fetching origin and checking branch status against origin/master."
+**Context**: U6 Code Generation Part 2 — syncing u6-infrastructure with origin/master, marking PR #20 ready for team review, and starting Step 17 AWS preflight and deployment. Security Baseline and partial PBT (PBT-02, 03, 07, 08, 09) enabled; Resiliency Baseline disabled and skipped. Step 18 held pending Step 17 completion.
+
+---
+
+## U6 Code Generation — PR #20 marked ready for team review
+**Timestamp**: 2026-12-17T01:36:30Z
+**AI Response**: "Fetched origin and confirmed origin/master (f4fbb8c) is already an ancestor of u6-infrastructure (8a08aa0) with no new commits to merge. Verified both GitHub CI checks (checks and infrastructure) passed on 8a08aa0 and marked PR #20 ready for team review via gh pr ready 20. Updated the U6 Code Generation plan and aidlc-state.md. Beginning Step 17 AWS preflight checks."
+**Context**: Team review gate complete. Step 17 preflight starting; no AWS resources modified yet. Step 18 held pending Step 17 completion.
+
+---
+
+## U6 Code Generation — Step 17 parameters confirmed and controls started
+**Timestamp**: 2026-12-17T01:45:00Z
+**User Input**: "[Confirmed deployment parameters with account ID and operator email redacted per Security Baseline: reserved concurrency mode (10/1/1/1/1) in us-east-1, AWS credits confirmed, create Secrets Manager secret coursefit-demo/openrouter-api-key from local .env without printing key, primary model google/gemini-3.1-flash-lite with fallback unset/disabled, Antigravity Desktop selected for E2E acceptance, isolated commits preferred.]"
+**AI Response**: "Committed and pushed PR #20 ready-for-review AI-DLC updates (c2824fc). Created Secrets Manager secret coursefit-demo/openrouter-api-key in us-east-1 without printing the key value. Launched infra/demo.sh controls to provision KMS key, ECR repository, account-wide USD 25 monthly budget (50/80/100% actual alerts excluding credits/refunds), and SNS alarm topic."
+**Context**: Step 17 controls phase in progress; awaiting SNS email subscription confirmation before running infra/demo.sh deploy.
+
+---
+
+## U6 Code Generation — SNS confirmed and AWS deploy started
+**Timestamp**: 2026-12-17T01:49:00Z
+**User Input**: "I have confirmed the subscription on the AWS SNS email. You can continue working on deploying the infra"
+**AI Response**: "Verifying confirmed SNS subscription on coursefit-demo-alerts and starting infra/demo.sh deploy in reserved concurrency mode (10/1/1/1/1) with primary model google/gemini-3.1-flash-lite and no fallback."
+**Context**: Step 17 full deployment (build/scan/publish release image, provision VPC/NAT/RDS PostgreSQL 17, bootstrap roles, verify migration role isolation, run migrations, stage app stack, seed SP27 roster).
+
+---
+
+## U6 Code Generation — Step 17 live AWS and Antigravity Desktop E2E passed
+**Timestamp**: 2026-12-17T03:04:00Z
+**User Input**: "[Step 17 E2E acceptance results with operator email redacted per Security Baseline: confirmed receipt of ALARM: 'coursefit-demo-Auth' SNS email; Antigravity Desktop 2.41.1 passed valid key + 12-tool discovery, full SP27 student workflow + resume, cross-user isolation with antigravity-e2e-student-2, negative auth client registration block, and recording hygiene. Instructed NOT to delete any live AWS infrastructure; revoke only the two disposable E2E API keys, record sanitized Step 17 evidence, hold Step 18 non-destructively, merge latest origin/master, run local checks, commit cleanly, and push u6-infrastructure.]"
+**AI Response**: "Revoked both disposable E2E API keys (antigravity-e2e-student-1 and antigravity-e2e-student-2), deleted the local gitignored key file, and verified zero active keys remain. Left all three live AWS stacks, RDS, secrets, and the live endpoint completely intact. Merged origin/master (193c969, PR #22 CI parallelization) into u6-infrastructure (eb93866), preserving the infrastructure job and COURSEFIT_PERF_FACTOR=3 in .github/workflows/ci.yml. Recorded sanitized Step 17 live evidence across code-summary.md, logical-components.md, u6-mcp-server-code-generation-plan.md, and aidlc-state.md. Held Step 18 pending explicit go-ahead."
+**Context**: Step 17 complete (17/18). Security Baseline (SECURITY-01–15) verified live; partial PBT N/A for demo.sh parser fix; Resiliency Baseline disabled. Live AWS infrastructure untouched and running for evaluation.
+
+---
+
+## U6 Code Generation — Step 18 initiation
+**Timestamp**: 2026-12-17T03:08:31Z
+**User Input**: "Let's proceed with Step 18 and close out U6 Code Generation:
+
+1. Check the CI results on PR #20 (e271846) and confirm all checks are green.
+2. Run the non-destructive stack inventory preview (infra/demo.sh teardown with no --delete-* flag) against our live AWS stacks and verify it matches the stack inventory. Do NOT delete or tear down any AWS resources — leave all stacks, RDS, secrets, and the live endpoint intact for evaluation.
+3. Document the post-evaluation manual deletion order, backup/log expiry, NAT/Elastic IP removal, and residual billing review in AI-DLC (code-summary.md, u6-mcp-server-code-generation-plan.md, aidlc-state.md, and audit.md), commit cleanly, and push to u6-infrastructure.
+4. Present the standardized U6 Code Generation completion prompt so I can approve Code Generation before whole-team Build and Test."
+**AI Response**: "Loaded construction/code-generation.md, checking PR #20 CI status on e271846, and running non-destructive infra/demo.sh teardown inventory preview (no --delete-* flag)."
+**Context**: Step 18 live stack inventory preview and Code Generation closeout preparation. Live AWS stacks remain completely intact for evaluation.
+
+---
+
+## U6 Code Generation — Step 18 complete and approval prompt logged
+**Timestamp**: 2026-12-17T03:09:30Z
+**AI Response**: "Verified non-destructive infra/demo.sh teardown inventory preview against live AWS stacks (73 resources across coursefit-demo-app [38], coursefit-demo-migration [3], and coursefit-demo-foundation [32]; zero resources removed). Documented post-evaluation manual deletion order, 7-day RDS backup and 90-day log expiry, NAT/Elastic IP/VPC endpoint removal, residual billing review, and extension compliance summary in code-summary.md. Marked Step 18 [x] in u6-mcp-server-code-generation-plan.md and updated aidlc-state.md (18/18 steps complete). Presenting standardized 2-option Code Generation completion prompt for explicit user approval before whole-team Build and Test."
+**Context**: Step 18 complete (18/18). Live AWS evaluation environment intact. Awaiting explicit user approval (Request Changes vs Continue to Next Stage).
+
+---
+
+## U6 Code Generation — Approved
+**Timestamp**: 2026-12-17T03:11:50Z
+**User Input**: "Continue to Next Stage — I approve U6 Code Generation. Everything is verified locally, on live AWS, and end-to-end in Antigravity Desktop 2.41.1.
+
+Please:
+1. Record U6 Code Generation approval in aidlc-docs/aidlc-state.md and aidlc-docs/audit.md, commit, and push to u6-infrastructure.
+2. Confirm all CI checks pass on the latest PR #20 head.
+3. Keep all live AWS stacks, RDS, secrets, and the endpoint completely intact for evaluation (no teardown).
+4. Check what remains before whole-team Build and Test and let me know the next step."
+**AI Response**: "Recorded U6 Code Generation approval in aidlc-docs/aidlc-state.md (marked CG [x], 18/18 steps complete) and aidlc-docs/audit.md. Committing and pushing to origin/u6-infrastructure, verifying CI on the latest PR #20 head, keeping all live AWS infrastructure completely intact, and checking remaining open PRs/units before whole-team Build and Test."
+**Context**: U6 MCP Server (infrastructure) Code Generation stage approved and closed (2026-12-17). Live AWS stacks remain running for evaluation. Next stage: PR #20 merge and whole-team Build and Test.
+
+---

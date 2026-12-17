@@ -134,12 +134,12 @@ coursefit/                                # repo root (workspace root)
   - The tool request chain: auth, then rate limit, then validation, then ownership, then the service, then the error boundary.
   - The workspace-to-Lambda bundle build.
   - Infrastructure: Lambda, Function URL, RDS, Secrets Manager, VPC, EventBridge, CloudWatch alarms, retention.
-  - **An early spike on R2**: does Claude Desktop accept the API-key header?
+  - **An early spike on R2**: verify native Bearer authentication in ChatGPT Desktop (Codex) and Claude Desktop.
 - **Done when**:
   - An ownership test exists for every tool.
   - The MCP in-process client tests pass.
   - The app is deployed to AWS.
-  - It's verified in Claude Desktop and in Claude Code or Codex.
+  - End-to-end tests pass on both ChatGPT Desktop (Codex) and Claude Desktop. Both are required for the demo and recording. Claude Code is optional.
 
 ## U7 — Admin CLI (`apps/admin-cli`)
 - **Component**: C13.
@@ -185,9 +185,9 @@ First assigned 2026-12-12 in PR #3. **Revised the same day** (this version), pen
 |---|---|---|---|
 | Aryan Patel | **U0 Contracts**, U3 Schedule, **U2 C5 Roster Data** | U0 pull request (#4) | Fake SP27 fixture course set; the SP27 roster field mapping (started by the Dec 12 roster check); in-memory `RosterRepository`; `RosterClient` (1 request per second); cross-listing resolution; the snapshot repository and `RosterRefresher` |
 | Saksham Diwan | U1 Platform, **U2 C4 Catalog Rules**, U7 Admin CLI | U1 interfaces and stubs | Database schema, migrations, and the disposable-Postgres test fixture; the catalog scraper and `rules/2026-27.yaml`; verifying 2–3 catalog rules per program through a pull request; repository access and the Claude GitHub App |
-| Aditya Mahesh Chandak | **All AWS**: U6 infrastructure and deploy | R2 spike (Claude Desktop API-key header) | VPC, RDS, Lambda Function URL, Secrets Manager, EventBridge, CloudWatch alarms and retention; the Lambda bundle build; the U6 Infrastructure Design stage; the deploy go/no-go at the end of Dec 14 |
+| Aditya Mahesh Chandak | **All AWS**: U6 infrastructure and deploy | R2 spike (native Bearer authentication on both required desktop clients) | VPC, RDS, Lambda Function URL, Secrets Manager, EventBridge, CloudWatch alarms and retention; the Lambda bundle build; the U6 Infrastructure Design stage; the deploy go/no-go at the end of Dec 14 |
 | Sai Vamsi Allada | U4 Recommend | `FakeModelGateway` and BM25 retrieval | Prompts, OpenRouter client with retry and fallback, prompt tuning from benchmark results |
-| Uday Tyagi | U5 Planning, U6 MCP tools and handler, **U8 Benchmark** | U5 service stubs | The 12 MCP tools and their descriptions, in-process MCP tests, S1–S10 end to end, host verification in Claude Desktop and Claude Code or Codex; S1–S10 scenario and profile files, `ProfileResponder`, benchmark runs |
+| Uday Tyagi | U5 Planning, U6 MCP tools and handler, **U8 Benchmark** | U5 service stubs | The 12 MCP tools and their descriptions, in-process MCP tests, S1–S10 end to end, host verification in ChatGPT Desktop (Codex) and Claude Desktop (Claude Code optional); S1–S10 scenario and profile files, `ProfileResponder`, benchmark runs |
 
 **What changed in the revision**
 - **All AWS moves to Aditya**: U6 infrastructure and deploy, the U6 Infrastructure Design stage, and the R2 spike.

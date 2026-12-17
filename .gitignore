@@ -13,3 +13,6 @@ __pycache__/
 dist/
 # U8: benchmark results (the report used to choose the demo model is force-added).
 benchmark/results/
+# U6 local SAM builds and scan reports
+.aws-sam/
+infra/.artifacts/

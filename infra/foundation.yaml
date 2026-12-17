@@ -1,0 +1,467 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CourseFit demo controls, network and PostgreSQL
+Parameters:
+  OperatorEmail:
+    Type: String
+    NoEcho: true
+  Provision:
+    Type: String
+    AllowedValues: ['yes', 'no']
+    Default: 'no'
+Conditions:
+  Live: !Equals [!Ref Provision, 'yes']
+Resources:
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: 25, Unit: USD}
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+          UseBlended: false
+          UseAmortized: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 50
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref OperatorEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 80
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref OperatorEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            ThresholdType: PERCENTAGE
+            Threshold: 100
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref OperatorEmail
+  AlertKey:
+    Type: AWS::KMS::Key
+    Properties:
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 'kms:*'
+            Resource: '*'
+          - Effect: Allow
+            Principal: {Service: cloudwatch.amazonaws.com}
+            Action: [kms:GenerateDataKey, kms:Decrypt]
+            Resource: '*'
+            Condition:
+              StringEquals:
+                kms:EncryptionContext:aws:sns:topicArn: !Sub 'arn:aws:sns:${AWS::Region}:${AWS::AccountId}:coursefit-demo-alerts'
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: coursefit-demo-alerts
+      KmsMasterKeyId: !Ref AlertKey
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref OperatorEmail
+  AlertPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref Alerts]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudwatch.amazonaws.com}
+            Action: sns:Publish
+            Resource: !Ref Alerts
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub 'arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:coursefit-demo-*'
+  Images:
+    Type: AWS::ECR::Repository
+    Properties:
+      ImageTagMutability: IMMUTABLE
+      EncryptionConfiguration: {EncryptionType: AES256}
+      ImageScanningConfiguration: {ScanOnPush: true}
+  Network:
+    Condition: Live
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.94.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+  Gateway:
+    Condition: Live
+    Type: AWS::EC2::InternetGateway
+  Attach:
+    Condition: Live
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Network
+      InternetGatewayId: !Ref Gateway
+  PublicSubnet:
+    Condition: Live
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.94.0.0/24
+      MapPublicIpOnLaunch: false
+  AppSubnet:
+    Condition: Live
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.94.1.0/24
+      MapPublicIpOnLaunch: false
+  InternalSubnet:
+    Condition: Live
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.94.2.0/24
+      MapPublicIpOnLaunch: false
+  DbASubnet:
+    Condition: Live
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.94.3.0/24
+      MapPublicIpOnLaunch: false
+  DbBSubnet:
+    Condition: Live
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.94.4.0/24
+      MapPublicIpOnLaunch: false
+  Address:
+    Condition: Live
+    Type: AWS::EC2::EIP
+    DependsOn: Attach
+    Properties: {Domain: vpc}
+  Nat:
+    Condition: Live
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt Address.AllocationId
+      SubnetId: !Ref PublicSubnet
+  PublicRoutes:
+    Condition: Live
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  PublicAssociation:
+    Condition: Live
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRoutes
+  PublicDefaultRoute:
+    Condition: Live
+    Type: AWS::EC2::Route
+    DependsOn: Attach
+    Properties:
+      RouteTableId: !Ref PublicRoutes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  AppRoutes:
+    Condition: Live
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  AppAssociation:
+    Condition: Live
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnet
+      RouteTableId: !Ref AppRoutes
+  AppDefaultRoute:
+    Condition: Live
+    Type: AWS::EC2::Route
+    DependsOn: Attach
+    Properties:
+      RouteTableId: !Ref AppRoutes
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref Nat
+  DbGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Db
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        # Suppress EC2's default outbound rule. Return traffic is stateful.
+        - {IpProtocol: '-1', CidrIp: 127.0.0.1/32}
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt McpGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt RosterGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt CleanupGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt MigrateGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt AdminGroup.GroupId
+  EndpointGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Endpoint
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        # Suppress EC2's default outbound rule. Return traffic is stateful.
+        - {IpProtocol: '-1', CidrIp: 127.0.0.1/32}
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !GetAtt McpGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !GetAtt RosterGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !GetAtt CleanupGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !GetAtt MigrateGroup.GroupId
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !GetAtt AdminGroup.GroupId
+  McpGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Mcp
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.3.0/24
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.4.0/24
+        # Cornell and OpenRouter use dynamic public HTTPS addresses.
+        #trivy:ignore:AWS-0104
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+  RosterGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Roster
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.3.0/24
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.4.0/24
+        # Cornell and OpenRouter use dynamic public HTTPS addresses.
+        #trivy:ignore:AWS-0104
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+  CleanupGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Cleanup
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.3.0/24
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.4.0/24
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.94.2.0/24
+  MigrateGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Migrate
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.3.0/24
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.4.0/24
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.94.2.0/24
+  AdminGroup:
+    Condition: Live
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CourseFit Admin
+      VpcId: !Ref Network
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.3.0/24
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 10.94.4.0/24
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.94.2.0/24
+  SecretEndpoint:
+    Condition: Live
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Network
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.secretsmanager'
+      VpcEndpointType: Interface
+      PrivateDnsEnabled: true
+      SubnetIds: [!Ref InternalSubnet]
+      SecurityGroupIds: [!GetAtt EndpointGroup.GroupId]
+  DbSubnets:
+    Condition: Live
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: CourseFit isolated database
+      SubnetIds: [!Ref DbASubnet, !Ref DbBSubnet]
+  DbParameters:
+    Condition: Live
+    Type: AWS::RDS::DBParameterGroup
+    Properties:
+      Description: Require verified TLS clients
+      Family: postgres17
+      Parameters:
+        rds.force_ssl: '1'
+        ssl_min_protocol_version: TLSv1.2
+  Database:
+    Condition: Live
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: '17'
+      DBName: coursefit
+      MasterUsername: coursefit_owner
+      ManageMasterUserPassword: true
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      PubliclyAccessible: false
+      MultiAZ: false
+      AvailabilityZone: !GetAtt DbASubnet.AvailabilityZone
+      DBSubnetGroupName: !Ref DbSubnets
+      DBParameterGroupName: !Ref DbParameters
+      VPCSecurityGroups: [!GetAtt DbGroup.GroupId]
+      BackupRetentionPeriod: 7
+      DeleteAutomatedBackups: false
+      CopyTagsToSnapshot: true
+  AppSecret:
+    Condition: Live
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString:
+        SecretStringTemplate: !Sub '{"username":"coursefit_app","host":"${Database.Endpoint.Address}","port":5432,"dbname":"coursefit"}'
+        GenerateStringKey: password
+        PasswordLength: 40
+        ExcludePunctuation: true
+  MigratorSecret:
+    Condition: Live
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString:
+        SecretStringTemplate: !Sub '{"username":"coursefit_migrator","host":"${Database.Endpoint.Address}","port":5432,"dbname":"coursefit"}'
+        GenerateStringKey: password
+        PasswordLength: 40
+        ExcludePunctuation: true
+Outputs:
+  Repository:
+    Value: !GetAtt Images.RepositoryUri
+  Topic:
+    Value: !Ref Alerts
+  AppSubnetId:
+    Condition: Live
+    Value: !Ref AppSubnet
+  InternalSubnetId:
+    Condition: Live
+    Value: !Ref InternalSubnet
+  AppSecretId:
+    Condition: Live
+    Value: !Ref AppSecret
+  MigratorSecretId:
+    Condition: Live
+    Value: !Ref MigratorSecret
+  McpGroupId:
+    Condition: Live
+    Value: !Ref McpGroup
+  RosterGroupId:
+    Condition: Live
+    Value: !Ref RosterGroup
+  CleanupGroupId:
+    Condition: Live
+    Value: !Ref CleanupGroup
+  MigrateGroupId:
+    Condition: Live
+    Value: !Ref MigrateGroup
+  AdminGroupId:
+    Condition: Live
+    Value: !Ref AdminGroup
+  MasterSecretId:
+    Condition: Live
+    Value: !GetAtt Database.MasterUserSecret.SecretArn
+  HostId:
+    Condition: Live
+    Value: !GetAtt Database.Endpoint.Address

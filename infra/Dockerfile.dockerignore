@@ -1,0 +1,16 @@
+**
+!pyproject.toml
+!uv.lock
+!packages/*/pyproject.toml
+!packages/*/README.md
+!packages/*/src/**
+!apps/*/pyproject.toml
+!apps/*/README.md
+!apps/*/src/**
+!infra/coursefit_bootstrap.py
+!rules/2026-27.yaml
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/.aws/
+**/.git/

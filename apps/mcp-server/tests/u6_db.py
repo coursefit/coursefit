@@ -96,7 +96,7 @@ async def open_app_db(env: dict[str, Any]) -> Database:
 
 
 async def reset_tables(db: Database) -> None:
-    for table in ("plans", "clients", "roster_active", "roster_snapshot"):
+    for table in ("plans", "rate_limit_counters", "clients", "roster_active", "roster_snapshot"):
         await db.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names
 
 
