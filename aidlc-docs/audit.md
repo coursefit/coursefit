@@ -2827,3 +2827,11 @@ Please:
 **Context**: Step 4 carry-back complete (answer: approve; reason: targeted edits match what was built and verified, and the historical plans stay honest).
 
 ---
+
+## Step 5 — Final README
+**Timestamp**: 2026-12-17T03:55:28Z
+**User Input**: "Now Step 5: rewrite README.md as the final submission version. It needs: all five names and NetIDs; Claude Code and Codex with AI-DLC v1.0.1; an updated overview of the four areas (problem and why LLMs, how the LLM is integrated as built, final scope, how we worked together); and how to run it: prerequisites (uv, Python, Docker), how to get an OpenRouter key and set OPENROUTER_API_KEY in a git-ignored .env, local mode setup (Postgres, migrations, roster load, issue an API key with coursefit-admin), connecting Claude Desktop/Code, the AWS deploy at a high level, and the commands to run the tests and the benchmark. Use only commands that actually exist in this repo. Zero secrets. Log it in audit.md, then commit and push to master."
+**AI Response**: "Rewrote README.md as the final submission version: team table with NetIDs; tools (Claude Code and Codex, AI-DLC v1.0.1); overview of problem and why LLMs, LLM integration as built (OpenRouter, demo model google/gemini-3.1-flash-lite, 12 MCP tools, interview, BM25 plus model rerank, deterministic guardrails), final scope and verification results, and collaboration with unit owners; run instructions (uv/Python/Docker, OpenRouter key in git-ignored .env loaded with set -a, local mode via coursefit-server init-local, coursefit-admin roster snapshot and keys issue, coursefit-server local), Claude Code and Desktop connection, high-level AWS deploy via infra/demo.sh, CI test commands and coursefit-bench. Every command was checked against the CLIs' --help, infra/demo.sh and ci.yml. No secrets, account IDs or endpoint URLs included. The .env file is not read by the app itself, so the README documents loading it into the shell."
+**Context**: Step 5 final submission README. No requirements or stories impact (Team Rule 1): documentation of existing behavior only.
+
+---
