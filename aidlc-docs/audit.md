@@ -2765,3 +2765,17 @@ Steps 1–16 (including Step 13 integrated release validation and the S1–S10 M
 **Context**: Step 18 complete (18/18). Live AWS evaluation environment intact. Awaiting explicit user approval (Request Changes vs Continue to Next Stage).
 
 ---
+
+## U6 Code Generation — Approved
+**Timestamp**: 2026-12-17T03:11:50Z
+**User Input**: "Continue to Next Stage — I approve U6 Code Generation. Everything is verified locally, on live AWS, and end-to-end in Antigravity Desktop 2.41.1.
+
+Please:
+1. Record U6 Code Generation approval in aidlc-docs/aidlc-state.md and aidlc-docs/audit.md, commit, and push to u6-infrastructure.
+2. Confirm all CI checks pass on the latest PR #20 head.
+3. Keep all live AWS stacks, RDS, secrets, and the endpoint completely intact for evaluation (no teardown).
+4. Check what remains before whole-team Build and Test and let me know the next step."
+**AI Response**: "Recorded U6 Code Generation approval in aidlc-docs/aidlc-state.md (marked CG [x], 18/18 steps complete) and aidlc-docs/audit.md. Committing and pushing to origin/u6-infrastructure, verifying CI on the latest PR #20 head, keeping all live AWS infrastructure completely intact, and checking remaining open PRs/units before whole-team Build and Test."
+**Context**: U6 MCP Server (infrastructure) Code Generation stage approved and closed (2026-12-17). Live AWS stacks remain running for evaluation. Next stage: PR #20 merge and whole-team Build and Test.
+
+---
