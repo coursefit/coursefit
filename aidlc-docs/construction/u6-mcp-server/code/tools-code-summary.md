@@ -45,7 +45,7 @@ Generated 2026-12-16 from `aidlc-docs/construction/plans/u6-mcp-server-tools-cod
 ## Not done (recorded honestly, per CG Q4 A)
 
 - The [real-key local MCP smoke](code-summary.md#pr-21-development-smoke-checkpoint) passed as development evidence. The [AWS desktop checklist](../infra/nfr-design/logical-components.md) remains pending.
-- **S1–S10 through MCP:** one full demo flow runs through MCP on Postgres (start, busy time, question, results, plan detail, a bad key refused). The full S1–S10 set is covered at the service level by U5's tests on Postgres, but isn't repeated through MCP.
+- **S1–S10 through MCP:** all ten scenarios passed locally against the integrated MCP app and disposable PostgreSQL 17. See the [replay evidence](code-summary.md#s1s10-mcp-replay).
 - **Speed test:** p95 over 200 warm calls is checked for `list_requirements`, not for every tool.
 - **Migrate on Postgres:** Handler tests cover the error path and contract. The integrated release-image smoke applies all five packaged migrations to disposable PostgreSQL 17 and verifies a second invocation applies zero.
 - **AWS:** nothing is deployed from this work (PR #20).

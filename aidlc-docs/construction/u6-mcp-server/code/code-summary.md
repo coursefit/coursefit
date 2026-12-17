@@ -47,7 +47,26 @@ Integrated master at `f4fbb8c`. The reviewed U6 handlers are part of master. PR 
 | Repository and template tests | 1,118 passed with CI Hypothesis and performance settings and disposable PostgreSQL. All seven template tests passed separately on the final revision, including the new command and bootstrap-only credentials regression added after full-suite collection. |
 | Package and static checks | Lock synced. Ruff, ShellCheck, strict mypy on 243 files, catalog validation, SAM validation and CloudFormation lint passed. CycloneDX SBOM generated. Trivy reported zero high or critical findings in the image and infrastructure configuration scans. |
 
-The full S1–S10 set passed at the U5 service layer. MCP coverage includes the existing PostgreSQL planning flow and the separate real-key `say` smoke. The complete ten-scenario suite has yet to run through MCP.
+The full S1–S10 set passed at the U5 service layer and through the local MCP server.
+
+## S1–S10 MCP replay
+
+The SDK sent Streamable HTTP requests through the integrated MCP app, including the HTTP gate, dispatcher, authentication and ownership checks. Disposable PostgreSQL 17 stored the roster and plans. Scripted model responses followed the U5 scenarios. The separate real-key `say` smoke remains development evidence.
+
+| Scenario | Result |
+|---|---|
+| S1 | Passed. Friday constraint persisted and affected candidates after a follow-up. |
+| S2 | Passed. Empty schedule and no requirement returned a shortlist. |
+| S3 | Passed. Conflicting required lab was excluded and an infeasible selection was rejected. |
+| S4 | Passed. Unsupported requirement was rejected without creating or changing a plan. |
+| S5 | Passed. A second selection changed candidate fit and remaining credits. |
+| S6 | Passed. Busy time and the asynchronous-course exclusion produced a conflict without ranking. |
+| S7 | Passed. The corrected time replaced the misread constraint in one turn. |
+| S8 | Passed. A double-count override made the requirement unsatisfiable. |
+| S9 | Passed. A variable-credit selection persisted at two credits. |
+| S10 | Passed. A later MCP session recovered the plan, selection and pending question. |
+
+All 47 MCP tests passed locally. The disposable test fixture now clears rate-limit counters before client rows between tests. Production code was unchanged. Ruff and strict mypy passed.
 
 The local checks cover applicable Security Baseline controls for packaged dependency provenance and integrity, request validation and ownership, and separation of bootstrap and normal database secrets. AWS role enforcement, TLS, monitoring and redacted live evidence remain part of Step 17. Existing Hypothesis invariants ran under the CI profile. Partial PBT rules for new pure logic and serialization are N/A to the new configuration checks. Resiliency Baseline is disabled.
 
@@ -64,7 +83,7 @@ The default retains reservations. The explicit AWS demo mode omits all five. The
 
 - [x] Reran the [U5 service scenarios](../../../../packages/coursefit-planning/tests/test_planning_scenarios.py) on December 16. All ten passed using test inputs. This covers the planning layer only.
 - [x] Verified SHA-256 hashes for the SP27 roster, rules and three scenarios in the [two-model benchmark](../../../../benchmark/results/2026-12-15T06-15-04Z/report.md). It covers S1, S2 and S7. The selected Gemini model completed all three within 60 seconds with no recorded hard-constraint violations. It hit zero of seven expected courses. Review relevance and interpretation separately from feasibility and speed.
-- [ ] Handler integration. Follow the [integration checklist](../../plans/u6-demo-concurrency-proposal.md). Verify a clean release image and all ten scenarios through MCP. Record local smoke results as development evidence. Use `COURSEFIT_PRIMARY_MODEL` for the U8 demo model and configure a fallback only if selected.
+- [x] Handler integration. Verified the release image and all ten MCP scenarios locally. The local real-key smoke and replay are development evidence. Use `COURSEFIT_PRIMARY_MODEL` for the U8 demo model and configure a fallback only if selected.
 - [ ] AWS deployment. Capture sanitized evidence of measured capacity, selected mode, endpoint readiness, isolation, alarm delivery and job completion. Record the complete student flow against the AWS endpoint using one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, version and results. Claude Code is optional for development.
 - [ ] Evaluation. Preserve before/after shortlists, follow-up counts, information learned, effects on options and evidence supporting explanations. Check all hard constraints and the end-to-end 60-second target. Keep the narrow benchmark scope explicit.
 - [ ] After U6 Code Generation approval and team readiness, complete whole-team Build and Test, retain results with the release revision, and confirm remaining course submission instructions with the team. No external submission, push or PR has been made.

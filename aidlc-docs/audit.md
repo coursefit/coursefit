@@ -2679,3 +2679,18 @@ Keep PR #20 in draft and AWS provisioning and live verification pending. Report 
 **Context**: The real-key local smoke remains development evidence. S1–S10 passed at the service layer. Steps 17 and 18, AWS provisioning, live verification, Code Generation approval and team Build and Test remain pending.
 
 ---
+
+## U6 Code Generation — local scenario replay and team review
+**Timestamp**: 2026-12-17T00:50:43Z
+**User Input**: "CI passed. Run S1–S10 through the integrated MCP server locally. Fix any failures within PR #20’s scope, record the results in AI-DLC, and commit and push any changes. If the branch changes, wait for CI on the new head. Once the replay and current CI pass, mark PR #20 ready for team review. Keep AWS provisioning and live verification pending."
+**AI Response**: "Verified both GitHub checks passed on draft PR #20 at 703d8d4. Created a linked u6-infrastructure checkout, preserving the master worktree. Reuse the U5 scenario fixtures, scripted model outputs, MCP SDK client, and disposable PostgreSQL 17."
+**Context**: Step 13 replay and team review only. Step 17 AWS deployment and verification and Step 18 closeout remain pending. Security Baseline and partial PBT apply. Resiliency Baseline is disabled.
+
+---
+
+## U6 Code Generation — local S1–S10 replay passed
+**Timestamp**: 2026-12-17T00:54:30Z
+**AI Response**: "Replayed all ten planning scenarios through the MCP SDK and integrated app against disposable PostgreSQL 17. Fixed a test fixture foreign-key failure by deleting rate-limit counters before client rows. The S6 replay includes the course exclusion from the U5 scenario. All 47 MCP tests passed, including S1–S10. Ruff and strict workspace mypy passed. Recorded the results as development evidence. No production code changes."
+**Context**: Test commit f21b817. Push the evidence with the replay and wait for both checks on the exact revision before marking PR #20 ready. AWS provisioning, live verification, and Code Generation closeout remain pending.
+
+---
