@@ -2811,3 +2811,19 @@ Please:
 **Context**: Build and Test approved (reason: summary reflects real results, including caveats). Workflow stops before Operations.
 
 ---
+
+## Step 4 Carry-back — Plan presented
+**Timestamp**: 2026-12-17T03:39:41Z
+**User Input**: "Now Step 4, carry-back. Review each unit's final design and code summaries, then make a short step-by-step plan to update aidlc-docs/inception/ (requirements.md, stories.md, and anything else that drifted), docs/vision.md and docs/technical-environment.md so they match what we built: hosted MCP server on AWS Lambda plus local mode, OpenRouter with google/gemini-3.1-flash-lite as the demo model, no React UI, and U8 limited to two models and S1, S2 and S7. Show me the plan, then execute it after I approve. Keep edits targeted; we have about an hour until the deadline. Commit and push to master."
+**AI Response**: "Presented a 6-step plan: (1) requirements.md scope, plan naming, demo model, U8 two models and S1/S2/S7, NFR-5.2 result, R1–R6 resolutions; (2) stories.md plan ID and end_plan wording, tick the deployed-E2E criterion, scenario note, flag remaining unticked criteria as a follow-up; (3) technical-environment.md Function URL plus local mode, settled design items, end_plan, benchmark outcome; (4) vision.md as-built note, evaluation outcome, model question answered; (5) leave inception/plans and verification questions as historical records; (6) log, commit, push."
+**Context**: Step 4 carry-back planning. Team Rule 1 impact: requirements.md and stories.md are changed only with this approval.
+
+---
+
+## Step 4 Carry-back — Approved and executed
+**Timestamp**: 2026-12-17T03:39:41Z
+**User Input**: "Approve. These are targeted edits that make the requirements, stories, vision and tech-env match what we actually built and verified, and leaving the historical plan files untouched keeps the record honest. Flagging the 27 unverified criteria as a follow-up is right, since we shouldn't tick what we haven't checked. Execute, log it, then commit and push to master."
+**AI Response**: "Applied the approved targeted edits to requirements.md (scope, FR-1 plan naming and end_plan, FR-8.1 demo model, FR-9.2 scenario set and results, NFR-5.2 result, §3 evaluation notes, R1–R6 resolved), stories.md (plan ID, end_plan, deployed-E2E criterion ticked with evidence, scenario note), docs/technical-environment.md (Function URL plus local mode, settled design items, plan tools, benchmark outcome) and docs/vision.md (as-built note, evaluation outcome, model question answered). Plan files left untouched. Recorded the follow-up for the 27 unverified story criteria in aidlc-state.md."
+**Context**: Step 4 carry-back complete (answer: approve; reason: targeted edits match what was built and verified, and the historical plans stay honest).
+
+---

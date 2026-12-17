@@ -6,7 +6,7 @@
 |---|---|
 | **User request** | "Using AI-DLC, I want to start a new project. Please read docs/vision and docs/technical-environment, then begin the AI-DLC workflow." |
 | **Request type** | New project (greenfield) |
-| **Scope** | System-wide: a hosted MCP service, Cornell catalog and roster data pipeline, schedule fit checks, LLM interview and ranking, a Postgres session store, AWS deployment, and a model benchmark harness |
+| **Scope** | System-wide: a hosted MCP service, Cornell catalog and roster data pipeline, schedule fit checks, LLM interview and ranking, a Postgres session store, AWS deployment, and a model benchmark harness. As built: hosted on AWS Lambda (Function URL), plus a local mode (`coursefit-server local`, 127.0.0.1 only) for development. *(Carry-back 2026-12-16)* |
 | **Complexity** | Complex |
 | **Requirements depth** | Comprehensive |
 | **Deadline** | MVP demo on 2026-12-16 |
@@ -46,7 +46,8 @@ The team's answers overrode parts of the original vision and technical-environme
   - interview answers
   - selected section combinations
 - **FR-1.3 Resume.** A client can list its sessions and resume one by session ID. The server must refuse any session that the requesting client doesn't own.
-- **FR-1.4 Session end.** An `end_session` tool deletes a session and all of its data right away. A session with no activity for **30 days** is deleted automatically.
+- *As built (carry-back 2026-12-16): sessions are called **plans**. The plan ID is the session ID, and the tools are `start_plan`, `list_plans`, `get_plan` and `end_plan`.*
+- **FR-1.4 Session end.** An `end_plan` tool deletes a session and all of its data right away. A session with no activity for **30 days** is deleted automatically.
 
 ### 1.2 Academic goal input
 
@@ -140,7 +141,7 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 1.8 Model access
 
-- **FR-8.1 Primary model.** Inference goes through OpenRouter. The primary model is set with `COURSEFIT_PRIMARY_MODEL`.
+- **FR-8.1 Primary model.** Inference goes through OpenRouter. The primary model is set with `COURSEFIT_PRIMARY_MODEL`. The demo model is `google/gemini-3.1-flash-lite`, chosen 2026-12-15 from the U8 benchmark. The fallback is disabled in the live deploy. *(Carry-back 2026-12-16)*
 - **FR-8.2 Retry and fallback.** CourseFit retries a failed or timed-out primary call once. If the retry fails, it calls the fallback only when `COURSEFIT_FALLBACK_MODEL` is configured. If the configured attempts fail, CourseFit returns a generic model-unavailable error and leaves the session unchanged. One exception: a selection that passed every check is kept, and the reply says the shortlist couldn't be refreshed. *(U5 FD Q4, 2026-12-14)*
 - **FR-8.3 Model recording.** Every model call records which model actually answered.
 
@@ -153,7 +154,7 @@ The team's answers overrode parts of the original vision and technical-environme
   - number of questions asked
   - what each answer revealed
   - the final shortlist
-- **FR-9.2 Candidate models.** The initial candidates are `google/gemini-3.1-flash-lite`, `deepseek/deepseek-v4-flash`, `anthropic/claude-sonnet-4.6`, and `anthropic/claude-opus-4.8`. Other models can be added. The MVP benchmark runs `google/gemini-3.1-flash-lite` and `anthropic/claude-sonnet-4.6` (U8 FD Q1); the other candidates can be added with `--models`.
+- **FR-9.2 Candidate models.** The initial candidates are `google/gemini-3.1-flash-lite`, `deepseek/deepseek-v4-flash`, `anthropic/claude-sonnet-4.6`, and `anthropic/claude-opus-4.8`. Other models can be added. The MVP benchmark runs `google/gemini-3.1-flash-lite` and `anthropic/claude-sonnet-4.6` (U8 FD Q1); the other candidates can be added with `--models`. The MVP scenario set is S1, S2 and S7 (U8 FD Q2). The committed run (`benchmark/results/2026-12-15T06-15-04Z/`) had zero hard-constraint violations for both models.
 
 ---
 
@@ -198,20 +199,20 @@ The team's answers overrode parts of the original vision and technical-environme
 
 ### 2.5 Compatibility
 - **NFR-5.1 Transport.** The service speaks MCP over Streamable HTTP.
-- **NFR-5.2 Hosts.** One complete end-to-end pass against the deployed AWS endpoint is required on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, its version and the results. Claude Code is optional for development.
+- **NFR-5.2 Hosts.** One complete end-to-end pass against the deployed AWS endpoint is required on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. Record the client, its version and the results. Claude Code is optional for development. **Result:** PASS on Antigravity Desktop 2.41.1 (Antigravity Desktop 2.41.1 PASS, 2026-12-17 UTC; [U6 Step 17](../../construction/u6-mcp-server/code/code-summary.md#step-17-live-aws-verification)).
 
 ---
 
 ## 3. Evaluation (updated from the vision)
 
-1. **Correctness.** Across the ten demo scenarios, every recommended section combination must pass every hard constraint. The scenarios must include:
+1. **Correctness.** *(As built: the U8 harness automates S1, S2 and S7 with zero violations. The other scenarios remain a demo checklist, not benchmark runs.)* Across the ten demo scenarios, every recommended section combination must pass every hard constraint. The scenarios must include:
    - busy availability
    - empty availability
    - a required-lab conflict
    - an unsupported requirement
    - a second selection that changes what fits
 2. **Value per question.** Compare the shortlist before and after the follow-ups. Record how many questions were asked, what each answer revealed, and whether it improved the student's options. Check each explanation against the course or rule it cites.
-3. **Model choice.** Use the benchmark harness (FR-9) to compare relevance, explanation accuracy, latency, and cost per completed interview.
+3. **Model choice.** Use the benchmark harness (FR-9) to compare relevance, explanation accuracy, latency, and cost per completed interview. **Done:** two models were compared, and `google/gemini-3.1-flash-lite` was chosen.
 
 The discovery comparison against keyword search has been removed (D5).
 
@@ -231,9 +232,9 @@ The discovery comparison against keyword search has been removed (D5).
 
 ## 5. Risks and Items for Design Stages
 
-- **R1: Request timeouts.** API Gateway's integration timeout (about 29–30 s by default) is below the 60-second target. Application or Infrastructure Design must pick an approach, such as a Lambda Function URL with streaming, a raised timeout quota, or a tool flow where no single call waits on long model work.
-- **R2: Native MCP authentication and planning workflow.** Choose one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop and verify native Bearer authentication, discovery of all 12 tools, invalid-key rejection, per-user session isolation and planning through a shortlist and plan resume against the deployed AWS endpoint. Record the chosen client, version and results. Local smoke tests count as development evidence. Consider a bridge only if native integration fails. Live verification remains pending.
-- **R3: Lambda and Postgres.** Lambda connecting to Postgres needs VPC placement and connection pooling (RDS Proxy or equivalent). Lambda also needs a way to reach OpenRouter and Cornell from the VPC (a NAT gateway, which costs money).
-- **R4: Scheduled jobs.** The daily roster refresh and the 30-day session cleanup need scheduled jobs, for example EventBridge triggering a Lambda.
-- **R5: Simulated student in benchmarks.** The harness needs a way to answer follow-up questions from a fixed student profile, such as scripted answers or a simulated student model. This is decided in design.
-- **R6: Schedule.** Three weeks to Dec 16 with expanded scope: hosting, persistence, and auth were added, while React and the bridge were removed.
+- **R1: Request timeouts.** API Gateway's integration timeout (about 29–30 s by default) is below the 60-second target. Application or Infrastructure Design must pick an approach, such as a Lambda Function URL with streaming, a raised timeout quota, or a tool flow where no single call waits on long model work. **Resolved:** Lambda Function URL (buffered, 75 s timeout), AD-1; live `say` took 2.82 s end to end.
+- **R2: Native MCP authentication and planning workflow.** Choose one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop and verify native Bearer authentication, discovery of all 12 tools, invalid-key rejection, per-user session isolation and planning through a shortlist and plan resume against the deployed AWS endpoint. Record the chosen client, version and results. Local smoke tests count as development evidence. Consider a bridge only if native integration fails. **Resolved:** PASS on Antigravity Desktop 2.41.1 with native Bearer auth, no bridge (Antigravity Desktop 2.41.1 PASS, 2026-12-17 UTC; [U6 Step 17](../../construction/u6-mcp-server/code/code-summary.md#step-17-live-aws-verification)).
+- **R3: Lambda and Postgres.** Lambda connecting to Postgres needs VPC placement and connection pooling (RDS Proxy or equivalent). Lambda also needs a way to reach OpenRouter and Cornell from the VPC (a NAT gateway, which costs money). **Resolved:** one NAT gateway and no RDS Proxy. Reserved concurrency `10/1/1/1/1` is checked against measured RDS headroom (59 free sessions vs 14 slots).
+- **R4: Scheduled jobs.** The daily roster refresh and the 30-day session cleanup need scheduled jobs, for example EventBridge triggering a Lambda. **Resolved:** EventBridge `RosterDaily` and `CleanupDaily` schedules, both enabled live.
+- **R5: Simulated student in benchmarks.** The harness needs a way to answer follow-up questions from a fixed student profile, such as scripted answers or a simulated student model. This is decided in design. **Resolved:** scripted keyword responder (U8 `ScriptedResponder`).
+- **R6: Schedule.** Three weeks to Dec 16 with expanded scope: hosting, persistence, and auth were added, while React and the bridge were removed. **Resolved:** all units U0–U8 were delivered and Build and Test was approved on 2026-12-16.

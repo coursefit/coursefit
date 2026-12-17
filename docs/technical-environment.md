@@ -6,12 +6,12 @@
 | --- | --- | --- |
 | CourseFit MCP service | Python 3.12+, uv, official Python MCP SDK (Streamable HTTP transport), Pydantic | Own planning sessions, interview policy, retrieval, deterministic checks, ranking, and explanations. |
 | Session and cache store | PostgreSQL on Amazon RDS | Persist planning sessions per client, and cache public Cornell roster data. |
-| Hosting | AWS Lambda, with sane defaults and a simple architecture | Serve MCP requests over HTTPS and run scheduled jobs (daily roster refresh, idle-session cleanup). |
+| Hosting | AWS Lambda behind a Lambda Function URL (buffered, 75 s timeout); local mode (`coursefit-server local`, 127.0.0.1 only) for development | Serve MCP requests over HTTPS and run scheduled jobs (daily roster refresh, idle-plan cleanup). |
 | Cornell data | httpx, Beautiful Soup for catalog HTML, standard-library datetime and zoneinfo | Extract program rules offline, query roster offerings, and check section combinations. |
 | Hosted inference | OpenRouter API over HTTPS using httpx | Interpret preferences and course descriptions, guide questioning, and explain the ordering of verified options. |
 | MCP hosts (clients) | ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop | Collect student input, read the student's calendar if shared, call CourseFit tools, and present results. |
 
-CourseFit runs as one hosted MCP service on AWS Lambda, backed by PostgreSQL on RDS. Students add it to their AI assistant as a remote MCP server and authenticate with a per-user API key that the team issues. The server maps each key to a client ID, and every planning session belongs to exactly one client. The team demos and dogfoods CourseFit through one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. There is no separate web client. High availability and disaster recovery are out of scope, so use single-AZ defaults and standard RDS automated backups.
+CourseFit runs as one hosted MCP service on AWS Lambda, backed by PostgreSQL on RDS. Students add it to their AI assistant as a remote MCP server and authenticate with a per-user API key that the team issues. The server maps each key to a client ID, and every planning session belongs to exactly one client. The team demos and dogfoods CourseFit through one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. There is no separate web client. *As built (2026-12-16): the deployed endpoint was verified end to end on Antigravity Desktop 2.41.1. Sessions are exposed as **plans** (`start_plan`, `list_plans`, `get_plan`, `end_plan`).* High availability and disaster recovery are out of scope, so use single-AZ defaults and standard RDS automated backups.
 
 Configuration:
 - `COURSEFIT_PRIMARY_MODEL` sets the primary model.
@@ -21,10 +21,10 @@ Configuration:
 
 [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [OpenRouter API](https://openrouter.ai/docs/api/reference/overview)
 
-Settle these early in design:
-- **Timeouts.** API Gateway's default integration timeout is about 29–30 seconds, which is less than the 60-second shortlist target.
-- **Host authentication.** Each host may handle a static API key header differently.
-- **Lambda networking.** Lambda needs VPC access to RDS (with connection pooling) and outbound access to OpenRouter and Cornell.
+Settle these early in design (all settled; outcomes in *italics*):
+- **Timeouts.** API Gateway's default integration timeout is about 29–30 seconds, which is less than the 60-second shortlist target. *Settled: a Lambda Function URL instead of API Gateway.*
+- **Host authentication.** Each host may handle a static API key header differently. *Settled: native `Authorization: Bearer` works on Antigravity Desktop.*
+- **Lambda networking.** Lambda needs VPC access to RDS (with connection pooling) and outbound access to OpenRouter and Cornell. *Settled: one NAT gateway and no RDS Proxy. Reserved concurrency `10/1/1/1/1` is checked against measured RDS headroom.*
 
 ## Program rules and term offerings
 
@@ -51,7 +51,7 @@ Settle these early in design:
    - interview answers
    - selected sections
 
-   A client can list its sessions and resume one. An `end_session` tool deletes a session immediately, and sessions idle for 30 days are deleted by a scheduled job.
+   A client can list its sessions and resume one. An `end_plan` tool deletes a plan immediately, and sessions idle for 30 days are deleted by a scheduled job.
 2. **Receive availability.** CourseFit does not parse calendar files. The host reads the student's calendar, if shared, and sends busy time in CourseFit's format:
    - **weekly blocks:** day of week, start and end time, and optional `from` and `until` dates
    - **one-off dated blocks:** start and end datetimes
@@ -125,6 +125,8 @@ A scripted benchmark harness runs the fixed scenarios against each candidate mod
 - **Anthropic Claude Opus 4.8** (`anthropic/claude-opus-4.8`) is the higher-cost reasoning candidate. Test whether it makes better distinctions among feasible courses when a student has competing preferences. [OpenRouter listing](https://openrouter.ai/anthropic/claude-opus-4.8)
 
 Additional OpenRouter models can enter the same benchmark. The team will choose the demo model using its measured interview quality, ranking relevance, explanation accuracy, latency, and cost per completed interview.
+
+*As built (2026-12-15): the MVP benchmark ran two of these candidates, `google/gemini-3.1-flash-lite` and `anthropic/claude-sonnet-4.6`, on scenarios S1, S2 and S7, with zero violations. The demo model is `google/gemini-3.1-flash-lite`. The other candidates can be added with `--models`.*
 
 For interview comparisons, give each model a fixed student profile per scenario, and answer its follow-ups using only that profile. For ranking comparisons, give every model the same transcript and feasible candidate set. Review whether each explanation cites supporting data, and measure interview length, response time, and cost. Record model IDs with the results. The vision document defines the user-facing evaluation targets.
 

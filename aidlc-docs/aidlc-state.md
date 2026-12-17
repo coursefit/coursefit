@@ -76,6 +76,7 @@ Units run in parallel per owner. Each owner edits ONLY their unit's section belo
 - **Lifecycle Phase**: CONSTRUCTION complete. Build and Test approved 2026-12-16.
 - **Units**: U0–U8 Code Generation complete and merged on master (through PR #22). U7 CG was marked complete 2026-12-16, after AWS-mode keys issue/list/revoke was verified live in U6 Step 17.
 - **Build and Test**: build success. Unit + property 986, Postgres 89, performance 11 and infra 44 tests passed, with 0 failures. Live AWS and Antigravity Desktop 2.41.1 E2E PASS carried forward from U6 Step 17. Caveats are listed in the [summary](construction/build-and-test/build-and-test-summary.md).
+- **Carry-back (Step 4, 2026-12-16)**: requirements.md, stories.md, docs/vision.md and docs/technical-environment.md updated to match the built system. **Follow-up:** 27 story acceptance criteria in stories.md remain unticked because they haven't been individually verified.
 - **Live AWS**: three `coursefit-demo-*` stacks remain intact for evaluation. No teardown.
 - **Next Stage**: None. The team decided to stop here; Operations (placeholder) was not started.
 - **Status**: Updated 2026-12-16.

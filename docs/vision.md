@@ -6,6 +6,8 @@ CourseFit helps Cornell undergraduates choose courses during pre-enrollment and 
 
 The primary deliverable for December 16, 2026 is a hosted Model Context Protocol (MCP) service. It owns the interview, course discovery, fit checks, ranking, and explanations. The student's own AI assistant connects to it, collects input, reads the student's calendar if they want to share it, and presents the results. CourseFit interprets the student's preferences and chooses each follow-up. The team will demo and use CourseFit through one of ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop, the same way a student would. Longer term, Cornell could make the service available through different student-facing assistants.
 
+*As built (2026-12-16): CourseFit runs as a hosted MCP server on AWS Lambda, with a local mode for development. Inference uses OpenRouter, with `google/gemini-3.1-flash-lite` as the demo model. There is no React or web UI. The deployed service passed end to end on Antigravity Desktop 2.41.1.*
+
 ## MVP experience
 
 1. **Describe the academic goal.** Choose Spring 2027 as the target term and set the desired credits. Optionally pick a supported major or minor requirement. CourseFit shows which rules it can check for the 2026–27 catalog. A student can also skip the requirement and ask for something like "any three-credit course about AI policy."
@@ -32,6 +34,7 @@ For example, the Information Science BA lists CS 1110 and CS 1112 as introductor
 - **Correctness.** Across the ten planned demo scenarios, every recommended section combination must pass every stated hard constraint. The scenarios include a busy schedule, an empty schedule, a required lab conflict, an unsupported requirement, and a second selection that changes what fits.
 - **Value per question.** Compare the shortlist before and after follow-ups. Record the number of questions, what each answer revealed, and whether it improved the student's choices. Check each explanation against the course or rule it cites.
 - **Model choice.** A scripted harness benchmarks hosted models through OpenRouter on the same scenarios. It compares relevance and explanation accuracy alongside response time and cost per interview. The demo target is a shortlist within 60 seconds after the student's last answer.
+- *As built: the U8 harness compared two models (Gemini 3.1 Flash Lite and Claude Sonnet 4.6) on scenarios S1, S2 and S7, with zero hard-constraint violations. Gemini 3.1 Flash Lite was chosen. On the live deploy, a `say` turn took 2.82 s end to end.*
 
 ## Outside the MVP
 
@@ -53,4 +56,4 @@ Outside the December deliverable:
 
 - Which additional requirement categories can the team verify after the demo, particularly where course substitutions or double-counting rules apply?
 - Which retrieval method and preference weights give students the most useful shortlist?
-- Which OpenRouter model offers the strongest interview and explanation quality at acceptable latency and cost?
+- ~~Which OpenRouter model offers the strongest interview and explanation quality at acceptable latency and cost?~~ Answered for the demo: `google/gemini-3.1-flash-lite` (U8 benchmark, 2026-12-15).

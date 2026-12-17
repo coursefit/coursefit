@@ -15,7 +15,7 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 **As** any student, **I want** to start a plan by giving my target term and total credits, **so that** CourseFit knows what I'm planning for.
 **Personas**: P1, P2, P3 · **Requirements**: FR-1.2, FR-2.1, FR-2.5
 
-- **Given** an authenticated client, **when** the assistant starts a plan for SP27 with 9 target credits, **then** CourseFit returns a new session ID owned by that client, with remaining credits set to 9.
+- **Given** an authenticated client, **when** the assistant starts a plan for SP27 with 9 target credits, **then** CourseFit returns a new plan ID owned by that client, with remaining credits set to 9.
 - **Given** a request for any term other than SP27, **when** a plan is started, **then** CourseFit rejects it and names SP27 as the supported term.
 - **Given** a per-course credit limit of 4, **when** the plan is created, **then** it is stored separately from the 9-credit total.
 - **Given** target credits that are zero, negative, or above a sane maximum (e.g., 30), **when** a plan is started, **then** the input is rejected with a clear validation message.
@@ -202,7 +202,8 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 - **Given** a valid key, **when** the assistant calls any tool, **then** the request is processed as that key's client.
 - **Given** a missing, unknown, or revoked key, **when** any tool is called, **then** the request is rejected with a generic authentication error and no data is returned.
 - **Given** repeated failed authentication attempts, **when** the threshold is crossed, **then** an operator alert fires and the requests are rate-limited.
-- [ ] One end-to-end pass against the deployed AWS endpoint recorded the client, version and results on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. It covered native authentication, discovery of all 12 tools, invalid-key rejection, session isolation and the planning workflow through shortlist and resume. Claude Code is optional for development.
+- [x] One end-to-end pass against the deployed AWS endpoint recorded the client, version and results on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop. It covered native authentication, discovery of all 12 tools, invalid-key rejection, session isolation and the planning workflow through shortlist and resume. Claude Code is optional for development.
+- *Verified 2026-12-16 (carry-back): PASS on Antigravity Desktop 2.41.1, see U6 Step 17.*
 
 ### US-6.2 Resume a saved plan
 **As** a student coming back days later, **I want** to list my plans and pick up where I left off, **so that** I don't start over.
@@ -222,7 +223,7 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 **As** a student, **I want** to delete a plan when I'm done, **so that** my data doesn't linger.
 **Personas**: P1, P2, P3 · **Requirements**: FR-1.4
 
-- **Given** a plan, **when** `end_session` is called by its owner, **then** the plan and all its data are deleted immediately and any later call with that ID behaves as if it never existed.
+- **Given** a plan, **when** `end_plan` is called by its owner, **then** the plan and all its data are deleted immediately and any later call with that ID behaves as if it never existed.
 
 ### US-6.5 Forgotten plans expire
 **As** a student who stops using CourseFit, **I want** my idle plans deleted automatically, **so that** my data isn't kept forever.
@@ -297,6 +298,8 @@ In the stories, "the assistant" means the student's MCP host (ChatGPT Desktop (C
 ## Demo Correctness Scenarios
 
 The vision calls for ten demo scenarios in which every recommendation passes every hard constraint. These are the proposed ten, with the stories whose acceptance criteria back them. The team can swap scenarios before the demo.
+
+*As built (carry-back 2026-12-16): the U8 MVP benchmark automates S1, S2 and S7 on two models, with zero violations. The other scenarios were not run as benchmark scenarios.*
 
 | ID | Scenario | Persona | Backed by |
 |---|---|---|---|
