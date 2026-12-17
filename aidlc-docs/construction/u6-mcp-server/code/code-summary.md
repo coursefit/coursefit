@@ -28,7 +28,7 @@ SECURITY-09, 12, 14 and 15 pass for this change. The optional model defaults to 
 
 ### PR #21 development smoke checkpoint
 
-Checked out `d7659ba` in a detached worktree and installed all locked dependencies. The real-key smoke stopped at preflight because the repository's local `.env` has no `OPENROUTER_API_KEY` assignment. The first `say` follow-up and subsequent shortlist remain unverified with OpenRouter. This checkpoint is development evidence. See the [approved AWS criteria for integration](../../plans/u6-pr20-follow-up-questions.md#desktop-acceptance-references).
+The real OpenRouter smoke passed on PR #21 at `d7659ba` in a detached worktree. The MCP SDK called the local app in process against disposable PostgreSQL 17 seeded with the committed 304-course SP27 benchmark snapshot. The demo model was `google/gemini-3.1-flash-lite`. After setting Friday afternoon busy time for a synthetic three-credit plan, the first `say` returned a nonempty follow-up in 2.64 seconds. The second `say` answered the follow-up and returned a three-course shortlist in 5.76 seconds. This checkpoint is development evidence. See the [approved AWS criteria for integration](../../plans/u6-pr20-follow-up-questions.md#desktop-acceptance-references).
 
 PR #21's existing MCP conversation test passed on disposable PostgreSQL 17 with a scripted model. It exercised a first question and a subsequent shortlist through MCP.
 
@@ -38,7 +38,7 @@ SECURITY-01, 06, 07, 12 are mapped to encryption, private networking, restricted
 
 ## Remaining gates
 
-1. Step 13. Aditya reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 handler entry points, advisory lock and 75/600/60/300-second timeouts. Integration awaits his local real-key `say` smoke test and explicit approval. After approval, preserve both workstreams' NFR and audit records, test all five release-image commands, verify the migration sequence and reconcile the handler acceptance docs.
+1. Step 13. Aditya reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 handler entry points, advisory lock and 75/600/60/300-second timeouts. The local real-key `say` smoke passed. Integration awaits his explicit approval. After approval, preserve both workstreams' NFR and audit records, test all five release-image commands, verify the migration sequence and reconcile the handler acceptance docs.
 2. Step 17. The existing quota request for 1,000 is CASE_OPENED. The observed unreserved value was 50. Require 114 unreserved for the first reserved release. The approved temporary mode permits private staging at 50, pending actual RDS headroom before public activation. Recheck credits and operator details. Verify alert delivery, admin permissions, jobs, latency, security and both required desktop clients. No live acceptance criteria have been marked complete.
 3. Step 18. Preview against real stack inventory after deployment. Append sanitized live evidence and obtain Code Generation approval. Leave teardown until after evaluation. Whole-team Build and Test has not begun.
 

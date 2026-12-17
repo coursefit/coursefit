@@ -6,7 +6,7 @@
 
 **Ready.** The SAM template uses one Linux amd64 Python 3.12 image. Function URL events are buffered with application Bearer authentication at `/mcp`. Infrastructure supplies one private migration function, including separate bootstrap and capacity commands.
 
-**Needed before release.** [Aryan's handler PR #21](https://github.com/coursefit/coursefit/pull/21) supplies the MCP workspace member, lockfile and entry points. Wait for Aditya to confirm a local planning conversation with a real OpenRouter key and approve integration. Preserve both workstreams' state and audit entries during integration. Infrastructure NFR documents live under [infra](../infra/nfr-design/logical-components.md).
+**Needed before release.** [Aryan's handler PR #21](https://github.com/coursefit/coursefit/pull/21) supplies the MCP workspace member, lockfile and entry points. The [local real-key planning smoke](code-summary.md#pr-21-development-smoke-checkpoint) passed. Wait for Aditya to approve integration. Preserve both workstreams' state and audit entries during integration. Infrastructure NFR documents live under [infra](../infra/nfr-design/logical-components.md).
 
 | Required entry point | Contract | SAM timeout |
 |---|---|---|

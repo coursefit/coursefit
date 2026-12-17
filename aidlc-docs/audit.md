@@ -2529,3 +2529,10 @@ I approve updating D1, NFR‑5.2, R2, US‑6.1, and the U6 acceptance docs to re
 **Context**: The real-key smoke, handler integration, approved upstream edits, AWS provisioning and live verification remain pending.
 
 ---
+
+## U6 Code Generation — real OpenRouter development smoke passed
+**Timestamp**: 2026-12-17T00:20:29Z
+**AI Response**: "Reran the smoke after the requested .env assignment became available. Used only OPENROUTER_API_KEY from that file and kept the value out of output and commits. PR #21 at d7659ba served the MCP conversation through the local app with disposable PostgreSQL and the 304-course committed SP27 benchmark snapshot. With google/gemini-3.1-flash-lite the first say returned a nonempty question in 2.64 s and the answer returned a three-course shortlist in 5.76 s. Verified the three prior PR #20 commits were pushed and PR #20 remained draft."
+**Context**: Development evidence. Handler integration and both approved upstream documentation updates await explicit owner approval of PR #21 integration. AWS provisioning and live verification remain pending.
+
+---

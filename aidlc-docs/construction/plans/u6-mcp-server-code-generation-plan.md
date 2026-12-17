@@ -16,7 +16,7 @@
 | Migrate | coursefit_server.jobs.migrate_handler | 1 | 512 | 300 s |
 | Admin | coursefit_admin.lambda_handler.handler | 1 | 512 | 60 s |
 
-**Integration gate.** The owner reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 entry points, the roster advisory lock and the 75/600/60/300-second timeouts. The handler uses a 55-second U5 deadline within the 60-second end-to-end target. Step 13 awaits the owner's real-key local `say` check and explicit approval. Verify the integrated release image and migration/bootstrap sequence after approval. Before changing an interface update the affected design, component-methods.md and audit log. Seek approval for any requirements or story changes.
+**Integration gate.** The owner reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 entry points, the roster advisory lock and the 75/600/60/300-second timeouts. The handler uses a 55-second U5 deadline within the 60-second end-to-end target. The real-key local `say` check passed. Step 13 awaits explicit owner approval. Verify the integrated release image and migration/bootstrap sequence after approval. Before changing an interface update the affected design, component-methods.md and audit log. Seek approval for any requirements or story changes.
 
 ## Part 2 — local implementation after plan approval
 
@@ -75,5 +75,5 @@ Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration che
 - [x] Run offline validation and record evidence in the code summary and state. All 1,071 tests passed, including 42 infrastructure tests. SAM, CloudFormation lint, ShellCheck and the Trivy configuration scan passed.
 - [x] Record approval to update the upstream model requirements and story, and to accept one full AWS pass on ChatGPT Desktop (Codex), Claude Desktop or Antigravity Desktop. See the [approval record](u6-pr20-follow-up-questions.md).
 - [x] Prepare the isolated PR #21 checkout at `d7659ba`, sync locked dependencies and check for `OPENROUTER_API_KEY` without exposing values.
-- [ ] Run the real-key local smoke after the requested `.env` contains `OPENROUTER_API_KEY`. Record the first `say` follow-up and the result after answering it in the [development checkpoint](../u6-mcp-server/code/code-summary.md#pr-21-development-smoke-checkpoint).
+- [x] Run the real-key local smoke using `OPENROUTER_API_KEY` from the requested `.env`. Record the first `say` follow-up and the three-course shortlist after answering it in the [development checkpoint](../u6-mcp-server/code/code-summary.md#pr-21-development-smoke-checkpoint).
 - [ ] After the owner's PR #21 approval, apply the approved edits to FR-8.1, FR-8.2, US-7.5, D1, NFR-5.2, R2 and US-6.1. Align the U6 acceptance docs and related overview docs. Record the chosen desktop client, version and full checklist results at Step 17. Local smoke results are development evidence. Claude Code is optional for development.
