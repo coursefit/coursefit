@@ -2694,3 +2694,30 @@ Keep PR #20 in draft and AWS provisioning and live verification pending. Report 
 **Context**: Test commit f21b817. Push the evidence with the replay and wait for both checks on the exact revision before marking PR #20 ready. AWS provisioning, live verification, and Code Generation closeout remain pending.
 
 ---
+
+## U6 Code Generation — Step 17 initiation and PR #20 review readiness
+**Timestamp**: 2026-12-17T01:34:45Z
+**User Input**: "We are working on CourseFit U6 infrastructure in `coursefit` on branch `u6-infrastructure` (head `8a08aa0`, pushed to `origin/u6-infrastructure`). Draft PR #20 on `coursefit/coursefit` targets `master`, is mergeable, and both CI checks (`checks` and `infrastructure`) have passed on `8a08aa0`.
+
+Follow AI-DLC (`AGENTS.md`). First read:
+- `aidlc-docs/aidlc-state.md`
+- `aidlc-docs/construction/plans/u6-mcp-server-code-generation-plan.md`
+- `aidlc-docs/construction/u6-mcp-server/code/code-summary.md`
+- The deployment runbook and scripts under `infra/`
+
+Steps 1–16 (including Step 13 integrated release validation and the S1–S10 MCP replay) are complete. I am ready to start **AWS provisioning and E2E testing (Step 17)**. Please:
+1. Fetch `origin` and pull/merge the latest `origin/master` into `u6-infrastructure` (resolving any conflicts while preserving AI-DLC records), run local checks, and push if updated.
+2. Mark PR #20 ready for team review on GitHub once both CI checks are green on the latest head, and update the AI-DLC plan, state, and `aidlc-docs/audit.md`.
+3. Begin Step 17: check AWS identity/region/credits/Lambda concurrency quota and operator prerequisites first, confirm deployment parameters with me before provisioning, then guide and execute the deployment, measure actual RDS capacity/headroom, verify alarms, jobs, admin permissions, and isolation, and walk through one full end-to-end acceptance pass against the deployed endpoint on ChatGPT Desktop (Codex), Claude Desktop, or Antigravity Desktop.
+4. Record sanitized live evidence in AI-DLC and hold Step 18 (live stack inventory and Code Generation closeout) until Step 17 verification is complete."
+**AI Response**: "Loaded aidlc-state.md, u6-mcp-server-code-generation-plan.md, code-summary.md, runbook.md, infra/demo.sh, and AI-DLC common rules. Beginning Step 1: fetching origin and checking branch status against origin/master."
+**Context**: U6 Code Generation Part 2 — syncing u6-infrastructure with origin/master, marking PR #20 ready for team review, and starting Step 17 AWS preflight and deployment. Security Baseline and partial PBT (PBT-02, 03, 07, 08, 09) enabled; Resiliency Baseline disabled and skipped. Step 18 held pending Step 17 completion.
+
+---
+
+## U6 Code Generation — PR #20 marked ready for team review
+**Timestamp**: 2026-12-17T01:36:30Z
+**AI Response**: "Fetched origin and confirmed origin/master (f4fbb8c) is already an ancestor of u6-infrastructure (8a08aa0) with no new commits to merge. Verified both GitHub CI checks (checks and infrastructure) passed on 8a08aa0 and marked PR #20 ready for team review via gh pr ready 20. Updated the U6 Code Generation plan and aidlc-state.md. Beginning Step 17 AWS preflight checks."
+**Context**: Team review gate complete. Step 17 preflight starting; no AWS resources modified yet. Step 18 held pending Step 17 completion.
+
+---

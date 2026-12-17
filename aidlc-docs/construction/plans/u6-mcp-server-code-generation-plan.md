@@ -84,4 +84,4 @@ Applies to Steps 3, 8, 10, 11, 14 and 16–18. See [decision and integration che
 
 - [x] Check the draft head and its CI results. Prepare a linked checkout with locked dependencies.
 - [x] Replay S1–S10 through MCP over Streamable HTTP against disposable PostgreSQL 17 with scripted model responses. Record the [development evidence](../u6-mcp-server/code/code-summary.md#s1s10-mcp-replay).
-Mark PR #20 ready for team review after both [GitHub checks](https://github.com/coursefit/coursefit/pull/20/checks) succeed on the pushed replay revision. GitHub records the current review and check status. Steps 17 and 18 remain pending.
+- [x] Confirm `origin/master` (`f4fbb8c`) is already merged into `u6-infrastructure` (`8a08aa0`), verify both [GitHub checks](https://github.com/coursefit/coursefit/pull/20/checks) are green on `8a08aa0`, and mark PR #20 ready for team review on GitHub (2026-12-17). Steps 17 and 18 remain pending.
