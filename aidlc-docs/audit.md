@@ -2672,3 +2672,10 @@ Keep PR #20 in draft and AWS provisioning and live verification pending. Report 
 **Context**: Step 13 integration only. Security Baseline and partial PBT apply. Resiliency Baseline is disabled and skipped. Steps 17 and 18 remain open.
 
 ---
+
+## U6 Code Generation — Step 13 locally validated
+**Timestamp**: 2026-12-17T00:33:53Z
+**AI Response**: "Applied the approved primary model wording, conditional fallback and saved-selection exception. Applied the one-client AWS acceptance criterion to D1, NFR-5.2, R2, US-6.1 and the U6 acceptance docs. Built and scanned the integrated linux/amd64 release image. Validated all five Lambda entry points and startup environment mapping, then ran packaged bootstrap and migrate against disposable PostgreSQL 17 with synthetic Secrets Manager responses. Five migrations applied and the rerun applied zero. The full repository run passed 1,118 tests. The final seven-case template suite also passed, including its new regression. Step 13 is complete."
+**Context**: The real-key local smoke remains development evidence. S1–S10 passed at the service layer. Steps 17 and 18, AWS provisioning, live verification, Code Generation approval and team Build and Test remain pending.
+
+---

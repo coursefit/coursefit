@@ -36,11 +36,25 @@ PR #21's existing MCP conversation test passed on disposable PostgreSQL 17 with 
 
 SECURITY-01, 06, 07, 12 are mapped to encryption, private networking, restricted IAM and temporary bootstrap grants. SECURITY-02, 03 and 14 require live logging and notification evidence. SECURITY-04, 05, 08, 09, 11 and 15 require actual handler validation. SECURITY-10 and 13 passed the independent build checks and require the same checks on the final digest. Two narrowly scoped AWS-0104 exceptions allow TCP 443 for MCP and roster against dynamic external endpoints. No new application serialization or pure domain logic in this slice. PBT-02, 03, 07, 08 and 09 remain applicable to the handler suite. Resiliency disabled.
 
-## Remaining gates
+## Step 13 integrated release
 
-1. Step 13. Aditya reviewed [handler PR #21](https://github.com/coursefit/coursefit/pull/21) and confirmed the four U6 handler entry points, advisory lock and 75/600/60/300-second timeouts. The local real-key `say` smoke passed. The owner approved PR #21 and merged it into master. This branch brings in that reviewed handler revision for local release validation.
-2. Step 17. The existing quota request for 1,000 is CASE_OPENED. The observed unreserved value was 50. Require 114 unreserved for the first reserved release. The approved temporary mode permits private staging at 50, pending actual RDS headroom before public activation. Recheck credits and operator details. Verify alert delivery, admin permissions, jobs, latency, security and one full pass on the selected desktop client. Live acceptance remains pending.
-3. Step 18. Preview against real stack inventory after deployment. Append sanitized live evidence and obtain Code Generation approval. Leave teardown until after evaluation. Whole-team Build and Test has not begun.
+Integrated master at `f4fbb8c`. The reviewed U6 handlers are part of master. PR #20 carries the infrastructure, approved documentation, and integration checks.
+
+| Check | Result |
+|---|---|
+| Local release image | Linux/amd64 image ID `sha256:6bd8937ac6415ee3937e2283e7a855d32b22193d51910557f75d8ef2b708ce3d`. Offline checks imported all five Lambda handlers and the bootstrap and capacity commands, loaded packaged rules and migrations, verified the RDS CA and exercised the required primary and optional fallback settings. |
+| Packaged bootstrap and migration | Fresh isolated PostgreSQL 17. The packaged bootstrap handler created roles with synthetic Secrets Manager responses and local database transport. The normal handler used the migrator secret, applied all five migrations, and applied zero on rerun. The AWS IAM and TLS checks belong to Step 17. |
+| Repository and template tests | 1,118 passed with CI Hypothesis and performance settings and disposable PostgreSQL. All seven template tests passed separately on the final revision, including the new command and bootstrap-only credentials regression added after full-suite collection. |
+| Package and static checks | Lock synced. Ruff, ShellCheck, strict mypy on 243 files, catalog validation, SAM validation and CloudFormation lint passed. CycloneDX SBOM generated. Trivy reported zero high or critical findings in the image and infrastructure configuration scans. |
+
+The full S1–S10 set passed at the U5 service layer. MCP coverage includes the existing PostgreSQL planning flow and the separate real-key `say` smoke. The complete ten-scenario suite has yet to run through MCP.
+
+The local checks cover applicable Security Baseline controls for packaged dependency provenance and integrity, request validation and ownership, and separation of bootstrap and normal database secrets. AWS role enforcement, TLS, monitoring and redacted live evidence remain part of Step 17. Existing Hypothesis invariants ran under the CI profile. Partial PBT rules for new pure logic and serialization are N/A to the new configuration checks. Resiliency Baseline is disabled.
+
+## Pending AWS and closeout
+
+1. Step 17. The existing quota request for 1,000 is CASE_OPENED. The observed unreserved value was 50. Require 114 unreserved for the first reserved release. The approved temporary mode permits private staging at 50, pending actual RDS headroom before public activation. Recheck credits and operator details. Verify alert delivery, admin permissions, jobs, latency, security and one full pass on the selected desktop client. Live acceptance remains pending.
+2. Step 18. Preview against real stack inventory after deployment. Append sanitized live evidence and obtain Code Generation approval. Leave teardown until after evaluation. Whole-team Build and Test has not begun.
 
 ## Temporary demo amendment
 

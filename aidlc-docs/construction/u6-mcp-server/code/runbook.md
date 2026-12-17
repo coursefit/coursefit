@@ -15,7 +15,9 @@ infra/demo.sh check
 infra/demo.sh build independent
 ```
 
-The independent target exercises U1–U5 and U7 packaging, bootstrap imports, SQL files, CA digest, rules and time zones. Trivy writes a CycloneDX inventory under `infra/.artifacts/` and rejects high and critical vulnerabilities. The independent image is never pushed by the script. After integrating the real MCP workspace member and its lockfile, run `infra/demo.sh build release`. Require all five command imports and the MCP test suite. Resolve overlapping NFR documents with Uday before merging. The [handler contract](../../plans/u6-mcp-server-code-generation-plan.md) and [timeout decision](../infrastructure-design/deployment-architecture.md) govern integration.
+The independent target exercises U1–U5 and U7 packaging, bootstrap imports, SQL files, CA digest, rules and time zones. Trivy writes a CycloneDX inventory under `infra/.artifacts/` and rejects high and critical vulnerabilities. Run `infra/demo.sh build release` for the integrated release. It imports all five Lambda commands and checks the packaged settings with networking disabled. The [handler contract](../../plans/u6-mcp-server-code-generation-plan.md) and [timeout decision](../infrastructure-design/deployment-architecture.md) govern integration.
+
+For the packaged migration smoke, start a disposable PostgreSQL 17 container with database `coursefit` and network alias `coursefit-image-db` on an internal Docker network. Set `test_network` to that network's name and export the database's generated fixture password as `POSTGRES_PASSWORD` in the test shell. Run `docker run --rm --network "$test_network" --platform linux/amd64 -i -e POSTGRES_PASSWORD --entrypoint python coursefit-u6:release - migration < infra/tests/test_image.py`. The check stubs Secrets Manager and uses local database transport. It bootstraps roles, applies all packaged migrations with the migrator role and confirms a second run applies zero. Remove the disposable container and network afterward.
 
 ## Release preflight
 
